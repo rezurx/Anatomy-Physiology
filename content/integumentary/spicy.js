@@ -1,0 +1,13 @@
+// Opt-in spicy mnemonics for the Integumentary unit. Crude is fine; slurs or punching down at groups are not.
+export default {
+  'epidermis': 'Strata from the bottom up: "Before Sex, Grab Lube, Champ" (Basale, Spinosum, Granulosum, Lucidum, Corneum). Crude, unforgettable, and the lucidum only shows up in thick skin, palms and soles, the places that get the most friction.',
+  'dermis-hypodermis': 'Leather is literally tanned dermis. So that designer handbag is just a cow\'s reticular layer with a price tag. Striae are your dermis filing a formal complaint about how fast you grew.',
+  'skin-color': 'Carotenemia: eat enough carrots and your palms turn Oompa Loompa orange, but your eyeballs stay white. Jaundice turns the whites of your eyes yellow. Check the eyes before you accuse someone of being a liver disaster versus a carrot addict.',
+  'hair': 'Arrector pili are the reason your nipples and arm hair stand at attention in a cold room. Anagen, catagen, telogen: Grow, Quit, Chill, then the hair lands in your shower drain to form a sex-repelling hair monster.',
+  'nails': 'Clubbed fingers mean the lungs have been suffocating for a long time; spoon nails mean you\'re running on empty iron. Beau\'s lines are a nail diary entry that says "something really bad happened to my body around here."',
+  'skin-glands': 'Eccrine glands are the sprinkler system. Apocrine glands are the funk factory in your pits and crotch: they wake up at puberty, and bacteria eat what they make and fart out body odor. Sebaceous glands blow themselves up (holocrine) to grease your face, and acne is what happens when the grease clogs the pipes.',
+  'skin-functions': 'Vitamin D path "SLK": Skin cooks it, Liver preps it, Kidney activates it. Kidneys fail, vitamin D fails, and your bones go soft like a wet churro.',
+  'burns': 'Rule of nines: your head is worth 9, each arm 9, each leg 18, front 18, back 18, and your genitals get a measly 1%. Feel free to be personally offended. Parkland: "4 x kilos x burn percent, half in the first 8 hours, or the patient circles the drain."',
+  'skin-cancer': 'Basal cell carcinoma is the annoying pearly pimple that never leaves but rarely kills. Melanoma is the serial killer: Asymmetrical, Bad Border, Crazy Colors, Diameter bigger than an eraser, and Evolving like a horror movie villain.',
+  'pressure-injuries': 'Stage 1: red skin that won\'t blanch. Stage 2: skin\'s open like a popped blister. Stage 3: you can see fat. Stage 4: you can see bone, muscle or tendon. If you can see the patient\'s sacrum, somebody did not turn them, and that somebody will be writing an incident report.',
+};

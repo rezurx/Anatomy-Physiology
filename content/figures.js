@@ -188,11 +188,65 @@ function epithelium() {
   return `<svg viewBox="0 0 660 340" role="img" aria-label="Epithelium classified by layers and cell shape">${s}</svg>`;
 }
 
+
+function skin() {
+  let s = '';
+  // layers
+  s += `<rect x="40" y="40" width="440" height="50" fill="#fde68a" stroke="#a16207"/>`;
+  for (let i = 0; i < 5; i++) s += `<line x1="40" y1="${48 + i * 9}" x2="480" y2="${48 + i * 9}" stroke="#d97706" stroke-width="0.8"/>`;
+  s += `<path d="M40 90 ${Array.from({ length: 11 }, (_, i) => `Q ${60 + i * 40} 108 ${80 + i * 40} 90`).join(' ')}" fill="#fecdd3" stroke="#be123c"/>`;
+  s += `<rect x="40" y="96" width="440" height="134" fill="#fecdd3"/>`;
+  s += `<rect x="40" y="230" width="440" height="80" fill="#fef3c7" stroke="#ca8a04"/>`;
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) s += `<circle cx="${70 + i * 48 + j * 20}" cy="${252 + j * 34}" r="15" fill="#fde68a" stroke="#ca8a04"/>`;
+  // hair follicle + shaft + sebaceous + arrector
+  s += `<path d="M150 210 Q150 120 160 60 L166 60 Q160 120 168 210 Z" fill="#78350f"/>`;
+  s += `<line x1="163" y1="62" x2="175" y2="10" stroke="#78350f" stroke-width="4"/>`;
+  s += `<ellipse cx="185" cy="130" rx="14" ry="10" fill="#fef08a" stroke="#a16207"/>`;
+  s += `<line x1="162" y1="160" x2="215" y2="110" stroke="#dc2626" stroke-width="4"/>`;
+  s += `<ellipse cx="159" cy="212" rx="14" ry="10" fill="#78350f"/>`;
+  // sweat gland
+  s += `<path d="M330 40 L330 120 Q 318 180 340 200 q 20 10 10 -12 q -10 -14 6 -18 q 14 6 4 22" fill="none" stroke="#2563eb" stroke-width="4"/>`;
+  // vessels
+  s += `<path d="M40 215 C 150 200 300 230 480 210" stroke="#dc2626" stroke-width="5" fill="none"/>`;
+  s += `<path d="M40 222 C 150 212 300 238 480 220" stroke="#2563eb" stroke-width="5" fill="none"/>`;
+  // labels
+  const L = (y, t, sub) => label(492, y, t, 'start', 13) + (sub ? label(492, y + 15, sub, 'start', 11) : '');
+  s += L(62, 'Epidermis', '(stratified squamous)');
+  s += L(150, 'Dermis', '(papillary + reticular)');
+  s += L(268, 'Hypodermis', '(fat, not true skin)');
+  s += label(120, 22, 'hair shaft', 'middle', 11) + label(215, 135, 'sebaceous gland', 'start', 11);
+  s += label(222, 104, 'arrector pili', 'start', 11) + label(126, 230, 'hair bulb', 'middle', 11);
+  s += label(372, 170, 'sweat gland', 'start', 11) + label(260, 32, 'sweat pore', 'middle', 11) + line(272, 34, 326, 42);
+  s += label(420, 200, 'blood vessels', 'middle', 11);
+  return `<svg viewBox="0 0 640 320" role="img" aria-label="Cross-section of the skin">${s}</svg>`;
+}
+
+function ruleOfNines() {
+  const body = (cx) => `
+    <circle cx="${cx}" cy="45" r="25" fill="#fde68a" stroke="#92400e"/>
+    <rect x="${cx - 40}" y="75" width="80" height="120" rx="14" fill="#fed7aa" stroke="#92400e"/>
+    <rect x="${cx - 70}" y="80" width="26" height="115" rx="12" fill="#bfdbfe" stroke="#1e40af"/>
+    <rect x="${cx + 44}" y="80" width="26" height="115" rx="12" fill="#bfdbfe" stroke="#1e40af"/>
+    <rect x="${cx - 38}" y="200" width="34" height="140" rx="14" fill="#bbf7d0" stroke="#166534"/>
+    <rect x="${cx + 4}" y="200" width="34" height="140" rx="14" fill="#bbf7d0" stroke="#166534"/>`;
+  let s = body(170) + body(470);
+  s += label(170, 50, '4.5%') + label(470, 50, '4.5%');
+  s += label(170, 140, '18%', 'middle', 16) + label(470, 140, '18%', 'middle', 16);
+  s += label(113, 140, '4.5', 'middle', 11) + label(227, 140, '4.5', 'middle', 11) + label(413, 140, '4.5', 'middle', 11) + label(527, 140, '4.5', 'middle', 11);
+  s += label(149, 275, '9%', 'middle', 12) + label(191, 275, '9%', 'middle', 12) + label(449, 275, '9%', 'middle', 12) + label(491, 275, '9%', 'middle', 12);
+  s += label(170, 198, '1%', 'middle', 10);
+  s += label(170, 370, 'FRONT', 'middle', 14) + label(470, 370, 'BACK', 'middle', 14);
+  s += label(320, 395, 'Totals: head 9, each arm 9, each leg 18, front trunk 18, back trunk 18, perineum 1 = 100%', 'middle', 12);
+  return `<svg viewBox="0 0 640 405" role="img" aria-label="Rule of nines for estimating burn size in adults">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
   cell: { svg: cell(), caption: 'A simplified animal cell. Not to scale. Original diagram.' },
   mitosis: { svg: mitosis(), caption: 'Mitosis in four stages (red Xs are duplicated chromosomes, grey lines are spindle fibers). Original diagram.' },
   epithelium: { svg: epithelium(), caption: 'Epithelium is named by number of layers (simple or stratified) and cell shape (squamous, cuboidal, columnar). Original diagram.' },
+  skin: { svg: skin(), caption: 'Cross-section of skin: epidermis, dermis with hair follicle, glands and vessels, and the hypodermis. Original diagram, not to scale.' },
+  ruleOfNines: { svg: ruleOfNines(), caption: 'Rule of nines (adults). Each arm is 9% total (4.5% front, 4.5% back); each leg is 18% total (9% front, 9% back). Original diagram.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };
