@@ -78,3 +78,14 @@ for (const course of COURSES) {
 console.log(`Checked ${units} unit(s), ${sections} sections x 5 levels, ${cards} flashcards, ${questions} questions, ${terms} glossary terms.`);
 if (errors) { console.error(`${errors} problem(s) found.`); process.exit(1); }
 console.log('✔ Content OK');
+
+// Every app file must be precached by the service worker so the app works offline.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+const walk = (dir) => readdirSync(new URL(dir, import.meta.url)).flatMap((f) => {
+  const rel = `${dir}${f}`;
+  return statSync(new URL(rel, import.meta.url)).isDirectory() ? walk(rel + '/') : [rel];
+});
+const missing = [...walk('../js/'), ...walk('../content/')].map((p) => p.replace('../', '')).filter((p) => !sw.includes(`'${p}'`));
+if (missing.length) { console.error('✘ Not in sw.js ASSETS: ' + missing.join(', ')); process.exit(1); }
+console.log('✔ Service worker precaches all app files');

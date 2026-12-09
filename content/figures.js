@@ -156,10 +156,43 @@ function dogma() {
   return `<svg viewBox="0 0 640 145" role="img" aria-label="DNA is transcribed into mRNA, which is translated into protein">${s}</svg>`;
 }
 
+
+function epithelium() {
+  // 2 rows (simple, stratified) x 3 columns (squamous, cuboidal, columnar)
+  const shapes = { squamous: [40, 12], cuboidal: [26, 26], columnar: [18, 46] };
+  const cols = ['squamous', 'cuboidal', 'columnar'];
+  let s = '';
+  cols.forEach((shape, ci) => {
+    const x0 = 120 + ci * 175;
+    s += label(x0 + 70, 24, shape[0].toUpperCase() + shape.slice(1), 'middle', 14);
+    [0, 1].forEach((ri) => {
+      const base = 150 + ri * 150; // y of basement membrane
+      s += `<rect x="${x0}" y="${base}" width="140" height="6" fill="#a8a29e"/>`;
+      const [w, h] = shapes[shape];
+      const layers = ri === 0 ? 1 : 4;
+      for (let L = 0; L < layers; L++) {
+        // in stratified epithelium deeper layers are cuboidal-ish, the top layer has the named shape
+        const top = L === layers - 1;
+        const [cw, ch] = ri === 1 && !top ? [20, 18] : [w, h];
+        const y = base - (ri === 1 && !top ? (L + 1) * ch : (ri === 1 ? 3 * 18 : 0) + ch);
+        for (let x = x0; x + cw <= x0 + 140 + 0.1; x += cw) {
+          s += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="3" fill="${ri ? '#fbcfe8' : '#bfdbfe'}" stroke="#475569"/>`;
+          s += `<ellipse cx="${x + cw / 2}" cy="${y + ch / 2}" rx="${Math.min(cw, ch) / 4}" ry="${Math.min(cw, ch) / 5}" fill="#4338ca"/>`;
+        }
+      }
+    });
+  });
+  s += label(60, 135, 'SIMPLE', 'middle', 13) + label(60, 152, '(1 layer)', 'middle', 11);
+  s += label(60, 285, 'STRATIFIED', 'middle', 13) + label(60, 302, '(many layers)', 'middle', 11);
+  s += label(320, 330, 'Grey bar = basement membrane. Stratified types are named for the shape of the TOP layer.', 'middle', 12);
+  return `<svg viewBox="0 0 660 340" role="img" aria-label="Epithelium classified by layers and cell shape">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
   cell: { svg: cell(), caption: 'A simplified animal cell. Not to scale. Original diagram.' },
   mitosis: { svg: mitosis(), caption: 'Mitosis in four stages (red Xs are duplicated chromosomes, grey lines are spindle fibers). Original diagram.' },
+  epithelium: { svg: epithelium(), caption: 'Epithelium is named by number of layers (simple or stratified) and cell shape (squamous, cuboidal, columnar). Original diagram.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };
