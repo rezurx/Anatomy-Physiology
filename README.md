@@ -1,0 +1,72 @@
+# A&P Tutor
+
+An Anatomy & Physiology tutor for pre-nursing students, built around **BIOL 2010 / 2020 at Volunteer State Community College**.
+Every lesson is written at **five depth levels**, and you can switch between them at any time:
+
+| Level | Who it is for |
+|---|---|
+| 1. Like I'm 5 | Everyday words and comparisons, no jargon |
+| 2. High school | Basic science words, simple cause and effect |
+| 3. College | What BIOL 2010/2020 exams expect |
+| 4. Nursing | Clinical connections, lab values, IV fluids, drugs, NCLEX thinking |
+| 5. Expert | Graduate and research depth |
+
+## Features
+
+- **Depth slider** for the whole app, plus "Explain simpler" and "Go deeper" on every section.
+- **Listen mode**: read-aloud of a section or a whole lesson, with speed and voice settings (built into the browser, free, works offline on most devices).
+- **Pronunciation guide**: every key term has a phonetic respelling (CAPS = stressed syllable), word-part breakdown, and a 🔊 button.
+- **Mnemonics** on every section, plus optional 🌶️ **spicy mnemonics** (crude humor, off by default, turn on under Me).
+- **Flashcards with spaced repetition** (Again / Hard / Good / Easy) and a daily Review tab with a due-card badge.
+- **Quizzes** matched to your depth level, including **TEAS-style** and **NCLEX-style** (with select-all-that-apply) questions, explanations for every answer, and redo-missed mode.
+- **Weak-area tracking** per lesson.
+- **Works on phone, tablet, laptop and desktop**, installs as an app, and works offline.
+- **Backup / restore** to move progress between devices (no account or server needed).
+- Dark mode and adjustable text size.
+
+## Content status
+
+| Unit | Status |
+|---|---|
+| The Cell (6 lessons, 20 sections x 5 levels, 85 flashcards, 74 questions, 67 pronounced terms) | ✅ Ready |
+| Tissues, Integumentary, Skeletal, Muscular, Nervous (BIOL 2010) | Planned |
+| Endocrine through Reproductive (BIOL 2020, topic list to be confirmed with her syllabus) | Planned |
+
+Content follows the topics of the free [OpenStax Anatomy & Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e) (CC BY 4.0), but the lesson text, questions and diagrams were written for this app. When her actual course textbook is known, add it to `TEXTBOOKS` in `js/catalog.js` and fill in each unit's `chapters` so units show matching chapter numbers.
+
+## Run it
+
+No build step. Any static web server works:
+
+```bash
+npm start            # python3 -m http.server 8080, then open http://localhost:8080
+npm test             # validates all content and the spaced-repetition logic
+```
+
+## Put it online (free)
+
+This repo includes a GitHub Pages workflow (`.github/workflows/pages.yml`). After merging to `main`:
+
+1. On GitHub, open **Settings > Pages** and set **Source** to **GitHub Actions**.
+2. The site deploys to `https://rezurx.github.io/Anatomy-Physiology/` (check the Pages settings for the exact URL).
+3. On her phone or tablet, open the URL and add it to the home screen (Safari: Share > Add to Home Screen; Chrome: menu > Install app).
+
+Note: GitHub Pages sites are public. The content has nothing personal in it, and her progress stays on her device.
+
+## Project layout
+
+```
+index.html, css/app.css     App shell and styles (mobile first)
+js/app.js                   Views: home, unit, lesson, flashcards, review, quiz, search, settings
+js/store.js                 Progress, spaced repetition, backup (localStorage)
+js/speech.js                Read-aloud (Web Speech API)
+js/catalog.js               Courses, units, depth levels, textbook mapping
+content/cells.js            The Cell unit (lessons in content/cells/)
+content/figures.js          Original SVG diagrams
+sw.js, manifest.webmanifest Offline and install support
+test/                       Content validator and store tests
+```
+
+See [CONTENT_GUIDE.md](CONTENT_GUIDE.md) to add a unit and [IMAGE_REQUESTS.md](IMAGE_REQUESTS.md) for illustrations to generate.
+
+Clinical content is for study only. Always follow instructors, current guidelines and facility policy.
