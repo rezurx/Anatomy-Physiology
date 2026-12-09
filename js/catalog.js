@@ -7,6 +7,10 @@
 // The unit page shows the chapter for whichever book is selected in Settings.
 
 import cells from '../content/cells.js';
+import tissues from '../content/tissues.js';
+import integumentary from '../content/integumentary.js';
+import skeletal from '../content/skeletal.js';
+import muscular from '../content/muscular.js';
 
 export const LEVELS = [
   { n: 1, name: 'Like I\'m 5', short: 'Age 5', desc: 'Everyday words, stories and comparisons. No jargon.' },
@@ -27,10 +31,10 @@ export const COURSES = [
     name: 'Anatomy & Physiology I',
     units: [
       { id: 'cells', title: 'The Cell', blurb: 'Membranes, transport, organelles, DNA, protein synthesis, cell division.', chapters: { openstax: '3' }, data: cells },
-      { id: 'tissues', title: 'Tissues', blurb: 'Epithelial, connective, muscle and nervous tissue; membranes; healing.', chapters: { openstax: '4' } },
-      { id: 'integumentary', title: 'Integumentary System', blurb: 'Skin layers, accessory structures, burns, wound healing.', chapters: { openstax: '5' } },
-      { id: 'skeletal', title: 'Bone Tissue & Skeleton', blurb: 'Bone cells, ossification, remodeling, axial and appendicular skeleton, joints.', chapters: { openstax: '6-9' } },
-      { id: 'muscular', title: 'Muscle Tissue & Muscles', blurb: 'Sliding filaments, excitation-contraction coupling, major muscles.', chapters: { openstax: '10-11' } },
+      { id: 'tissues', title: 'Tissues', blurb: 'Epithelial, connective, muscle and nervous tissue; membranes; healing.', chapters: { openstax: '4' }, data: tissues },
+      { id: 'integumentary', title: 'Integumentary System', blurb: 'Skin layers, accessory structures, burns, wound healing.', chapters: { openstax: '5' }, data: integumentary },
+      { id: 'skeletal', title: 'Bone Tissue & Skeleton', blurb: 'Bone cells, ossification, remodeling, axial and appendicular skeleton, joints.', chapters: { openstax: '6-9' }, data: skeletal },
+      { id: 'muscular', title: 'Muscle Tissue & Muscles', blurb: 'Sliding filaments, excitation-contraction coupling, major muscles.', chapters: { openstax: '10-11' }, data: muscular },
       { id: 'nervous', title: 'Nervous System', blurb: 'Neurons, action potentials, synapses, brain, spinal cord, senses, ANS.', chapters: { openstax: '12-17' } },
     ],
   },

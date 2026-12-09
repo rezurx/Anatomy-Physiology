@@ -156,10 +156,402 @@ function dogma() {
   return `<svg viewBox="0 0 640 145" role="img" aria-label="DNA is transcribed into mRNA, which is translated into protein">${s}</svg>`;
 }
 
+
+function epithelium() {
+  // 2 rows (simple, stratified) x 3 columns (squamous, cuboidal, columnar)
+  const shapes = { squamous: [40, 12], cuboidal: [26, 26], columnar: [18, 46] };
+  const cols = ['squamous', 'cuboidal', 'columnar'];
+  let s = '';
+  cols.forEach((shape, ci) => {
+    const x0 = 120 + ci * 175;
+    s += label(x0 + 70, 24, shape[0].toUpperCase() + shape.slice(1), 'middle', 14);
+    [0, 1].forEach((ri) => {
+      const base = 150 + ri * 150; // y of basement membrane
+      s += `<rect x="${x0}" y="${base}" width="140" height="6" fill="#a8a29e"/>`;
+      const [w, h] = shapes[shape];
+      const layers = ri === 0 ? 1 : 4;
+      for (let L = 0; L < layers; L++) {
+        // in stratified epithelium deeper layers are cuboidal-ish, the top layer has the named shape
+        const top = L === layers - 1;
+        const [cw, ch] = ri === 1 && !top ? [20, 18] : [w, h];
+        const y = base - (ri === 1 && !top ? (L + 1) * ch : (ri === 1 ? 3 * 18 : 0) + ch);
+        for (let x = x0; x + cw <= x0 + 140 + 0.1; x += cw) {
+          s += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="3" fill="${ri ? '#fbcfe8' : '#bfdbfe'}" stroke="#475569"/>`;
+          s += `<ellipse cx="${x + cw / 2}" cy="${y + ch / 2}" rx="${Math.min(cw, ch) / 4}" ry="${Math.min(cw, ch) / 5}" fill="#4338ca"/>`;
+        }
+      }
+    });
+  });
+  s += label(60, 135, 'SIMPLE', 'middle', 13) + label(60, 152, '(1 layer)', 'middle', 11);
+  s += label(60, 285, 'STRATIFIED', 'middle', 13) + label(60, 302, '(many layers)', 'middle', 11);
+  s += label(320, 330, 'Grey bar = basement membrane. Stratified types are named for the shape of the TOP layer.', 'middle', 12);
+  return `<svg viewBox="0 0 660 340" role="img" aria-label="Epithelium classified by layers and cell shape">${s}</svg>`;
+}
+
+
+function skin() {
+  let s = '';
+  // layers
+  s += `<rect x="40" y="40" width="440" height="50" fill="#fde68a" stroke="#a16207"/>`;
+  for (let i = 0; i < 5; i++) s += `<line x1="40" y1="${48 + i * 9}" x2="480" y2="${48 + i * 9}" stroke="#d97706" stroke-width="0.8"/>`;
+  s += `<path d="M40 90 ${Array.from({ length: 11 }, (_, i) => `Q ${60 + i * 40} 108 ${80 + i * 40} 90`).join(' ')}" fill="#fecdd3" stroke="#be123c"/>`;
+  s += `<rect x="40" y="96" width="440" height="134" fill="#fecdd3"/>`;
+  s += `<rect x="40" y="230" width="440" height="80" fill="#fef3c7" stroke="#ca8a04"/>`;
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) s += `<circle cx="${70 + i * 48 + j * 20}" cy="${252 + j * 34}" r="15" fill="#fde68a" stroke="#ca8a04"/>`;
+  // hair follicle + shaft + sebaceous + arrector
+  s += `<path d="M150 210 Q150 120 160 60 L166 60 Q160 120 168 210 Z" fill="#78350f"/>`;
+  s += `<line x1="163" y1="62" x2="175" y2="10" stroke="#78350f" stroke-width="4"/>`;
+  s += `<ellipse cx="185" cy="130" rx="14" ry="10" fill="#fef08a" stroke="#a16207"/>`;
+  s += `<line x1="162" y1="160" x2="215" y2="110" stroke="#dc2626" stroke-width="4"/>`;
+  s += `<ellipse cx="159" cy="212" rx="14" ry="10" fill="#78350f"/>`;
+  // sweat gland
+  s += `<path d="M330 40 L330 120 Q 318 180 340 200 q 20 10 10 -12 q -10 -14 6 -18 q 14 6 4 22" fill="none" stroke="#2563eb" stroke-width="4"/>`;
+  // vessels
+  s += `<path d="M40 215 C 150 200 300 230 480 210" stroke="#dc2626" stroke-width="5" fill="none"/>`;
+  s += `<path d="M40 222 C 150 212 300 238 480 220" stroke="#2563eb" stroke-width="5" fill="none"/>`;
+  // labels
+  const L = (y, t, sub) => label(492, y, t, 'start', 13) + (sub ? label(492, y + 15, sub, 'start', 11) : '');
+  s += L(62, 'Epidermis', '(stratified squamous)');
+  s += L(150, 'Dermis', '(papillary + reticular)');
+  s += L(268, 'Hypodermis', '(fat, not true skin)');
+  s += label(120, 22, 'hair shaft', 'middle', 11) + label(215, 135, 'sebaceous gland', 'start', 11);
+  s += label(222, 104, 'arrector pili', 'start', 11) + label(126, 230, 'hair bulb', 'middle', 11);
+  s += label(372, 170, 'sweat gland', 'start', 11) + label(260, 32, 'sweat pore', 'middle', 11) + line(272, 34, 326, 42);
+  s += label(420, 200, 'blood vessels', 'middle', 11);
+  return `<svg viewBox="0 0 640 320" role="img" aria-label="Cross-section of the skin">${s}</svg>`;
+}
+
+function ruleOfNines() {
+  const body = (cx) => `
+    <circle cx="${cx}" cy="45" r="25" fill="#fde68a" stroke="#92400e"/>
+    <rect x="${cx - 40}" y="75" width="80" height="120" rx="14" fill="#fed7aa" stroke="#92400e"/>
+    <rect x="${cx - 70}" y="80" width="26" height="115" rx="12" fill="#bfdbfe" stroke="#1e40af"/>
+    <rect x="${cx + 44}" y="80" width="26" height="115" rx="12" fill="#bfdbfe" stroke="#1e40af"/>
+    <rect x="${cx - 38}" y="200" width="34" height="140" rx="14" fill="#bbf7d0" stroke="#166534"/>
+    <rect x="${cx + 4}" y="200" width="34" height="140" rx="14" fill="#bbf7d0" stroke="#166534"/>`;
+  let s = body(170) + body(470);
+  s += label(170, 50, '4.5%') + label(470, 50, '4.5%');
+  s += label(170, 140, '18%', 'middle', 16) + label(470, 140, '18%', 'middle', 16);
+  s += label(113, 140, '4.5', 'middle', 11) + label(227, 140, '4.5', 'middle', 11) + label(413, 140, '4.5', 'middle', 11) + label(527, 140, '4.5', 'middle', 11);
+  s += label(149, 275, '9%', 'middle', 12) + label(191, 275, '9%', 'middle', 12) + label(449, 275, '9%', 'middle', 12) + label(491, 275, '9%', 'middle', 12);
+  s += label(170, 198, '1%', 'middle', 10);
+  s += label(170, 370, 'FRONT', 'middle', 14) + label(470, 370, 'BACK', 'middle', 14);
+  s += label(320, 395, 'Totals: head 9, each arm 9, each leg 18, front trunk 18, back trunk 18, perineum 1 = 100%', 'middle', 12);
+  return `<svg viewBox="0 0 640 405" role="img" aria-label="Rule of nines for estimating burn size in adults">${s}</svg>`;
+}
+
+function longBone() {
+  let s = '';
+  // epiphyses + shaft outline (vertical femur-like bone)
+  s += `<path d="M120 30 C 60 30 60 110 120 120 L 140 120 L 140 360 L 120 360 C 60 370 60 450 120 450 L 220 450 C 280 450 280 370 220 360 L 200 360 L 200 120 L 220 120 C 280 110 280 30 220 30 Z" fill="#f5f5f4" stroke="#57534e" stroke-width="2"/>`;
+  // spongy bone in epiphyses
+  for (let i = 0; i < 26; i++) {
+    const x = 95 + (i % 7) * 25, y = 45 + Math.floor(i / 7) * 18;
+    s += `<circle cx="${x}" cy="${y}" r="6" fill="#fecaca" stroke="#b91c1c" stroke-width="0.8"/>`;
+    s += `<circle cx="${x}" cy="${y + 343}" r="6" fill="#fecaca" stroke="#b91c1c" stroke-width="0.8"/>`;
+  }
+  // articular cartilage caps
+  s += `<path d="M95 38 C 120 18 220 18 245 38" fill="none" stroke="#60a5fa" stroke-width="7"/>`;
+  s += `<path d="M95 442 C 120 462 220 462 245 442" fill="none" stroke="#60a5fa" stroke-width="7"/>`;
+  // epiphyseal lines
+  s += `<line x1="92" y1="112" x2="248" y2="112" stroke="#a16207" stroke-width="3" stroke-dasharray="6 4"/>`;
+  // medullary cavity with yellow marrow
+  s += `<rect x="152" y="130" width="36" height="220" rx="10" fill="#fef08a" stroke="#ca8a04"/>`;
+  // periosteum
+  s += `<line x1="137" y1="130" x2="137" y2="350" stroke="#7c3aed" stroke-width="2"/>`;
+  s += `<line x1="203" y1="130" x2="203" y2="350" stroke="#7c3aed" stroke-width="2"/>`;
+  // nutrient artery
+  s += `<path d="M260 250 L 200 245 L 172 240" stroke="#dc2626" stroke-width="3" fill="none"/>`;
+  const R = (y, t, x2, y2) => label(300, y, t, 'start', 13) + line(296, y - 4, x2, y2);
+  s += R(28, 'Articular cartilage', 240, 30);
+  s += R(70, 'Spongy bone (red marrow)', 235, 70);
+  s += R(110, 'Epiphyseal line', 248, 112);
+  s += R(160, 'Compact bone', 198, 165);
+  s += R(195, 'Periosteum', 205, 200);
+  s += R(230, 'Medullary cavity (yellow marrow)', 185, 220);
+  s += R(270, 'Nutrient artery', 262, 250);
+  s += label(40, 80, 'Proximal', 'middle', 12) + label(40, 96, 'epiphysis', 'middle', 12);
+  s += label(40, 240, 'Diaphysis', 'middle', 12) + label(40, 256, '(shaft)', 'middle', 12);
+  s += label(40, 400, 'Distal', 'middle', 12) + label(40, 416, 'epiphysis', 'middle', 12);
+  return `<svg viewBox="0 0 560 470" role="img" aria-label="Parts of a long bone">${s}</svg>`;
+}
+
+function spine() {
+  let s = '';
+  const regions = [
+    { n: 7, h: 14, color: '#bfdbfe', stroke: '#1d4ed8', name: 'Cervical (C1 to C7)', curve: 'lordotic (curves forward)', dir: -1 },
+    { n: 12, h: 17, color: '#bbf7d0', stroke: '#15803d', name: 'Thoracic (T1 to T12)', curve: 'kyphotic (curves back)', dir: 1 },
+    { n: 5, h: 24, color: '#fde68a', stroke: '#a16207', name: 'Lumbar (L1 to L5)', curve: 'lordotic (curves forward)', dir: -1 },
+  ];
+  let y = 30;
+  for (const r of regions) {
+    const y0 = y, span = r.n * r.h;
+    for (let i = 0; i < r.n; i++) {
+      const x = 230 + r.dir * 30 * Math.sin(Math.PI * (i + 0.5) / r.n);
+      s += `<rect x="${(x - 28).toFixed(1)}" y="${y}" width="56" height="${r.h - 3}" rx="4" fill="${r.color}" stroke="${r.stroke}"/>`;
+      y += r.h;
+    }
+    s += label(340, y0 + span / 2, r.name, 'start', 13) + label(340, y0 + span / 2 + 16, r.curve, 'start', 11);
+  }
+  // sacrum and coccyx, angled backward (kyphotic)
+  s += `<path d="M198 ${y} L 262 ${y} L 268 ${y + 66} L 248 ${y + 72} Z" fill="#fecaca" stroke="#b91c1c"/>`;
+  s += `<path d="M250 ${y + 76} L 264 ${y + 72} L 262 ${y + 94} L 256 ${y + 94} Z" fill="#e9d5ff" stroke="#7e22ce"/>`;
+  s += label(340, y + 35, 'Sacrum (5 fused)', 'start', 13) + label(340, y + 51, 'kyphotic (curves back)', 'start', 11);
+  s += label(340, y + 90, 'Coccyx (3 to 5 fused)', 'start', 13);
+  s += `<line x1="150" y1="18" x2="100" y2="18" stroke="#374151" stroke-width="2" marker-end="url(#sp-arrow)"/>`;
+  s += `<defs><marker id="sp-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#374151"/></marker></defs>`;
+  s += label(92, 22, 'Front', 'end', 11) + label(160, 22, 'Back', 'start', 11);
+  s += label(300, y + 122, 'Primary curves (thoracic, sacral) are present at birth.', 'middle', 11);
+  s += label(300, y + 138, 'Secondary curves (cervical, lumbar) form as a baby lifts its head and walks.', 'middle', 11);
+  return `<svg viewBox="0 0 600 ${y + 150}" role="img" aria-label="Vertebral column regions and curves, side view, front to the left">${s}</svg>`;
+}
+
+function upperLimb() {
+  let s = '';
+  const bone = (x1, y1, x2, y2, w, fill = '#f5f5f4') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#57534e" stroke-width="${w + 3}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${fill}" stroke-width="${w}" stroke-linecap="round"/>`;
+  s += bone(60, 40, 190, 55, 12, '#bfdbfe'); // clavicle
+  s += `<path d="M170 50 L 230 60 L 215 170 Z" fill="#bbf7d0" stroke="#15803d" stroke-width="2"/>`; // scapula
+  s += bone(205, 70, 205, 240, 18, '#fde68a'); // humerus
+  s += bone(195, 255, 185, 395, 10, '#fecaca'); // radius (lateral, thumb side)
+  s += bone(218, 255, 228, 395, 10, '#e9d5ff'); // ulna
+  // carpals
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) s += `<rect x="${178 + i * 14}" y="${405 + j * 14}" width="12" height="12" rx="3" fill="#fed7aa" stroke="#9a3412"/>`;
+  // metacarpals and phalanges
+  for (let f = 0; f < 5; f++) {
+    const x = 172 + f * 15;
+    s += bone(x + (f === 0 ? -6 : 0), 437, x + (f === 0 ? -18 : 0), 480, 5);
+    s += bone(x + (f === 0 ? -20 : 0), 487, x + (f === 0 ? -28 : 0), 515, 4);
+    if (f > 0) s += bone(x, 522, x, 540, 3);
+  }
+  const R = (x, y, t, x2, y2, a = 'start') => label(x, y, t, a, 13) + line(a === 'start' ? x - 4 : x + 4, y - 4, x2, y2);
+  s += R(50, 40, 'Clavicle', 90, 50, 'end');
+  s += R(300, 110, 'Scapula', 222, 110);
+  s += R(300, 170, 'Humerus', 212, 170);
+  s += R(170, 330, 'Radius (thumb side)', 186, 330, 'end');
+  s += R(300, 330, 'Ulna (pinky side)', 228, 330);
+  s += R(300, 418, 'Carpals (8)', 236, 415);
+  s += R(300, 465, 'Metacarpals (5)', 232, 465);
+  s += R(300, 515, 'Phalanges (14)', 232, 520);
+  return `<svg viewBox="-60 0 540 560" role="img" aria-label="Bones of the pectoral girdle and upper limb">${s}</svg>`;
+}
+
+function pelvis() {
+  const one = (cx, female) => {
+    const w = female ? 1.12 : 0.95;
+    let p = '';
+    p += `<path d="M${cx - 120 * w} 70 C ${cx - 140 * w} 20 ${cx - 40} 20 ${cx - 25} 70 L ${cx - 25} 130 L ${cx + 25} 130 L ${cx + 25} 70 C ${cx + 40} 20 ${cx + 140 * w} 20 ${cx + 120 * w} 70 C ${cx + 110 * w} 130 ${cx + 90} 170 ${cx + 70} 200 L ${cx + (female ? 30 : 14)} 230 L ${cx - (female ? 30 : 14)} 230 L ${cx - 70} 200 C ${cx - 90} 170 ${cx - 110 * w} 130 ${cx - 120 * w} 70 Z" fill="#f5f5f4" stroke="#57534e" stroke-width="2"/>`;
+    // sacrum
+    p += `<path d="M${cx - 25} 70 L ${cx + 25} 70 L ${cx + 12} 140 L ${cx - 12} 140 Z" fill="#fecaca" stroke="#b91c1c"/>`;
+    // inlet
+    p += female ? `<ellipse cx="${cx}" cy="140" rx="55" ry="40" fill="#fff" stroke="#2563eb" stroke-width="2"/>`
+      : `<path d="M${cx} 175 C ${cx - 60} 150 ${cx - 50} 100 ${cx} 115 C ${cx + 50} 100 ${cx + 60} 150 ${cx} 175 Z" fill="#fff" stroke="#2563eb" stroke-width="2"/>`;
+    // acetabula
+    p += `<circle cx="${cx - 85}" cy="175" r="16" fill="#e7e5e4" stroke="#57534e"/><circle cx="${cx + 85}" cy="175" r="16" fill="#e7e5e4" stroke="#57534e"/>`;
+    // subpubic angle
+    const spread = female ? 48 : 24;
+    p += `<path d="M${cx - spread} 275 L ${cx} 232 L ${cx + spread} 275" fill="none" stroke="#dc2626" stroke-width="3"/>`;
+    p += label(cx, 300, female ? 'Wide subpubic angle (about 90+ degrees)' : 'Narrow subpubic angle (under 70 degrees)', 'middle', 11);
+    p += label(cx, 325, female ? 'FEMALE: oval inlet, flared ilia' : 'MALE: heart-shaped inlet, taller ilia', 'middle', 13);
+    return p;
+  };
+  let s = one(160, false) + one(480, true);
+  s += label(320, 18, 'Anterior view. Blue = pelvic inlet (pelvic brim). Pink = sacrum. Grey circles = acetabula.', 'middle', 11);
+  return `<svg viewBox="0 0 640 340" role="img" aria-label="Male and female pelvis compared">${s}</svg>`;
+}
+
+function synovialJoint() {
+  let s = '';
+  // bones
+  s += `<path d="M150 20 L 290 20 L 290 120 C 290 160 150 160 150 120 Z" fill="#f5f5f4" stroke="#57534e" stroke-width="2"/>`;
+  s += `<path d="M150 300 L 290 300 L 290 210 C 290 175 150 175 150 210 Z" fill="#f5f5f4" stroke="#57534e" stroke-width="2"/>`;
+  // articular cartilage
+  s += `<path d="M152 122 C 155 158 285 158 288 122" fill="none" stroke="#60a5fa" stroke-width="8"/>`;
+  s += `<path d="M152 208 C 155 178 285 178 288 208" fill="none" stroke="#60a5fa" stroke-width="8"/>`;
+  // capsule: fibrous outer + synovial membrane inner
+  s += `<path d="M135 90 C 110 165 110 165 135 240" fill="none" stroke="#7c2d12" stroke-width="7"/>`;
+  s += `<path d="M305 90 C 330 165 330 165 305 240" fill="none" stroke="#7c2d12" stroke-width="7"/>`;
+  s += `<path d="M144 95 C 122 165 122 165 144 235" fill="none" stroke="#f472b6" stroke-width="3"/>`;
+  s += `<path d="M296 95 C 318 165 318 165 296 235" fill="none" stroke="#f472b6" stroke-width="3"/>`;
+  // joint cavity fluid
+  s += `<path d="M160 150 C 200 170 240 170 280 150 C 300 160 300 175 280 185 C 240 172 200 172 160 185 C 140 175 140 160 160 150 Z" fill="#bae6fd" opacity="0.8"/>`;
+  // ligament
+  s += `<line x1="120" y1="70" x2="120" y2="260" stroke="#a3a3a3" stroke-width="6"/>`;
+  const R = (y, t, x2, y2) => label(360, y, t, 'start', 13) + line(356, y - 4, x2, y2);
+  s += R(40, 'Bone', 290, 50);
+  s += R(110, 'Articular cartilage (hyaline)', 286, 132);
+  s += R(160, 'Joint cavity with synovial fluid', 285, 165);
+  s += R(205, 'Synovial membrane', 312, 200);
+  s += R(250, 'Fibrous capsule', 318, 225);
+  s += label(100, 166, 'Ligament', 'end', 12) + line(104, 162, 117, 162);
+  return `<svg viewBox="0 0 600 320" role="img" aria-label="Structure of a typical synovial joint">${s}</svg>`;
+}
+
+function muscleLevels() {
+  let s = '';
+  // whole muscle (spindle) with tendon
+  s += `<path d="M20 120 L 50 120 C 70 60 180 60 200 120 C 180 180 70 180 50 120 Z" fill="#fca5a5" stroke="#991b1b" stroke-width="2"/>`;
+  s += `<line x1="200" y1="120" x2="230" y2="120" stroke="#e5e7eb" stroke-width="8"/>`;
+  s += label(120, 30, 'Muscle', 'middle', 13) + label(120, 46, '(epimysium)', 'middle', 11);
+  s += label(215, 150, 'tendon', 'middle', 11);
+  // fascicle cross-section
+  s += `<circle cx="320" cy="120" r="55" fill="#fecaca" stroke="#991b1b" stroke-width="2"/>`;
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    s += `<circle cx="${320 + 30 * Math.cos(a)}" cy="${120 + 30 * Math.sin(a)}" r="14" fill="#f87171" stroke="#7f1d1d"/>`;
+  }
+  s += `<circle cx="320" cy="120" r="14" fill="#f87171" stroke="#7f1d1d"/>`;
+  s += label(320, 30, 'Fascicles', 'middle', 13) + label(320, 46, '(perimysium)', 'middle', 11);
+  // fiber
+  s += `<rect x="410" y="95" width="120" height="50" rx="25" fill="#fca5a5" stroke="#991b1b" stroke-width="2"/>`;
+  for (let i = 0; i < 4; i++) s += `<ellipse cx="${430 + i * 28}" cy="98" rx="7" ry="3" fill="#1e3a8a"/>`;
+  for (let i = 0; i < 4; i++) s += `<line x1="${418}" y1="${108 + i * 9}" x2="${522}" y2="${108 + i * 9}" stroke="#7f1d1d" stroke-width="2" stroke-dasharray="4 3"/>`;
+  s += label(470, 30, 'Muscle fiber', 'middle', 13) + label(470, 46, '(one cell; endomysium)', 'middle', 11);
+  s += label(470, 170, 'many nuclei at edge', 'middle', 11);
+  // myofibril
+  s += `<rect x="560" y="105" width="140" height="30" fill="#fee2e2" stroke="#991b1b"/>`;
+  for (let i = 0; i < 4; i++) { s += `<rect x="${566 + i * 34}" y="105" width="18" height="30" fill="#b91c1c" opacity="0.65"/>`; }
+  for (let i = 0; i <= 4; i++) s += `<line x1="${560 + i * 34 + (i ? 0 : 0)}" y1="100" x2="${560 + i * 34}" y2="140" stroke="#111827" stroke-width="1.5"/>`;
+  s += label(630, 30, 'Myofibril', 'middle', 13) + label(630, 46, '(chain of sarcomeres)', 'middle', 11);
+  s += label(630, 160, 'dark A bands, light I bands', 'middle', 11);
+  // arrows
+  for (const x of [245, 385, 540]) s += `<path d="M${x} 120 l 14 0 m -6 -6 l 6 6 l -6 6" stroke="#374151" stroke-width="2" fill="none"/>`;
+  return `<svg viewBox="0 0 720 190" role="img" aria-label="Levels of skeletal muscle organization from whole muscle to myofibril">${s}</svg>`;
+}
+
+function sarcomere() {
+  let s = '';
+  const top = 60, bot = 200;
+  const draw = (x0, w, y0, mid, title) => {
+    let p = '';
+    const h = 110;
+    // thin filaments from each Z
+    const thinLen = w * 0.38 + (mid ? w * 0.08 : 0);
+    for (let r = 0; r < 4; r++) {
+      const y = y0 + 15 + r * 26;
+      p += `<line x1="${x0}" y1="${y}" x2="${x0 + thinLen}" y2="${y}" stroke="#2563eb" stroke-width="3"/>`;
+      p += `<line x1="${x0 + w}" y1="${y}" x2="${x0 + w - thinLen}" y2="${y}" stroke="#2563eb" stroke-width="3"/>`;
+      if (r < 3) {
+        const yt = y + 13; const thick = 150;
+        p += `<line x1="${x0 + w / 2 - thick / 2}" y1="${yt}" x2="${x0 + w / 2 + thick / 2}" y2="${yt}" stroke="#dc2626" stroke-width="7"/>`;
+        for (let k = 0; k < 6; k++) {
+          const hx = x0 + w / 2 - thick / 2 + 8 + k * 11; const hx2 = x0 + w / 2 + thick / 2 - 8 - k * 11;
+          p += `<line x1="${hx}" y1="${yt - 3}" x2="${hx - 5}" y2="${yt - 8}" stroke="#dc2626" stroke-width="2"/><line x1="${hx2}" y1="${yt - 3}" x2="${hx2 + 5}" y2="${yt - 8}" stroke="#dc2626" stroke-width="2"/>`;
+        }
+      }
+    }
+    p += `<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 + h}" stroke="#111827" stroke-width="4"/>`;
+    p += `<line x1="${x0 + w}" y1="${y0}" x2="${x0 + w}" y2="${y0 + h}" stroke="#111827" stroke-width="4"/>`;
+    p += `<line x1="${x0 + w / 2}" y1="${y0 + 5}" x2="${x0 + w / 2}" y2="${y0 + h - 5}" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+    p += label(x0 - 30, y0 + 60, title, 'end', 13);
+    return p;
+  };
+  s += draw(140, 360, top - 40, false, 'Relaxed');
+  s += draw(190, 260, bot - 20, true, 'Contracted');
+  // band labels for relaxed
+  const y = 145;
+  s += `<line x1="245" y1="${y}" x2="395" y2="${y}" stroke="#111827" stroke-width="1.5"/>` + label(320, y + 15, 'A band (thick filament length, unchanged)', 'middle', 11);
+  s += `<line x1="140" y1="${y - 128}" x2="245" y2="${y - 128}" stroke="#111827" stroke-width="1.5"/>` + label(192, y - 132, 'I band', 'middle', 11);
+  s += label(320, y - 132, 'H zone', 'middle', 11) + `<line x1="277" y1="${y - 128}" x2="363" y2="${y - 128}" stroke="#111827" stroke-width="1.5"/>`;
+  s += label(190, 312, 'Z disc', 'middle', 11) + label(320, 312, 'M line', 'middle', 11) + label(450, 312, 'Z disc', 'middle', 11);
+  s += label(540, 230, 'I bands and H zone shrink;', 'start', 11) + label(540, 246, 'Z discs move closer;', 'start', 11) + label(540, 262, 'A band stays the same.', 'start', 11);
+  s += label(620, 40, 'Blue: thin (actin)', 'middle', 11) + label(620, 56, 'Red: thick (myosin)', 'middle', 11);
+  return `<svg viewBox="0 0 720 320" role="img" aria-label="Sarcomere relaxed and contracted showing bands">${s}</svg>`;
+}
+
+function nmj() {
+  let s = '';
+  // axon terminal
+  s += `<path d="M40 20 L 160 20 L 160 50 C 260 50 280 70 280 110 C 280 150 230 160 170 160 C 110 160 60 150 60 110 C 60 80 80 60 120 55 L 40 55 Z" fill="#ddd6fe" stroke="#5b21b6" stroke-width="2"/>`;
+  for (let i = 0; i < 9; i++) s += `<circle cx="${110 + (i % 5) * 30}" cy="${90 + Math.floor(i / 5) * 30}" r="10" fill="#fff" stroke="#7c3aed"/>`;
+  for (let i = 0; i < 9; i++) s += `<circle cx="${110 + (i % 5) * 30}" cy="${90 + Math.floor(i / 5) * 30}" r="3" fill="#7c3aed"/>`;
+  // ACh in cleft
+  for (let i = 0; i < 14; i++) s += `<circle cx="${80 + i * 14}" cy="${176 + (i % 2) * 6}" r="3" fill="#7c3aed"/>`;
+  // muscle membrane with junctional folds
+  let path = 'M20 200';
+  for (let i = 0; i < 6; i++) path += ` L ${50 + i * 40} 200 L ${60 + i * 40} 240 L ${70 + i * 40} 200`;
+  path += ' L 320 200 L 320 300 L 20 300 Z';
+  s += `<path d="${path}" fill="#fecaca" stroke="#991b1b" stroke-width="2"/>`;
+  for (let i = 0; i < 6; i++) s += `<rect x="${44 + i * 40}" y="194" width="10" height="8" fill="#16a34a"/>`;
+  s += `<rect x="290" y="186" width="24" height="10" fill="#f59e0b"/>`;
+  const R = (y, t, x2, y2) => label(350, y, t, 'start', 13) + line(346, y - 4, x2, y2);
+  s += R(40, 'Motor neuron axon terminal', 160, 40);
+  s += R(100, 'Synaptic vesicles with ACh', 240, 100);
+  s += R(160, 'Synaptic cleft (ACh diffusing)', 260, 178);
+  s += R(205, 'ACh receptors (Na+ channels)', 54, 196);
+  s += R(235, 'Acetylcholinesterase', 312, 192);
+  s += R(275, 'Motor end plate (muscle fiber)', 280, 270);
+  return `<svg viewBox="0 0 640 310" role="img" aria-label="Neuromuscular junction">${s}</svg>`;
+}
+
+function smoothMuscle() {
+  const cell = (cx, cy, rx, color) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="14" fill="${color}" stroke="#9d174d"/><ellipse cx="${cx}" cy="${cy}" rx="10" ry="4" fill="#1e3a8a"/>`;
+  let s = '';
+  s += label(150, 22, 'Relaxed', 'middle', 13) + label(480, 22, 'Contracted', 'middle', 13);
+  for (let i = 0; i < 3; i++) s += cell(150, 60 + i * 34, 110, '#fbcfe8');
+  for (let i = 0; i < 3; i++) s += `<path d="M${410} ${52 + i * 34} C 440 ${32 + i * 34} 520 ${72 + i * 34} 550 ${52 + i * 34} L 550 ${70 + i * 34} C 520 ${90 + i * 34} 440 ${50 + i * 34} 410 ${70 + i * 34} Z" fill="#f9a8d4" stroke="#9d174d"/><ellipse cx="480" cy="${61 + i * 34}" rx="8" ry="5" fill="#1e3a8a"/>`;
+  // dense bodies and filaments in an enlarged cell
+  s += `<ellipse cx="320" cy="215" rx="260" ry="45" fill="#fdf2f8" stroke="#9d174d" stroke-width="2"/>`;
+  const dots = [[150, 200], [230, 235], [300, 190], [380, 240], [450, 205], [520, 225], [110, 225], [260, 200], [410, 195]];
+  for (let i = 0; i < dots.length - 1; i++) s += `<line x1="${dots[i][0]}" y1="${dots[i][1]}" x2="${dots[i + 1][0]}" y2="${dots[i + 1][1]}" stroke="#2563eb" stroke-width="2"/>`;
+  for (const [x, y] of dots) s += `<circle cx="${x}" cy="${y}" r="6" fill="#111827"/>`;
+  s += `<ellipse cx="330" cy="215" rx="26" ry="9" fill="#1e3a8a"/>`;
+  s += label(320, 285, 'Enlarged: filaments run diagonally between dense bodies (black dots), so the cell twists as it contracts.', 'middle', 11);
+  s += label(320, 160, 'Spindle-shaped cells, one central nucleus, no striations', 'middle', 11);
+  return `<svg viewBox="0 0 640 300" role="img" aria-label="Smooth muscle cells relaxed and contracted, with dense bodies">${s}</svg>`;
+}
+
+function injectionSites() {
+  let s = '';
+  // deltoid panel
+  s += `<rect x="20" y="40" width="190" height="300" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>`;
+  s += `<path d="M60 70 C 60 60 160 60 175 80 L 175 320 L 85 320 L 85 110 C 70 100 60 85 60 70 Z" fill="#fde68a" stroke="#92400e"/>`;
+  s += `<path d="M80 92 C 110 80 160 85 172 100 L 150 190 L 105 190 Z" fill="#fca5a5" stroke="#991b1b"/>`;
+  s += `<circle cx="125" cy="74" r="5" fill="#111827"/>` + label(150, 64, 'acromion', 'start', 10);
+  s += `<line x1="100" y1="80" x2="100" y2="125" stroke="#374151" stroke-dasharray="3 3"/>` + label(56, 108, '2 to 3', 'middle', 10) + label(56, 120, 'fingers', 'middle', 10);
+  s += `<circle cx="127" cy="138" r="7" fill="#16a34a"/>`;
+  s += label(115, 30, 'Deltoid', 'middle', 14);
+  s += label(115, 210, 'Inject in the center', 'middle', 11) + label(115, 224, 'of the muscle, above', 'middle', 11) + label(115, 238, 'the armpit level', 'middle', 11);
+  // ventrogluteal panel
+  s += `<rect x="225" y="40" width="190" height="300" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>`;
+  s += `<path d="M250 80 C 300 60 380 60 395 120 L 380 320 L 270 320 L 255 160 Z" fill="#fde68a" stroke="#92400e"/>`;
+  s += `<path d="M262 100 C 300 80 360 80 385 110" fill="none" stroke="#7c2d12" stroke-width="3"/>` + label(320, 76, 'iliac crest', 'middle', 10);
+  s += `<circle cx="372" cy="118" r="6" fill="#111827"/>` + label(392, 140, 'ASIS', 'end', 10);
+  s += `<circle cx="300" cy="230" r="10" fill="#111827"/>` + label(300, 256, 'greater trochanter', 'middle', 10);
+  s += `<line x1="300" y1="230" x2="370" y2="122" stroke="#2563eb" stroke-width="4"/>`;
+  s += `<line x1="300" y1="230" x2="318" y2="98" stroke="#2563eb" stroke-width="4"/>`;
+  s += `<circle cx="333" cy="145" r="7" fill="#16a34a"/>`;
+  s += label(320, 30, 'Ventrogluteal', 'middle', 14);
+  s += label(320, 285, 'Palm on trochanter, index', 'middle', 11) + label(320, 299, 'on ASIS, middle finger', 'middle', 11) + label(320, 313, 'on crest; inject in the V', 'middle', 11);
+  // vastus lateralis panel
+  s += `<rect x="430" y="40" width="190" height="300" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>`;
+  s += `<path d="M470 60 L 580 60 L 565 320 L 495 320 Z" fill="#fde68a" stroke="#92400e"/>`;
+  s += `<line x1="465" y1="135" x2="590" y2="135" stroke="#374151" stroke-dasharray="4 3"/>` + `<line x1="465" y1="245" x2="590" y2="245" stroke="#374151" stroke-dasharray="4 3"/>`;
+  s += `<rect x="540" y="135" width="30" height="110" fill="#fca5a5" opacity="0.8"/>`;
+  s += `<circle cx="555" cy="190" r="7" fill="#16a34a"/>`;
+  s += label(525, 30, 'Vastus lateralis', 'middle', 14);
+  s += label(525, 90, 'greater trochanter', 'middle', 10) + label(525, 300, 'knee', 'middle', 10);
+  s += label(500, 195, 'middle', 'middle', 10) + label(500, 207, 'third,', 'middle', 10) + label(500, 219, 'outer side', 'middle', 10);
+  s += label(320, 360, 'Green dot = injection spot. Dorsogluteal (upper outer buttock) is no longer recommended.', 'middle', 11);
+  return `<svg viewBox="0 0 640 372" role="img" aria-label="Intramuscular injection sites: deltoid, ventrogluteal and vastus lateralis">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
   cell: { svg: cell(), caption: 'A simplified animal cell. Not to scale. Original diagram.' },
   mitosis: { svg: mitosis(), caption: 'Mitosis in four stages (red Xs are duplicated chromosomes, grey lines are spindle fibers). Original diagram.' },
+  epithelium: { svg: epithelium(), caption: 'Epithelium is named by number of layers (simple or stratified) and cell shape (squamous, cuboidal, columnar). Original diagram.' },
+  skin: { svg: skin(), caption: 'Cross-section of skin: epidermis, dermis with hair follicle, glands and vessels, and the hypodermis. Original diagram, not to scale.' },
+  ruleOfNines: { svg: ruleOfNines(), caption: 'Rule of nines (adults). Each arm is 9% total (4.5% front, 4.5% back); each leg is 18% total (9% front, 9% back). Original diagram.' },
+  longBone: { svg: longBone(), caption: 'Parts of a long bone (like the femur), cut lengthwise. Original diagram, not to scale.' },
+  spine: { svg: spine(), caption: 'The vertebral column from the side: 7 cervical, 12 thoracic, 5 lumbar, then the sacrum and coccyx. Original diagram.' },
+  upperLimb: { svg: upperLimb(), caption: 'Pectoral girdle and upper limb bones, simplified. Original diagram, not to scale.' },
+  pelvis: { svg: pelvis(), caption: 'Male versus female pelvis. The female pelvis is wider, with an oval inlet and a wider subpubic angle. Original diagram.' },
+  synovialJoint: { svg: synovialJoint(), caption: 'A typical synovial joint. Original diagram, not to scale.' },
+  muscleLevels: { svg: muscleLevels(), caption: 'Skeletal muscle is bundles within bundles: muscle, fascicles, fibers (cells) and myofibrils. Original diagram, not to scale.' },
+  sarcomere: { svg: sarcomere(), caption: 'A sarcomere relaxed and contracted. Thin filaments slide toward the M line; the A band does not change length. Original diagram.' },
+  nmj: { svg: nmj(), caption: 'The neuromuscular junction. ACh released from the axon terminal binds receptors on the motor end plate. Original diagram.' },
+  smoothMuscle: { svg: smoothMuscle(), caption: 'Smooth muscle cells shorten and twist as diagonal filaments pull on dense bodies. Original diagram.' },
+  injectionSites: { svg: injectionSites(), caption: 'Adult IM injection sites. For infants under 1 year, use the vastus lateralis. Original diagram; always confirm landmarks on the client.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };

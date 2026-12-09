@@ -29,7 +29,11 @@ Every lesson is written at **five depth levels**, and you can switch between the
 | Unit | Status |
 |---|---|
 | The Cell (6 lessons, 20 sections x 5 levels, 85 flashcards, 74 questions, 67 pronounced terms) | ✅ Ready |
-| Tissues, Integumentary, Skeletal, Muscular, Nervous (BIOL 2010) | Planned |
+| Tissues (4 lessons, 12 sections x 5 levels, 67 flashcards, 60 questions, 60 pronounced terms) | ✅ Ready |
+| Integumentary System (3 lessons, 10 sections x 5 levels, 49 flashcards, 43 questions, 42 pronounced terms, skin and rule-of-nines diagrams) | ✅ Ready |
+| Bone Tissue & Skeleton (5 lessons, 15 sections x 5 levels, 90 flashcards, 62 questions, 73 pronounced terms, long bone, spine, upper limb, pelvis and synovial joint diagrams) | ✅ Ready |
+| Muscle Tissue & Muscles (4 lessons, 12 sections x 5 levels, 74 flashcards, 51 questions, 64 pronounced terms, muscle organization, sarcomere, neuromuscular junction, smooth muscle and IM injection site diagrams) | ✅ Ready |
+| Nervous System (BIOL 2010) | Planned |
 | Endocrine through Reproductive (BIOL 2020, topic list to be confirmed with her syllabus) | Planned |
 
 Content follows the topics of the free [OpenStax Anatomy & Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e) (CC BY 4.0), but the lesson text, questions and diagrams were written for this app. When her actual course textbook is known, add it to `TEXTBOOKS` in `js/catalog.js` and fill in each unit's `chapters` so units show matching chapter numbers.
