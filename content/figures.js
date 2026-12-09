@@ -240,6 +240,152 @@ function ruleOfNines() {
   return `<svg viewBox="0 0 640 405" role="img" aria-label="Rule of nines for estimating burn size in adults">${s}</svg>`;
 }
 
+function longBone() {
+  let s = '';
+  // epiphyses + shaft outline (vertical femur-like bone)
+  s += `<path d="M120 30 C 60 30 60 110 120 120 L 140 120 L 140 360 L 120 360 C 60 370 60 450 120 450 L 220 450 C 280 450 280 370 220 360 L 200 360 L 200 120 L 220 120 C 280 110 280 30 220 30 Z" fill="#f5f5f4" stroke="#57534e" stroke-width="2"/>`;
+  // spongy bone in epiphyses
+  for (let i = 0; i < 26; i++) {
+    const x = 95 + (i % 7) * 25, y = 45 + Math.floor(i / 7) * 18;
+    s += `<circle cx="${x}" cy="${y}" r="6" fill="#fecaca" stroke="#b91c1c" stroke-width="0.8"/>`;
+    s += `<circle cx="${x}" cy="${y + 343}" r="6" fill="#fecaca" stroke="#b91c1c" stroke-width="0.8"/>`;
+  }
+  // articular cartilage caps
+  s += `<path d="M95 38 C 120 18 220 18 245 38" fill="none" stroke="#60a5fa" stroke-width="7"/>`;
+  s += `<path d="M95 442 C 120 462 220 462 245 442" fill="none" stroke="#60a5fa" stroke-width="7"/>`;
+  // epiphyseal lines
+  s += `<line x1="92" y1="112" x2="248" y2="112" stroke="#a16207" stroke-width="3" stroke-dasharray="6 4"/>`;
+  // medullary cavity with yellow marrow
+  s += `<rect x="152" y="130" width="36" height="220" rx="10" fill="#fef08a" stroke="#ca8a04"/>`;
+  // periosteum
+  s += `<line x1="137" y1="130" x2="137" y2="350" stroke="#7c3aed" stroke-width="2"/>`;
+  s += `<line x1="203" y1="130" x2="203" y2="350" stroke="#7c3aed" stroke-width="2"/>`;
+  // nutrient artery
+  s += `<path d="M260 250 L 200 245 L 172 240" stroke="#dc2626" stroke-width="3" fill="none"/>`;
+  const R = (y, t, x2, y2) => label(300, y, t, 'start', 13) + line(296, y - 4, x2, y2);
+  s += R(28, 'Articular cartilage', 240, 30);
+  s += R(70, 'Spongy bone (red marrow)', 235, 70);
+  s += R(110, 'Epiphyseal line', 248, 112);
+  s += R(160, 'Compact bone', 198, 165);
+  s += R(195, 'Periosteum', 205, 200);
+  s += R(230, 'Medullary cavity (yellow marrow)', 185, 220);
+  s += R(270, 'Nutrient artery', 262, 250);
+  s += label(40, 80, 'Proximal', 'middle', 12) + label(40, 96, 'epiphysis', 'middle', 12);
+  s += label(40, 240, 'Diaphysis', 'middle', 12) + label(40, 256, '(shaft)', 'middle', 12);
+  s += label(40, 400, 'Distal', 'middle', 12) + label(40, 416, 'epiphysis', 'middle', 12);
+  return `<svg viewBox="0 0 560 470" role="img" aria-label="Parts of a long bone">${s}</svg>`;
+}
+
+function spine() {
+  let s = '';
+  const regions = [
+    { n: 7, h: 14, color: '#bfdbfe', stroke: '#1d4ed8', name: 'Cervical (C1 to C7)', curve: 'lordotic (curves forward)', dir: -1 },
+    { n: 12, h: 17, color: '#bbf7d0', stroke: '#15803d', name: 'Thoracic (T1 to T12)', curve: 'kyphotic (curves back)', dir: 1 },
+    { n: 5, h: 24, color: '#fde68a', stroke: '#a16207', name: 'Lumbar (L1 to L5)', curve: 'lordotic (curves forward)', dir: -1 },
+  ];
+  let y = 30;
+  for (const r of regions) {
+    const y0 = y, span = r.n * r.h;
+    for (let i = 0; i < r.n; i++) {
+      const x = 230 + r.dir * 30 * Math.sin(Math.PI * (i + 0.5) / r.n);
+      s += `<rect x="${(x - 28).toFixed(1)}" y="${y}" width="56" height="${r.h - 3}" rx="4" fill="${r.color}" stroke="${r.stroke}"/>`;
+      y += r.h;
+    }
+    s += label(340, y0 + span / 2, r.name, 'start', 13) + label(340, y0 + span / 2 + 16, r.curve, 'start', 11);
+  }
+  // sacrum and coccyx, angled backward (kyphotic)
+  s += `<path d="M198 ${y} L 262 ${y} L 268 ${y + 66} L 248 ${y + 72} Z" fill="#fecaca" stroke="#b91c1c"/>`;
+  s += `<path d="M250 ${y + 76} L 264 ${y + 72} L 262 ${y + 94} L 256 ${y + 94} Z" fill="#e9d5ff" stroke="#7e22ce"/>`;
+  s += label(340, y + 35, 'Sacrum (5 fused)', 'start', 13) + label(340, y + 51, 'kyphotic (curves back)', 'start', 11);
+  s += label(340, y + 90, 'Coccyx (3 to 5 fused)', 'start', 13);
+  s += `<line x1="150" y1="18" x2="100" y2="18" stroke="#374151" stroke-width="2" marker-end="url(#sp-arrow)"/>`;
+  s += `<defs><marker id="sp-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#374151"/></marker></defs>`;
+  s += label(92, 22, 'Front', 'end', 11) + label(160, 22, 'Back', 'start', 11);
+  s += label(300, y + 122, 'Primary curves (thoracic, sacral) are present at birth.', 'middle', 11);
+  s += label(300, y + 138, 'Secondary curves (cervical, lumbar) form as a baby lifts its head and walks.', 'middle', 11);
+  return `<svg viewBox="0 0 600 ${y + 150}" role="img" aria-label="Vertebral column regions and curves, side view, front to the left">${s}</svg>`;
+}
+
+function upperLimb() {
+  let s = '';
+  const bone = (x1, y1, x2, y2, w, fill = '#f5f5f4') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#57534e" stroke-width="${w + 3}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${fill}" stroke-width="${w}" stroke-linecap="round"/>`;
+  s += bone(60, 40, 190, 55, 12, '#bfdbfe'); // clavicle
+  s += `<path d="M170 50 L 230 60 L 215 170 Z" fill="#bbf7d0" stroke="#15803d" stroke-width="2"/>`; // scapula
+  s += bone(205, 70, 205, 240, 18, '#fde68a'); // humerus
+  s += bone(195, 255, 185, 395, 10, '#fecaca'); // radius (lateral, thumb side)
+  s += bone(218, 255, 228, 395, 10, '#e9d5ff'); // ulna
+  // carpals
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) s += `<rect x="${178 + i * 14}" y="${405 + j * 14}" width="12" height="12" rx="3" fill="#fed7aa" stroke="#9a3412"/>`;
+  // metacarpals and phalanges
+  for (let f = 0; f < 5; f++) {
+    const x = 172 + f * 15;
+    s += bone(x + (f === 0 ? -6 : 0), 437, x + (f === 0 ? -18 : 0), 480, 5);
+    s += bone(x + (f === 0 ? -20 : 0), 487, x + (f === 0 ? -28 : 0), 515, 4);
+    if (f > 0) s += bone(x, 522, x, 540, 3);
+  }
+  const R = (x, y, t, x2, y2, a = 'start') => label(x, y, t, a, 13) + line(a === 'start' ? x - 4 : x + 4, y - 4, x2, y2);
+  s += R(50, 40, 'Clavicle', 90, 50, 'end');
+  s += R(300, 110, 'Scapula', 222, 110);
+  s += R(300, 170, 'Humerus', 212, 170);
+  s += R(170, 330, 'Radius (thumb side)', 186, 330, 'end');
+  s += R(300, 330, 'Ulna (pinky side)', 228, 330);
+  s += R(300, 418, 'Carpals (8)', 236, 415);
+  s += R(300, 465, 'Metacarpals (5)', 232, 465);
+  s += R(300, 515, 'Phalanges (14)', 232, 520);
+  return `<svg viewBox="-60 0 540 560" role="img" aria-label="Bones of the pectoral girdle and upper limb">${s}</svg>`;
+}
+
+function pelvis() {
+  const one = (cx, female) => {
+    const w = female ? 1.12 : 0.95;
+    let p = '';
+    p += `<path d="M${cx - 120 * w} 70 C ${cx - 140 * w} 20 ${cx - 40} 20 ${cx - 25} 70 L ${cx - 25} 130 L ${cx + 25} 130 L ${cx + 25} 70 C ${cx + 40} 20 ${cx + 140 * w} 20 ${cx + 120 * w} 70 C ${cx + 110 * w} 130 ${cx + 90} 170 ${cx + 70} 200 L ${cx + (female ? 30 : 14)} 230 L ${cx - (female ? 30 : 14)} 230 L ${cx - 70} 200 C ${cx - 90} 170 ${cx - 110 * w} 130 ${cx - 120 * w} 70 Z" fill="#f5f5f4" stroke="#57534e" stroke-width="2"/>`;
+    // sacrum
+    p += `<path d="M${cx - 25} 70 L ${cx + 25} 70 L ${cx + 12} 140 L ${cx - 12} 140 Z" fill="#fecaca" stroke="#b91c1c"/>`;
+    // inlet
+    p += female ? `<ellipse cx="${cx}" cy="140" rx="55" ry="40" fill="#fff" stroke="#2563eb" stroke-width="2"/>`
+      : `<path d="M${cx} 175 C ${cx - 60} 150 ${cx - 50} 100 ${cx} 115 C ${cx + 50} 100 ${cx + 60} 150 ${cx} 175 Z" fill="#fff" stroke="#2563eb" stroke-width="2"/>`;
+    // acetabula
+    p += `<circle cx="${cx - 85}" cy="175" r="16" fill="#e7e5e4" stroke="#57534e"/><circle cx="${cx + 85}" cy="175" r="16" fill="#e7e5e4" stroke="#57534e"/>`;
+    // subpubic angle
+    const spread = female ? 48 : 24;
+    p += `<path d="M${cx - spread} 275 L ${cx} 232 L ${cx + spread} 275" fill="none" stroke="#dc2626" stroke-width="3"/>`;
+    p += label(cx, 300, female ? 'Wide subpubic angle (about 90+ degrees)' : 'Narrow subpubic angle (under 70 degrees)', 'middle', 11);
+    p += label(cx, 325, female ? 'FEMALE: oval inlet, flared ilia' : 'MALE: heart-shaped inlet, taller ilia', 'middle', 13);
+    return p;
+  };
+  let s = one(160, false) + one(480, true);
+  s += label(320, 18, 'Anterior view. Blue = pelvic inlet (pelvic brim). Pink = sacrum. Grey circles = acetabula.', 'middle', 11);
+  return `<svg viewBox="0 0 640 340" role="img" aria-label="Male and female pelvis compared">${s}</svg>`;
+}
+
+function synovialJoint() {
+  let s = '';
+  // bones
+  s += `<path d="M150 20 L 290 20 L 290 120 C 290 160 150 160 150 120 Z" fill="#f5f5f4" stroke="#57534e" stroke-width="2"/>`;
+  s += `<path d="M150 300 L 290 300 L 290 210 C 290 175 150 175 150 210 Z" fill="#f5f5f4" stroke="#57534e" stroke-width="2"/>`;
+  // articular cartilage
+  s += `<path d="M152 122 C 155 158 285 158 288 122" fill="none" stroke="#60a5fa" stroke-width="8"/>`;
+  s += `<path d="M152 208 C 155 178 285 178 288 208" fill="none" stroke="#60a5fa" stroke-width="8"/>`;
+  // capsule: fibrous outer + synovial membrane inner
+  s += `<path d="M135 90 C 110 165 110 165 135 240" fill="none" stroke="#7c2d12" stroke-width="7"/>`;
+  s += `<path d="M305 90 C 330 165 330 165 305 240" fill="none" stroke="#7c2d12" stroke-width="7"/>`;
+  s += `<path d="M144 95 C 122 165 122 165 144 235" fill="none" stroke="#f472b6" stroke-width="3"/>`;
+  s += `<path d="M296 95 C 318 165 318 165 296 235" fill="none" stroke="#f472b6" stroke-width="3"/>`;
+  // joint cavity fluid
+  s += `<path d="M160 150 C 200 170 240 170 280 150 C 300 160 300 175 280 185 C 240 172 200 172 160 185 C 140 175 140 160 160 150 Z" fill="#bae6fd" opacity="0.8"/>`;
+  // ligament
+  s += `<line x1="120" y1="70" x2="120" y2="260" stroke="#a3a3a3" stroke-width="6"/>`;
+  const R = (y, t, x2, y2) => label(360, y, t, 'start', 13) + line(356, y - 4, x2, y2);
+  s += R(40, 'Bone', 290, 50);
+  s += R(110, 'Articular cartilage (hyaline)', 286, 132);
+  s += R(160, 'Joint cavity with synovial fluid', 285, 165);
+  s += R(205, 'Synovial membrane', 312, 200);
+  s += R(250, 'Fibrous capsule', 318, 225);
+  s += label(100, 166, 'Ligament', 'end', 12) + line(104, 162, 117, 162);
+  return `<svg viewBox="0 0 600 320" role="img" aria-label="Structure of a typical synovial joint">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -248,5 +394,10 @@ export const FIGURES = {
   epithelium: { svg: epithelium(), caption: 'Epithelium is named by number of layers (simple or stratified) and cell shape (squamous, cuboidal, columnar). Original diagram.' },
   skin: { svg: skin(), caption: 'Cross-section of skin: epidermis, dermis with hair follicle, glands and vessels, and the hypodermis. Original diagram, not to scale.' },
   ruleOfNines: { svg: ruleOfNines(), caption: 'Rule of nines (adults). Each arm is 9% total (4.5% front, 4.5% back); each leg is 18% total (9% front, 9% back). Original diagram.' },
+  longBone: { svg: longBone(), caption: 'Parts of a long bone (like the femur), cut lengthwise. Original diagram, not to scale.' },
+  spine: { svg: spine(), caption: 'The vertebral column from the side: 7 cervical, 12 thoracic, 5 lumbar, then the sacrum and coccyx. Original diagram.' },
+  upperLimb: { svg: upperLimb(), caption: 'Pectoral girdle and upper limb bones, simplified. Original diagram, not to scale.' },
+  pelvis: { svg: pelvis(), caption: 'Male versus female pelvis. The female pelvis is wider, with an oval inlet and a wider subpubic angle. Original diagram.' },
+  synovialJoint: { svg: synovialJoint(), caption: 'A typical synovial joint. Original diagram, not to scale.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };

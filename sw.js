@@ -1,5 +1,5 @@
 // Offline support: cache the app shell and content, serve cache first, refresh in the background.
-const VERSION = 'ap-tutor-v3';
+const VERSION = 'ap-tutor-v4';
 const ASSETS = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/store.js', 'js/speech.js', 'js/catalog.js',
@@ -11,6 +11,8 @@ const ASSETS = [
   'content/tissues/membranes-repair.js', 'content/tissues/questions.js', 'content/tissues/glossary.js', 'content/tissues/spicy.js',
   'content/integumentary.js', 'content/integumentary/layers.js', 'content/integumentary/accessory.js', 'content/integumentary/functions-disorders.js',
   'content/integumentary/questions.js', 'content/integumentary/glossary.js', 'content/integumentary/spicy.js',
+  'content/skeletal.js', 'content/skeletal/bone-tissue.js', 'content/skeletal/growth-repair.js', 'content/skeletal/axial.js', 'content/skeletal/appendicular.js',
+  'content/skeletal/joints.js', 'content/skeletal/questions.js', 'content/skeletal/glossary.js', 'content/skeletal/spicy.js',
 ];
 
 self.addEventListener('install', (e) => {
