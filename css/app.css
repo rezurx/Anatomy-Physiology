@@ -171,8 +171,9 @@ main { max-width: 820px; margin: 0 auto; padding: 16px; outline: none; }
 figure { margin: 14px 0; }
 figure .diagram { background: #fff; border-radius: 12px; border: 1px solid var(--line); padding: 8px; }
 figcaption { font-size: .82rem; color: var(--muted); margin-top: 6px; }
-table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 10px 0; display: block; overflow-x: auto; }
-th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 10px 0; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 480px) { table { font-size: .74rem; display: block; overflow-x: auto; } th, td { padding: 3px 4px; } }
 th { background: var(--surface-2); }
 .term { font-weight: 700; }
 
