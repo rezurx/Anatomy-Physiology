@@ -535,6 +535,195 @@ function injectionSites() {
   return `<svg viewBox="0 0 640 372" role="img" aria-label="Intramuscular injection sites: deltoid, ventrogluteal and vastus lateralis">${s}</svg>`;
 }
 
+function neuron() {
+  let s = '';
+  // dendrites
+  const dend = [[60, 60], [40, 120], [60, 190], [110, 40], [110, 210]];
+  for (const [x, y] of dend) s += `<path d="M130 125 Q ${(x + 130) / 2} ${(y + 125) / 2 + 10} ${x} ${y}" stroke="#7c3aed" stroke-width="5" fill="none"/>` + `<path d="M${x} ${y} l -14 -8 M${x} ${y} l -10 12" stroke="#7c3aed" stroke-width="3"/>`;
+  s += `<circle cx="140" cy="125" r="38" fill="#ddd6fe" stroke="#5b21b6" stroke-width="2"/>`;
+  s += `<circle cx="140" cy="125" r="13" fill="#5b21b6"/>`;
+  s += `<path d="M176 115 L 200 120 L 200 130 L 176 135 Z" fill="#c4b5fd"/>`;
+  // axon with myelin
+  s += `<line x1="200" y1="125" x2="600" y2="125" stroke="#5b21b6" stroke-width="5"/>`;
+  for (let i = 0; i < 6; i++) s += `<rect x="${222 + i * 60}" y="111" width="48" height="28" rx="12" fill="#fef3c7" stroke="#b45309"/>`;
+  // terminals
+  for (const dy of [-40, 0, 40]) s += `<path d="M600 125 Q 625 ${125 + dy / 2} 650 ${125 + dy}" stroke="#5b21b6" stroke-width="4" fill="none"/><circle cx="654" cy="${125 + dy}" r="8" fill="#a78bfa" stroke="#5b21b6"/>`;
+  s += `<path d="M300 175 l 160 0 m -10 -6 l 10 6 l -10 6" stroke="#dc2626" stroke-width="2.5" fill="none"/>` + label(380, 195, 'direction of impulse', 'middle', 11);
+  s += label(60, 28, 'Dendrites', 'middle', 13) + label(185, 180, 'Cell body', 'start', 13) + label(185, 195, '(soma, nucleus)', 'start', 11);
+  s += label(200, 95, 'Axon hillock', 'middle', 11) + line(200, 98, 196, 118);
+  s += label(276, 95, 'Myelin sheath', 'middle', 12) + line(276, 98, 270, 111);
+  s += label(363, 95, 'Node of Ranvier', 'middle', 12) + line(363, 98, 366, 120);
+  s += label(500, 95, 'Axon', 'middle', 13);
+  s += label(655, 28, 'Axon', 'middle', 12) + label(655, 43, 'terminals', 'middle', 12);
+  return `<svg viewBox="0 0 700 215" role="img" aria-label="Parts of a multipolar neuron">${s}</svg>`;
+}
+
+function actionPotential() {
+  let s = '';
+  const X = (ms) => 80 + ms * 100, Y = (mv) => 230 - (mv + 90) * 1.8;
+  // axes
+  s += `<line x1="80" y1="20" x2="80" y2="240" stroke="#374151"/><line x1="80" y1="240" x2="620" y2="240" stroke="#374151"/>`;
+  for (const mv of [30, 0, -55, -70, -90]) s += label(72, Y(mv) + 4, `${mv}`, 'end', 11) + `<line x1="78" y1="${Y(mv)}" x2="620" y2="${Y(mv)}" stroke="#e5e7eb" stroke-dasharray="${mv === -55 ? '6 4' : '2 4'}"/>`;
+  s += label(30, 130, 'mV', 'middle', 12) + label(350, 262, 'Time (milliseconds)', 'middle', 12);
+  const pts = [[0, -70], [0.8, -70], [1.2, -55], [1.5, 0], [1.8, 30], [2.1, 0], [2.6, -70], [3.0, -82], [3.8, -76], [4.6, -70], [5.4, -70]];
+  s += `<polyline points="${pts.map(([t, v]) => `${X(t)},${Y(v)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>`;
+  s += label(X(0.4), Y(-70) - 8, 'Resting', 'middle', 11);
+  s += label(X(1.2) - 6, Y(-55) - 6, 'Threshold', 'end', 11);
+  s += label(X(1.4) - 6, Y(5), 'Depolarization', 'end', 11) + label(X(1.4) - 6, Y(5) + 14, '(Na+ in)', 'end', 11);
+  s += label(X(2.4) + 6, Y(5), 'Repolarization', 'start', 11) + label(X(2.4) + 6, Y(5) + 14, '(K+ out)', 'start', 11);
+  s += label(X(3.0), Y(-82) + 22, 'Hyperpolarization', 'middle', 11);
+  s += label(X(1.8), Y(30) - 6, 'Peak +30', 'middle', 11);
+  return `<svg viewBox="0 0 640 275" role="img" aria-label="Graph of an action potential">${s}</svg>`;
+}
+
+function brain() {
+  let s = '';
+  // cerebrum lobes as colored regions
+  s += `<path d="M120 190 C 90 120 140 40 250 35 L 300 35 L 300 210 L 190 230 C 160 225 130 215 120 190 Z" fill="#bfdbfe" stroke="#1e3a8a"/>`;
+  s += `<path d="M300 35 C 380 35 440 60 460 110 L 360 150 L 300 150 Z" fill="#bbf7d0" stroke="#14532d"/>`;
+  s += `<path d="M460 110 C 490 150 480 200 450 220 L 390 215 L 360 150 Z" fill="#fde68a" stroke="#713f12"/>`;
+  s += `<path d="M190 230 L 300 210 L 300 150 L 360 150 L 390 215 L 360 260 C 300 285 220 270 190 230 Z" fill="#fecaca" stroke="#7f1d1d"/>`;
+  // cerebellum
+  s += `<path d="M390 230 C 420 220 470 225 470 255 C 470 285 420 290 385 275 Z" fill="#e9d5ff" stroke="#581c87"/>`;
+  for (let i = 0; i < 4; i++) s += `<path d="M395 ${240 + i * 10} Q 430 ${234 + i * 10} 465 ${244 + i * 10}" stroke="#7e22ce" fill="none"/>`;
+  // brainstem
+  s += `<path d="M330 255 L 370 255 L 365 330 L 340 330 Z" fill="#fed7aa" stroke="#7c2d12"/>`;
+  s += `<line x1="300" y1="35" x2="300" y2="150" stroke="#111827" stroke-width="2" stroke-dasharray="4 3"/>`;
+  s += label(210, 130, 'Frontal', 'middle', 15) + label(210, 148, 'planning, movement,', 'middle', 10) + label(210, 160, 'personality, speech', 'middle', 10);
+  s += label(375, 95, 'Parietal', 'middle', 15) + label(375, 112, 'touch, body sense', 'middle', 10);
+  s += label(430, 175, 'Occipital', 'middle', 13) + label(430, 190, 'vision', 'middle', 10);
+  s += label(285, 235, 'Temporal', 'middle', 15) + label(285, 251, 'hearing, memory', 'middle', 10);
+  s += label(500, 262, 'Cerebellum', 'start', 13) + label(500, 277, 'balance, coordination', 'start', 10) + line(496, 258, 470, 255);
+  s += label(500, 315, 'Brainstem', 'start', 13) + label(500, 330, 'breathing, heart rate', 'start', 10) + line(496, 312, 366, 305);
+  s += label(300, 22, 'Central sulcus', 'middle', 10);
+  s += label(60, 50, 'Front', 'middle', 11) + label(600, 50, 'Back', 'middle', 11);
+  return `<svg viewBox="0 0 660 340" role="img" aria-label="Lobes of the brain, cerebellum and brainstem, side view">${s}</svg>`;
+}
+
+function spinalCord() {
+  let s = '';
+  s += `<ellipse cx="250" cy="170" rx="150" ry="120" fill="#f8fafc" stroke="#475569" stroke-width="2"/>`;
+  // gray matter (H / butterfly)
+  s += `<path d="M250 152 L 236 148 L 215 85 L 200 78 L 198 90 L 215 150 L 190 175 L 170 225 L 175 258 L 205 260 L 230 210 L 250 188 L 250 188 L 270 210 L 295 260 L 325 258 L 330 225 L 310 175 L 285 150 L 302 90 L 300 78 L 285 85 L 264 148 L 250 152 Z" fill="#9ca3af" stroke="#374151" stroke-linejoin="round"/>`;
+  s += `<circle cx="250" cy="170" r="5" fill="#fff" stroke="#374151"/>`;
+  // roots
+  s += `<path d="M190 75 C 140 40 90 40 40 60" stroke="#2563eb" stroke-width="6" fill="none"/>`;
+  s += `<ellipse cx="100" cy="47" rx="18" ry="11" fill="#93c5fd" stroke="#1d4ed8"/>`;
+  s += `<path d="M190 255 C 140 260 90 230 40 120" stroke="#dc2626" stroke-width="6" fill="none"/>`;
+  s += `<path d="M40 60 L 40 120" stroke="#7c3aed" stroke-width="7"/>`;
+  // tract dots
+  s += `<circle cx="250" cy="90" r="22" fill="#bfdbfe" opacity="0.8"/>` + `<circle cx="340" cy="190" r="20" fill="#fecaca" opacity="0.8"/>` + `<circle cx="320" cy="250" r="18" fill="#fde68a" opacity="0.8"/>`;
+  const R = (y, t, x2, y2) => label(430, y, t, 'start', 12) + line(426, y - 4, x2, y2);
+  s += R(40, 'Dorsal (posterior) horn: sensory', 300, 90);
+  s += R(80, 'Dorsal column: fine touch, vibration', 266, 86);
+  s += R(130, 'Gray matter (cell bodies)', 300, 150);
+  s += R(185, 'Lateral corticospinal: motor', 358, 190);
+  s += R(235, 'Spinothalamic: pain, temperature', 336, 250);
+  s += R(275, 'Ventral (anterior) horn: motor', 305, 255);
+  s += label(100, 30, 'Dorsal root ganglion', 'middle', 11);
+  s += label(50, 92, 'Spinal nerve', 'start', 11);
+  s += label(110, 285, 'Ventral root (motor)', 'middle', 11);
+  s += label(250, 310, 'Central canal in the middle; white matter (tracts) around the outside', 'middle', 11);
+  return `<svg viewBox="0 0 700 320" role="img" aria-label="Cross-section of the spinal cord with roots and tracts">${s}</svg>`;
+}
+
+function reflexArc() {
+  let s = '';
+  // cord cross-section small
+  s += `<ellipse cx="480" cy="140" rx="90" ry="75" fill="#f8fafc" stroke="#475569" stroke-width="2"/>`;
+  s += `<path d="M480 127 L 470 124 L 455 79 L 444 74 L 443 82 L 455 126 L 437 144 L 422 180 L 426 203 L 448 205 L 466 169 L 480 153 L 480 153 L 494 169 L 512 205 L 534 203 L 538 180 L 523 144 L 505 126 L 517 82 L 516 74 L 505 79 L 490 124 L 480 127 Z" fill="#d1d5db" stroke="#374151" stroke-linejoin="round"/>`;
+  // receptor in skin (hand)
+  s += `<rect x="20" y="40" width="80" height="50" rx="12" fill="#fde68a" stroke="#92400e"/>` + label(60, 70, 'Receptor', 'middle', 12);
+  s += `<path d="M30 30 l 10 -15 l 10 15 l 10 -15 l 10 15" stroke="#ef4444" stroke-width="3" fill="none"/>` + label(110, 24, 'stimulus (heat)', 'start', 11);
+  // sensory neuron
+  s += `<path d="M100 65 C 250 40 360 40 440 95" stroke="#2563eb" stroke-width="4" fill="none"/>`;
+  s += `<ellipse cx="330" cy="50" rx="14" ry="9" fill="#93c5fd" stroke="#1d4ed8"/>`;
+  s += label(230, 38, '2. Sensory neuron', 'middle', 12);
+  // interneuron
+  s += `<path d="M445 100 C 470 130 470 160 455 180" stroke="#7c3aed" stroke-width="4" fill="none"/>` + label(600, 140, '3. Integration center', 'start', 12) + label(600, 155, '(interneuron in cord)', 'start', 11) + line(596, 138, 470, 140);
+  // motor neuron
+  s += `<path d="M455 185 C 380 240 250 240 110 215" stroke="#dc2626" stroke-width="4" fill="none"/>`;
+  s += label(280, 250, '4. Motor neuron', 'middle', 12);
+  // effector muscle
+  s += `<ellipse cx="70" cy="215" rx="55" ry="25" fill="#fca5a5" stroke="#991b1b"/>` + label(70, 220, 'Effector', 'middle', 12) + label(70, 258, '5. Muscle contracts', 'middle', 11);
+  s += label(60, 112, '1.', 'middle', 12);
+  s += label(480, 240, 'Spinal cord', 'middle', 12);
+  return `<svg viewBox="0 0 760 270" role="img" aria-label="Five parts of a withdrawal reflex arc">${s}</svg>`;
+}
+
+function ansCompare() {
+  let s = '';
+  s += `<rect x="20" y="20" width="300" height="250" rx="14" fill="#fef2f2" stroke="#dc2626"/>`;
+  s += `<rect x="340" y="20" width="300" height="250" rx="14" fill="#eff6ff" stroke="#2563eb"/>`;
+  s += label(170, 48, 'SYMPATHETIC', 'middle', 15) + label(170, 66, 'fight or flight', 'middle', 12);
+  s += label(490, 48, 'PARASYMPATHETIC', 'middle', 15) + label(490, 66, 'rest and digest', 'middle', 12);
+  const rows = [['Pupils dilate', 'Pupils constrict'], ['Heart rate up', 'Heart rate down'], ['Airways open', 'Airways narrow'], ['Digestion slows', 'Digestion speeds up'], ['Dry mouth', 'Saliva flows'], ['Bladder holds', 'Bladder empties'], ['Glucose released', 'Energy stored']];
+  rows.forEach(([a, b], i) => { s += label(170, 98 + i * 23, a, 'middle', 12) + label(490, 98 + i * 23, b, 'middle', 12); });
+  s += label(170, 262, 'Thoracolumbar (T1 to L2); NE', 'middle', 11) + label(490, 262, 'Craniosacral; ACh', 'middle', 11);
+  // pathway bars
+  s += label(330, 300, 'Two-neuron chains (ganglion = circle):', 'middle', 12);
+  s += `<line x1="40" y1="325" x2="110" y2="325" stroke="#dc2626" stroke-width="4"/><circle cx="115" cy="325" r="7" fill="#dc2626"/><line x1="120" y1="325" x2="300" y2="325" stroke="#dc2626" stroke-width="4" stroke-dasharray="8 4"/>`;
+  s += label(170, 348, 'short pre, long post (ACh, then NE)', 'middle', 11);
+  s += `<line x1="360" y1="325" x2="560" y2="325" stroke="#2563eb" stroke-width="4"/><circle cx="565" cy="325" r="7" fill="#2563eb"/><line x1="570" y1="325" x2="620" y2="325" stroke="#2563eb" stroke-width="4" stroke-dasharray="8 4"/>`;
+  s += label(490, 348, 'long pre, short post (ACh, then ACh)', 'middle', 11);
+  return `<svg viewBox="0 0 660 360" role="img" aria-label="Sympathetic versus parasympathetic effects and pathways">${s}</svg>`;
+}
+
+function eye() {
+  let s = '';
+  s += `<circle cx="300" cy="170" r="130" fill="#fff" stroke="#475569" stroke-width="3"/>`;
+  s += `<path d="M300 40 A 130 130 0 0 1 300 300" fill="none" stroke="#dc2626" stroke-width="6"/>`; // retina at back (right)
+  s += `<path d="M300 44 A 126 126 0 0 1 300 296" fill="none" stroke="#7c2d12" stroke-width="3"/>`; // choroid
+  s += `<path d="M178 120 C 150 150 150 190 178 220" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>`; // cornea
+  s += `<rect x="190" y="95" width="10" height="45" fill="#16a34a"/><rect x="190" y="200" width="10" height="45" fill="#16a34a"/>`; // iris
+  s += `<ellipse cx="220" cy="170" rx="18" ry="45" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>`; // lens
+  s += `<rect x="415" y="155" width="80" height="22" fill="#fde68a" stroke="#a16207"/>`; // optic nerve
+  s += `<circle cx="428" cy="200" r="5" fill="#f59e0b"/>`; // fovea
+  // light rays
+  s += `<path d="M60 130 L 220 150 L 428 200" stroke="#eab308" stroke-width="1.5" fill="none"/><path d="M60 210 L 220 190 L 428 200" stroke="#eab308" stroke-width="1.5" fill="none"/>`;
+  const L2 = (x, y, t, x2, y2, a = 'middle') => label(x, y, t, a, 12) + line(x, y + 4, x2, y2);
+  s += L2(130, 90, 'Cornea', 165, 135);
+  s += L2(205, 60, 'Iris', 195, 95);
+  s += L2(245, 30, 'Lens', 222, 125);
+  s += label(110, 300, 'Pupil (opening in iris)', 'middle', 11) + line(140, 290, 192, 175);
+  s += L2(330, 30, 'Sclera', 340, 45);
+  s += label(520, 80, 'Retina (rods, cones)', 'start', 12) + line(516, 84, 425, 110);
+  s += label(520, 160, 'Optic nerve (CN II)', 'start', 12);
+  s += label(520, 210, 'Fovea (sharpest vision)', 'start', 12) + line(516, 206, 434, 200);
+  s += label(520, 240, 'Optic disc = blind spot', 'start', 12) + line(516, 236, 418, 170);
+  s += label(300, 250, 'Vitreous humor', 'middle', 12);
+  s += label(160, 330, 'Aqueous humor fills the space in front of the lens', 'start', 11);
+  return `<svg viewBox="0 0 700 345" role="img" aria-label="Cross-section of the eye">${s}</svg>`;
+}
+
+function ear() {
+  let s = '';
+  // outer ear + canal
+  s += `<path d="M30 60 C 80 20 110 80 90 120 C 80 150 110 170 90 210 C 70 240 30 220 30 180 Z" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>`;
+  s += `<rect x="90" y="125" width="130" height="30" fill="#fff7ed" stroke="#9a3412"/>`;
+  s += `<line x1="222" y1="110" x2="222" y2="170" stroke="#1d4ed8" stroke-width="5"/>`; // eardrum
+  // middle ear space + ossicles
+  s += `<rect x="226" y="95" width="90" height="85" rx="10" fill="#f1f5f9" stroke="#64748b"/>`;
+  s += `<path d="M226 132 L 250 120 L 262 132" stroke="#57534e" stroke-width="6" fill="none"/>`;
+  s += `<path d="M262 132 L 280 125 L 290 138" stroke="#78716c" stroke-width="6" fill="none"/>`;
+  s += `<path d="M290 138 L 305 132 L 315 140" stroke="#a8a29e" stroke-width="6" fill="none"/>`;
+  s += `<path d="M260 180 L 300 260" stroke="#64748b" stroke-width="10"/>`; // eustachian
+  // inner ear: cochlea + canals
+  s += `<path d="M360 160 m -30 0 a 30 30 0 1 0 60 0 a 22 22 0 1 0 -44 0 a 14 14 0 1 0 28 0 a 7 7 0 1 0 -14 0" fill="none" stroke="#7c3aed" stroke-width="7"/>`;
+  s += `<circle cx="330" cy="105" r="25" fill="none" stroke="#16a34a" stroke-width="6"/><circle cx="360" cy="90" r="22" fill="none" stroke="#16a34a" stroke-width="6"/><ellipse cx="345" cy="78" rx="28" ry="12" fill="none" stroke="#16a34a" stroke-width="6"/>`;
+  s += `<path d="M390 150 L 450 140" stroke="#f59e0b" stroke-width="6"/>`; // nerve
+  s += label(60, 260, 'OUTER', 'middle', 13) + label(270, 290, 'MIDDLE', 'middle', 13) + label(380, 230, 'INNER', 'middle', 13);
+  const R = (y, t, x2, y2) => label(480, y, t, 'start', 12) + line(476, y - 4, x2, y2);
+  s += R(40, 'Semicircular canals: rotation', 372, 72);
+  s += R(110, 'Ossicles: malleus, incus, stapes', 300, 130);
+  s += R(140, 'Vestibulocochlear nerve (CN VIII)', 450, 140);
+  s += R(185, 'Cochlea: hearing', 385, 170);
+  s += R(255, 'Auditory (eustachian) tube', 295, 250);
+  s += label(222, 92, 'Eardrum', 'middle', 11);
+  s += label(150, 118, 'Ear canal', 'middle', 11);
+  return `<svg viewBox="0 0 720 300" role="img" aria-label="Outer, middle and inner ear">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -553,5 +742,13 @@ export const FIGURES = {
   nmj: { svg: nmj(), caption: 'The neuromuscular junction. ACh released from the axon terminal binds receptors on the motor end plate. Original diagram.' },
   smoothMuscle: { svg: smoothMuscle(), caption: 'Smooth muscle cells shorten and twist as diagonal filaments pull on dense bodies. Original diagram.' },
   injectionSites: { svg: injectionSites(), caption: 'Adult IM injection sites. For infants under 1 year, use the vastus lateralis. Original diagram; always confirm landmarks on the client.' },
+  neuron: { svg: neuron(), caption: 'A multipolar neuron. Signals flow from dendrites to cell body to axon to axon terminals. Original diagram, not to scale.' },
+  actionPotential: { svg: actionPotential(), caption: 'An action potential: threshold, depolarization (Na+ in), repolarization (K+ out), then a brief hyperpolarization. Original diagram.' },
+  brain: { svg: brain(), caption: 'Lobes of the cerebrum with the cerebellum and brainstem, left side view. Original diagram, simplified.' },
+  spinalCord: { svg: spinalCord(), caption: 'Spinal cord cross-section. Tracts are shown on one side only for clarity; they exist on both sides. Original diagram.' },
+  reflexArc: { svg: reflexArc(), caption: 'A withdrawal reflex arc: receptor, sensory neuron, integration center, motor neuron, effector. Original diagram.' },
+  ansCompare: { svg: ansCompare(), caption: 'Sympathetic vs parasympathetic effects and pathways (solid = preganglionic, dashed = postganglionic). Original diagram.' },
+  eye: { svg: eye(), caption: 'The eye in cross-section, with light focused onto the fovea. Original diagram, not to scale.' },
+  ear: { svg: ear(), caption: 'The outer, middle and inner ear. Original diagram, simplified and not to scale.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };
