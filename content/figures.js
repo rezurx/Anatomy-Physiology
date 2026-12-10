@@ -1582,6 +1582,139 @@ function metabolismMap() {
   return `<svg viewBox="-30 4 680 418" role="img" aria-label="Map of cellular respiration showing where carbohydrates, fats and proteins enter">${s}</svg>`;
 }
 
+function kidney() {
+  let s = '';
+  s += `<path d="M200 40 C 300 40 332 120 320 160 C 300 180 300 230 320 250 C 332 300 292 370 200 370 C 100 370 70 290 70 205 C 70 120 100 40 200 40 Z" fill="#f4a582" stroke="#7c2d12" stroke-width="3"/>`;
+  // pyramids
+  const cx = 185, cy = 205, rx = 92, ry = 125, ax = 262;
+  const apexes = [];
+  for (const deg of [125, 152, 180, 208, 235]) {
+    const t = (deg * Math.PI) / 180;
+    const bx = cx + rx * Math.cos(t), by = cy + ry * Math.sin(t);
+    const px = ax - (ax - bx) * 0.25, py = cy + (by - cy) * 0.3;
+    const nx = -Math.sin(t) * 17, ny = Math.cos(t) * 17 * (ry / rx);
+    s += `<path d="M${(bx + nx).toFixed(1)} ${(by + ny).toFixed(1)} L ${(bx - nx).toFixed(1)} ${(by - ny).toFixed(1)} L ${px.toFixed(1)} ${py.toFixed(1)} Z" fill="#b91c1c" opacity="0.55"/>`;
+    apexes.push([px, py]);
+  }
+  // calyces and pelvis
+  apexes.forEach(([x, y]) => { s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} L 282 205" stroke="#fde68a" stroke-width="11" stroke-linecap="round"/>`; });
+  s += `<path d="M268 168 Q 296 180 308 200 L 308 214 Q 296 236 268 244 Q 284 205 268 168 Z" fill="#fde68a"/>`;
+  s += `<path d="M306 214 Q 330 270 316 410" stroke="#eab308" stroke-width="11" fill="none"/>`;
+  // vessels at hilum
+  s += `<path d="M420 176 L 300 182" stroke="#2563eb" stroke-width="10"/>`;
+  s += `<path d="M420 196 L 300 196" stroke="#dc2626" stroke-width="8"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(110, 80, 40, 60, 'Renal capsule', 'end');
+  s += tag(90, 270, 40, 300, 'Renal cortex', 'end');
+  s += tag(135, 200, 40, 200, 'Renal pyramid (medulla)', 'end');
+  s += tag((apexes[0][0] + 282) / 2, (apexes[0][1] + 205) / 2, 40, 105, 'Minor calyx', 'end');
+  s += tag(292, 190, 440, 120, 'Renal pelvis', 'start');
+  s += tag(410, 176, 440, 170, 'Renal vein', 'start');
+  s += tag(410, 196, 440, 200, 'Renal artery', 'start');
+  s += tag(320, 330, 440, 320, 'Ureter', 'start');
+  s += tag(318, 232, 440, 240, 'Hilum', 'start');
+  return `<svg viewBox="-120 30 760 390" role="img" aria-label="Frontal section of a kidney showing cortex, pyramids, calyces, pelvis and vessels">${s}</svg>`;
+}
+
+function nephron() {
+  let s = '';
+  s += `<rect x="-150" y="20" width="700" height="170" fill="#fef3c7"/><rect x="-150" y="190" width="700" height="225" fill="#fee2e2"/>`;
+  s += label(-140, 180, 'Cortex', 'start', 12) + label(-140, 210, 'Medulla', 'start', 12);
+  // vessels and corpuscle
+  s += `<path d="M30 70 L 100 82" stroke="#dc2626" stroke-width="7"/><path d="M100 100 L 30 112" stroke="#dc2626" stroke-width="4"/>`;
+  s += `<circle cx="125" cy="90" r="30" fill="#fff7ed" stroke="#b45309" stroke-width="3"/>`;
+  for (const [x, y] of [[115, 82], [128, 78], [136, 90], [124, 98], [112, 94], [130, 102]]) s += `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#dc2626" stroke-width="3"/>`;
+  // tubule
+  s += `<path d="M154 92 C 170 60, 190 122, 210 90 S 250 58, 262 100 L 262 120" stroke="#f59e0b" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M262 300 L 262 375 Q 262 397 287 397 Q 312 397 312 375 L 312 290" stroke="#60a5fa" stroke-width="5" fill="none"/>`;
+  s += `<path d="M312 290 L 312 150" stroke="#a855f7" stroke-width="9" fill="none"/>`;
+  s += `<path d="M312 150 C 330 108, 352 170, 372 130 S 410 98, 432 120 L 456 120" stroke="#10b981" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M462 30 L 462 410" stroke="#6b7280" stroke-width="13"/>`;
+  s += `<path d="M262 120 L 262 300" stroke="#60a5fa" stroke-width="5"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(55, 75, 25, 45, 'Afferent arteriole', 'end');
+  s += tag(55, 108, 25, 140, 'Efferent arteriole', 'end');
+  s += tag(118, 84, 100, 30, 'Glomerulus', 'end');
+  s += tag(144, 68, 170, 30, 'Glomerular (Bowman) capsule', 'start');
+  s += tag(232, 72, 490, 60, 'Proximal convoluted tubule', 'start');
+  s += tag(262, 250, 200, 260, 'Descending limb', 'end');
+  s += tag(287, 397, 200, 400, 'Nephron loop (of Henle)', 'end');
+  s += tag(312, 230, 490, 230, 'Thick ascending limb', 'start');
+  s += tag(400, 108, 490, 100, 'Distal convoluted tubule', 'start');
+  s += tag(462, 330, 490, 330, 'Collecting duct', 'start');
+  return `<svg viewBox="-150 20 800 395" role="img" aria-label="A nephron with its renal corpuscle, tubule segments and collecting duct across cortex and medulla">${s}</svg>`;
+}
+
+function glomerulus() {
+  let s = '';
+  s += `<defs><marker id="gl-g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#16a34a"/></marker><marker id="gl-r" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#dc2626"/></marker><marker id="gl-p" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#7c3aed"/></marker></defs>`;
+  s += `<path d="M220 310 L 220 372" stroke="#f59e0b" stroke-width="22"/>`;
+  s += `<circle cx="220" cy="190" r="120" fill="#fef3c7" stroke="#b45309" stroke-width="4"/>`;
+  s += `<path d="M20 262 L 170 215" stroke="#dc2626" stroke-width="16"/><path d="M170 166 L 20 128" stroke="#dc2626" stroke-width="8"/>`;
+  s += `<circle cx="220" cy="190" r="62" fill="#fecaca" stroke="#dc2626" stroke-width="3"/>`;
+  s += label(220, 194, 'Glomerulus', 'middle', 12);
+  s += `<line x1="262" y1="160" x2="330" y2="114" stroke="#16a34a" stroke-width="4" marker-end="url(#gl-g)"/>`;
+  s += `<line x1="352" y1="190" x2="290" y2="190" stroke="#dc2626" stroke-width="4" marker-end="url(#gl-r)"/>`;
+  s += `<line x1="330" y1="262" x2="272" y2="226" stroke="#7c3aed" stroke-width="4" marker-end="url(#gl-p)"/>`;
+  s += label(340, 106, 'Blood pressure in glomerulus:', 'start', 12) + label(340, 121, '55 mmHg pushes fluid out', 'start', 12);
+  s += label(360, 186, 'Capsular fluid pressure:', 'start', 12) + label(360, 201, '15 mmHg pushes back', 'start', 12);
+  s += label(338, 268, 'Plasma protein (colloid osmotic)', 'start', 12) + label(338, 283, 'pull: 30 mmHg draws water back', 'start', 12);
+  s += label(-50, 108, 'Efferent arteriole (narrow)', 'start', 12) + label(-50, 296, 'Afferent arteriole (wide)', 'start', 12);
+  s += label(236, 358, 'Filtrate to proximal tubule', 'start', 12);
+  s += `<rect x="60" y="384" width="500" height="34" rx="8" fill="#ecfdf5" stroke="#16a34a"/>` + label(310, 406, 'Net filtration pressure = 55 − (15 + 30) = about 10 mmHg outward', 'middle', 13);
+  return `<svg viewBox="-60 30 660 395" role="img" aria-label="Pressures that drive and oppose glomerular filtration">${s}</svg>`;
+}
+
+function tubuleMap() {
+  let s = '';
+  const xs = [0, 130, 320, 460, 620];
+  const ws = [125, 185, 135, 155, 150];
+  const cell = (col, y, h, fill, text, bold) => {
+    const lines = text.split('|');
+    let t = `<rect x="${xs[col]}" y="${y}" width="${ws[col]}" height="${h}" rx="6" fill="${fill}" stroke="#d1d5db"/>`;
+    const y0 = y + h / 2 - ((lines.length - 1) * 13) / 2 + 4;
+    lines.forEach((ln, i) => { t += `<text x="${xs[col] + ws[col] / 2}" y="${y0 + i * 13}" ${font} font-size="11" ${bold ? 'font-weight="700"' : ''} fill="#1f2937" text-anchor="middle">${ln}</text>`; });
+    return t;
+  };
+  ['Segment', 'Reabsorbs (to blood)', 'Secretes (to urine)', 'Hormones', 'Drugs acting here'].forEach((h, i) => { s += cell(i, 8, 30, '#f3f4f6', h, true); });
+  const rows = [
+    ['#fde68a', ['Proximal|convoluted tubule', 'About 65% of Na+ and water;|all glucose and amino acids;|most HCO3- and K+', 'H+, NH4+,|creatinine, drugs', 'Angiotensin II (more Na+);|PTH (less phosphate)', 'SGLT2 inhibitors,|acetazolamide']],
+    ['#bfdbfe', ['Descending limb', 'Water only', 'None', 'None', 'Mannitol (osmotic,|keeps water in tubule)']],
+    ['#e9d5ff', ['Thick|ascending limb', 'Na+, K+, 2 Cl- (about 25%|of Na+); no water, so|filtrate becomes dilute', 'None', 'None major', 'Loop diuretics|(furosemide)']],
+    ['#a7f3d0', ['Distal|convoluted tubule', 'Na+ and Cl-;|Ca2+ (with PTH)', 'None major', 'PTH', 'Thiazides|(hydrochlorothiazide)']],
+    ['#e5e7eb', ['Collecting duct', 'Water (with ADH);|Na+ (with aldosterone);|urea', 'K+ and H+', 'ADH, aldosterone;|ANP opposes', 'Spironolactone,|amiloride']],
+  ];
+  rows.forEach(([fill, cells], r) => { const y = 44 + r * 54; cells.forEach((t, c) => { s += cell(c, y, 50, c === 0 ? fill : '#ffffff', t, c === 0); }); });
+  return `<svg viewBox="-4 2 778 316" role="img" aria-label="Table of what each tubule segment reabsorbs and secretes, with hormones and diuretics">${s}</svg>`;
+}
+
+function bladder() {
+  let s = '';
+  s += `<path d="M70 10 Q 100 80 152 172" stroke="#eab308" stroke-width="9" fill="none"/><path d="M370 10 Q 340 80 288 172" stroke="#eab308" stroke-width="9" fill="none"/>`;
+  s += `<path d="M120 120 Q 110 40 220 40 Q 330 40 320 120 Q 330 230 250 262 L 238 274 L 202 274 L 190 262 Q 110 230 120 120 Z" fill="#fef9c3" stroke="#be185d" stroke-width="11"/>`;
+  for (const d of ['M140 90 Q 155 80 170 90 T 200 90', 'M240 80 Q 255 70 270 80 T 300 80', 'M140 140 Q 155 130 170 140 T 200 140', 'M250 135 Q 265 125 280 135 T 305 135']) s += `<path d="${d}" stroke="#f9a8d4" stroke-width="2" fill="none"/>`;
+  s += `<path d="M152 176 L 288 176 L 220 262 Z" fill="#fbcfe8" opacity="0.8"/>`;
+  s += `<circle cx="152" cy="176" r="5" fill="#a16207"/><circle cx="288" cy="176" r="5" fill="#a16207"/>`;
+  s += `<path d="M220 278 L 220 392" stroke="#be185d" stroke-width="16"/><path d="M220 278 L 220 392" stroke="#fbcfe8" stroke-width="10"/>`;
+  s += `<rect x="198" y="266" width="44" height="12" rx="4" fill="#9d174d"/>`;
+  s += `<line x1="110" y1="330" x2="330" y2="330" stroke="#92400e" stroke-dasharray="6 4"/>`;
+  s += `<ellipse cx="220" cy="330" rx="24" ry="9" fill="#7c2d12"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(92, 55, 40, 50, 'Ureter', 'end');
+  s += tag(117, 150, 40, 140, 'Detrusor muscle (wall)', 'end');
+  s += tag(150, 92, 40, 100, 'Rugae (folds)', 'end');
+  s += tag(292, 176, 360, 170, 'Ureter opening', 'start');
+  s += tag(238, 225, 360, 222, 'Trigone', 'start');
+  s += tag(242, 272, 360, 268, 'Internal sphincter (involuntary)', 'start');
+  s += tag(244, 330, 360, 322, 'External sphincter (voluntary)', 'start');
+  s += tag(320, 330, 360, 345, 'Pelvic floor', 'start');
+  s += tag(220, 380, 360, 385, 'Urethra', 'start');
+  s += `<rect x="-200" y="190" width="290" height="170" rx="10" fill="#f9fafb" stroke="#9ca3af"/>`;
+  const steps = ['Micturition reflex', '1. Bladder stretches (about 200 to 300 mL)', '2. Signals go to the sacral cord (S2 to S4)', '3. Parasympathetic nerves: detrusor', '    contracts, internal sphincter relaxes', '4. Brain (pons and cortex) decides when', '    the external sphincter relaxes'];
+  steps.forEach((t, i) => { s += label(-188, 214 + i * 21, t, 'start', i === 0 ? 13 : 11); });
+  return `<svg viewBox="-210 0 800 405" role="img" aria-label="Urinary bladder with ureters, trigone, sphincters and urethra, and the steps of the micturition reflex">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -1642,5 +1775,10 @@ export const FIGURES = {
   biliary: { svg: biliary(), caption: 'Bile flows from the liver and gallbladder, and pancreatic juice from the pancreas, into the duodenum. Original diagram.' },
   enzymeMap: { svg: enzymeMap(), caption: 'Where each nutrient is digested, by which enzymes, and where the products are absorbed. Original diagram.' },
   metabolismMap: { svg: metabolismMap(), caption: 'How carbohydrates, fats and proteins feed into cellular respiration. Original diagram.' },
+  kidney: { svg: kidney(), caption: 'Frontal section of a kidney: cortex, pyramids of the medulla, calyces, pelvis and the vessels at the hilum. Original diagram.' },
+  nephron: { svg: nephron(), caption: 'A juxtamedullary nephron from glomerulus to collecting duct, spanning the cortex and medulla. Original diagram, simplified.' },
+  glomerulus: { svg: glomerulus(), caption: 'Three pressures set the net filtration pressure in the glomerulus. Original diagram.' },
+  tubuleMap: { svg: tubuleMap(), caption: 'What each part of the tubule reabsorbs and secretes, the hormones that act there, and the diuretics that target it. Original diagram.' },
+  bladder: { svg: bladder(), caption: 'The urinary bladder (front view, cut open) and the micturition reflex. Original diagram, simplified.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };
