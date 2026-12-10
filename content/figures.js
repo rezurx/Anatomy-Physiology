@@ -724,6 +724,150 @@ function ear() {
   return `<svg viewBox="0 0 720 300" role="img" aria-label="Outer, middle and inner ear">${s}</svg>`;
 }
 
+function endocrineGlands() {
+  let s = '';
+  // body outline
+  s += `<ellipse cx="200" cy="55" rx="34" ry="40" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<rect x="186" y="92" width="28" height="22" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<path d="M130 114 L270 114 L262 300 L230 420 L170 420 L138 300 Z" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  const gland = (cx, cy, rx, ry, c) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}" stroke="#374151"/>`;
+  s += gland(200, 48, 6, 5, '#a78bfa');   // hypothalamus
+  s += gland(200, 62, 5, 4, '#7c3aed');   // pituitary
+  s += gland(210, 38, 4, 3, '#c4b5fd');   // pineal
+  s += gland(200, 104, 13, 6, '#f97316'); // thyroid
+  s += `<circle cx="190" cy="108" r="2.5" fill="#b91c1c"/><circle cx="210" cy="108" r="2.5" fill="#b91c1c"/>`;
+  s += gland(200, 150, 12, 14, '#fcd34d'); // thymus
+  s += gland(170, 248, 10, 6, '#16a34a');  // adrenal L
+  s += gland(230, 248, 10, 6, '#16a34a');  // adrenal R
+  s += `<ellipse cx="170" cy="268" rx="11" ry="17" fill="#e5e7eb" stroke="#9ca3af"/><ellipse cx="230" cy="268" rx="11" ry="17" fill="#e5e7eb" stroke="#9ca3af"/>`;
+  s += `<path d="M168 278 q 34 -16 70 -2 q -32 12 -70 2 Z" fill="#facc15" stroke="#a16207"/>`; // pancreas (in front of kidneys)
+  s += gland(172, 345, 8, 6, '#ec4899') + gland(228, 345, 8, 6, '#ec4899'); // ovaries
+  const tag = (x1, y1, x2, y2, text, anchor) => line(x1, y1, x2, y2) + label(x2 + (anchor === 'start' ? 4 : -4), y2 + 4, text, anchor, 12);
+  s += tag(194, 48, 110, 30, 'Hypothalamus', 'end');
+  s += tag(196, 64, 110, 66, 'Pituitary', 'end');
+  s += tag(214, 37, 290, 28, 'Pineal', 'start');
+  s += tag(212, 104, 290, 92, 'Thyroid', 'start');
+  s += tag(210, 108, 290, 116, 'Parathyroids (back)', 'start');
+  s += tag(188, 150, 110, 150, 'Thymus', 'end');
+  s += tag(240, 248, 290, 250, 'Adrenals (on kidneys)', 'start');
+  s += tag(236, 276, 290, 290, 'Pancreas (islets)', 'start');
+  s += tag(164, 345, 110, 345, 'Ovaries (female)', 'end');
+  s += tag(214, 420, 290, 410, 'Testes (male, below)', 'start');
+  return `<svg viewBox="0 0 420 440" role="img" aria-label="Major endocrine glands of the body">${s}</svg>`;
+}
+
+function pituitary() {
+  let s = '';
+  s += `<rect x="40" y="20" width="420" height="80" rx="16" fill="#ede9fe" stroke="#7c3aed"/>`;
+  s += label(250, 44, 'HYPOTHALAMUS', 'middle', 15);
+  s += label(150, 70, 'Releasing hormones', 'middle', 11) + label(150, 85, '(into portal blood)', 'middle', 11);
+  s += label(350, 70, 'Makes ADH + oxytocin', 'middle', 11) + label(350, 85, '(sent down axons)', 'middle', 11);
+  // stalk
+  s += `<rect x="232" y="100" width="36" height="50" fill="#ddd6fe" stroke="#7c3aed"/>`;
+  s += line(268, 125, 372, 125) + label(376, 129, 'Stalk', 'start', 11) + label(376, 143, '(infundibulum)', 'start', 10);
+  // anterior lobe
+  s += `<path d="M120 150 Q 110 250 210 260 L 248 260 L 248 150 Z" fill="#fca5a5" stroke="#b91c1c"/>`;
+  // posterior lobe
+  s += `<path d="M252 150 L 252 260 L 300 260 Q 380 250 370 150 Z" fill="#bfdbfe" stroke="#1d4ed8"/>`;
+  // portal vessels
+  s += `<path d="M150 100 C 150 130, 170 140, 180 170" stroke="#b91c1c" stroke-width="2.5" fill="none" stroke-dasharray="5 3"/>`;
+  // axons
+  s += `<path d="M345 100 C 330 120, 280 130, 300 200" stroke="#1d4ed8" stroke-width="2.5" fill="none"/>`;
+  s += label(184, 195, 'ANTERIOR', 'middle', 13) + label(184, 212, '(adenohypophysis)', 'middle', 11) + label(184, 228, 'true gland', 'middle', 11);
+  s += label(312, 195, 'POSTERIOR', 'middle', 13) + label(312, 212, '(neurohypophysis)', 'middle', 11) + label(312, 228, 'stores + releases', 'middle', 11);
+  s += label(184, 290, 'GH, TSH, ACTH,', 'middle', 13) + label(184, 308, 'FSH, LH, PRL', 'middle', 13);
+  s += label(184, 328, '"FLAT PiG"', 'middle', 12);
+  s += label(312, 290, 'ADH, Oxytocin', 'middle', 13);
+  s += label(312, 310, '(made upstairs)', 'middle', 11);
+  return `<svg viewBox="0 0 500 340" role="img" aria-label="Anterior and posterior pituitary and their hormones">${s}</svg>`;
+}
+
+function thyroid() {
+  let s = '';
+  // front view
+  s += label(150, 24, 'Front view', 'middle', 13);
+  s += `<rect x="135" y="35" width="30" height="230" rx="10" fill="#e5e7eb" stroke="#6b7280"/>`;
+  s += label(150, 282, 'Trachea', 'middle', 11);
+  s += `<path d="M150 150 C 120 160, 85 150, 82 110 C 80 70, 112 64, 128 100 C 134 116, 140 140, 150 150 Z" fill="#f97316" stroke="#9a3412"/>`;
+  s += `<path d="M150 150 C 180 160, 215 150, 218 110 C 220 70, 188 64, 172 100 C 166 116, 160 140, 150 150 Z" fill="#f97316" stroke="#9a3412"/>`;
+  s += `<rect x="128" y="138" width="44" height="16" rx="6" fill="#fb923c" stroke="#9a3412"/>`;
+  s += line(90, 100, 40, 80) + label(36, 76, 'Lobe', 'end', 11);
+  s += line(172, 146, 240, 175) + label(244, 179, 'Isthmus', 'start', 11);
+  // follicle closeup
+  s += label(470, 24, 'Follicles (close-up)', 'middle', 13);
+  const fol = (cx, cy, r) => {
+    let f = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fde68a" stroke="#b45309"/>`;
+    for (let a = 0; a < 360; a += 30) {
+      const x = cx + Math.cos(a * Math.PI / 180) * r, y = cy + Math.sin(a * Math.PI / 180) * r;
+      f += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#fb923c" stroke="#9a3412"/>`;
+    }
+    return f;
+  };
+  s += fol(420, 100, 42) + fol(525, 110, 36) + fol(460, 205, 40);
+  s += `<circle cx="508" cy="175" r="8" fill="#60a5fa" stroke="#1d4ed8"/><circle cx="395" cy="160" r="8" fill="#60a5fa" stroke="#1d4ed8"/>`;
+  s += line(420, 100, 330, 60) + label(326, 56, 'Colloid (stores T3/T4)', 'end', 11);
+  s += line(560, 92, 590, 70) + label(594, 66, 'Follicular cells', 'start', 11);
+  s += line(516, 180, 590, 225) + label(594, 229, 'C cells', 'start', 11) + label(594, 245, '(calcitonin)', 'start', 11);
+  s += label(470, 285, 'Parathyroids sit on the back of the lobes', 'middle', 11);
+  return `<svg viewBox="0 0 680 300" role="img" aria-label="Thyroid gland front view and follicle close-up">${s}</svg>`;
+}
+
+function adrenal() {
+  let s = '';
+  // kidney
+  s += `<path d="M150 170 C 80 170, 80 330, 150 330 C 200 330, 205 290, 185 250 C 205 210, 200 170, 150 170 Z" fill="#e5e7eb" stroke="#9ca3af"/>`;
+  s += label(140, 260, 'Kidney', 'middle', 12);
+  // adrenal triangle on top
+  s += `<path d="M95 175 L 150 95 L 205 175 Z" fill="#facc15" stroke="#a16207"/>`;
+  s += line(150, 130, 250, 60) + label(254, 64, 'Adrenal gland', 'start', 12);
+  // cross-section layers
+  const cx = 470, cy = 190;
+  const ring = (r, c, st) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="${st}"/>`;
+  s += ring(140, '#e7e5e4', '#78716c');
+  s += ring(132, '#fde68a', '#b45309');
+  s += ring(108, '#fcd34d', '#b45309');
+  s += ring(72, '#fbbf24', '#b45309');
+  s += ring(52, '#dc2626', '#7f1d1d');
+  s += label(cx, cy - 4, 'MEDULLA', 'middle', 12) + label(cx, cy + 12, 'Epi, NE', 'middle', 11);
+  s += label(cx, cy - 116, 'Capsule', 'middle', 10);
+  s += label(cx, cy - 92, 'G: Glomerulosa: aldosterone (salt)', 'middle', 11);
+  s += label(cx, cy - 64, 'F: Fasciculata: cortisol (sugar)', 'middle', 11);
+  s += label(cx, cy + 66, 'R: Reticularis: androgens (sex)', 'middle', 11);
+  s += label(cx, cy + 156, 'Cortex = "salt, sugar, sex" going deeper', 'middle', 12);
+  s += label(cx, cy + 174, '"The deeper you go, the sweeter it gets"', 'middle', 11);
+  s += label(cx, 24, 'Cross-section', 'middle', 13);
+  return `<svg viewBox="0 0 640 380" role="img" aria-label="Adrenal gland layers: cortex zones and medulla with their hormones">${s}</svg>`;
+}
+
+function glucoseBalance() {
+  let s = '';
+  // central gauge
+  s += `<rect x="250" y="150" width="140" height="60" rx="12" fill="#f3f4f6" stroke="#374151"/>`;
+  s += label(320, 175, 'Blood glucose', 'middle', 13) + label(320, 195, 'about 70 to 110 mg/dL', 'middle', 11);
+  // high branch
+  s += `<rect x="30" y="20" width="260" height="100" rx="12" fill="#eff6ff" stroke="#2563eb"/>`;
+  s += label(160, 42, 'Glucose HIGH (after a meal)', 'middle', 13);
+  s += label(160, 62, 'Beta cells release INSULIN', 'middle', 12);
+  s += label(160, 80, 'Cells take up glucose (GLUT4)', 'middle', 11);
+  s += label(160, 96, 'Liver stores glycogen', 'middle', 11);
+  s += label(160, 112, 'Glucose falls', 'middle', 11);
+  // low branch
+  s += `<rect x="350" y="240" width="260" height="100" rx="12" fill="#fff7ed" stroke="#ea580c"/>`;
+  s += label(480, 262, 'Glucose LOW (fasting)', 'middle', 13);
+  s += label(480, 282, 'Alpha cells release GLUCAGON', 'middle', 12);
+  s += label(480, 300, 'Liver breaks down glycogen', 'middle', 11);
+  s += label(480, 316, 'and makes new glucose', 'middle', 11);
+  s += label(480, 332, 'Glucose rises', 'middle', 11);
+  // arrows
+  const arr = (d, c) => `<path d="${d}" stroke="${c}" stroke-width="3" fill="none" marker-end="url(#ga-${c.slice(1)})"/>`;
+  s += `<defs><marker id="ga-2563eb" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"/></marker><marker id="ga-ea580c" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#ea580c"/></marker></defs>`;
+  s += arr('M290 70 C 340 70, 350 110, 340 145', '#2563eb');
+  s += arr('M420 238 C 420 205, 415 185, 396 181', '#ea580c');
+  s += label(80, 200, 'Insulin: "key"', 'middle', 12) + label(80, 218, 'lets sugar in', 'middle', 11);
+  s += label(560, 180, 'Glucagon: "glucose', 'middle', 12) + label(560, 198, 'is gone"', 'middle', 11);
+  return `<svg viewBox="0 0 640 360" role="img" aria-label="Insulin and glucagon keep blood glucose in balance">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -750,5 +894,10 @@ export const FIGURES = {
   ansCompare: { svg: ansCompare(), caption: 'Sympathetic vs parasympathetic effects and pathways (solid = preganglionic, dashed = postganglionic). Original diagram.' },
   eye: { svg: eye(), caption: 'The eye in cross-section, with light focused onto the fovea. Original diagram, not to scale.' },
   ear: { svg: ear(), caption: 'The outer, middle and inner ear. Original diagram, simplified and not to scale.' },
+  endocrineGlands: { svg: endocrineGlands(), caption: 'Major endocrine glands. Ovaries and testes are both shown for reference. Original diagram, not to scale.' },
+  pituitary: { svg: pituitary(), caption: 'The pituitary has two parts: the anterior lobe makes its own hormones; the posterior lobe stores and releases hormones made in the hypothalamus. Original diagram.' },
+  thyroid: { svg: thyroid(), caption: 'The thyroid wraps the front of the trachea. Follicles store thyroid hormone in colloid; C cells make calcitonin. Original diagram.' },
+  adrenal: { svg: adrenal(), caption: 'The adrenal gland sits on the kidney. Cortex zones from outside in: glomerulosa, fasciculata, reticularis ("GFR"). Original diagram.' },
+  glucoseBalance: { svg: glucoseBalance(), caption: 'Insulin lowers blood glucose; glucagon raises it. A classic negative feedback pair. Original diagram.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };

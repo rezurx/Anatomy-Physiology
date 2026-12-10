@@ -1,5 +1,5 @@
 // Offline support: cache the app shell and content, serve cache first, refresh in the background.
-const VERSION = 'ap-tutor-v7';
+const VERSION = 'ap-tutor-v8';
 const ASSETS = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/store.js', 'js/speech.js', 'js/catalog.js',
@@ -18,6 +18,9 @@ const ASSETS = [
   'content/nervous.js', 'content/nervous/nervous-tissue.js', 'content/nervous/neurophysiology.js', 'content/nervous/brain.js',
   'content/nervous/spinal-cord.js', 'content/nervous/autonomic.js', 'content/nervous/senses.js',
   'content/nervous/questions.js', 'content/nervous/glossary.js', 'content/nervous/spicy.js',
+  'content/endocrine.js', 'content/endocrine/hormones.js', 'content/endocrine/pituitary.js', 'content/endocrine/thyroid-parathyroid.js',
+  'content/endocrine/adrenal.js', 'content/endocrine/pancreas.js',
+  'content/endocrine/questions.js', 'content/endocrine/glossary.js', 'content/endocrine/spicy.js',
 ];
 
 self.addEventListener('install', (e) => {

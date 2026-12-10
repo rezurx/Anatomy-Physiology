@@ -1,0 +1,15 @@
+// Opt-in spicy mnemonics for the Endocrine unit. Crude is fine; slurs or punching down at groups are not.
+export default {
+  'endocrine-overview': 'Nervous system = sexting: instant, short, targeted. Endocrine system = a love letter in the mail: slow, goes everywhere, and the effects linger for weeks.',
+  'hormone-action': 'Steroids are made of fat, so they slide right through the cell membrane like they own the place and go straight to the bedroom (the nucleus). Peptide hormones are the polite ones who ring the doorbell and wait for a second messenger to pass the news along.',
+  'hormone-regulation': 'Negative feedback is your mom texting "you home yet?" until you are, then shutting up. Positive feedback is labor: every contraction makes more oxytocin, which makes worse contractions, until a whole human comes out and ends the party.',
+  'anterior-pituitary': 'Anterior pituitary hormones: "FLAT PiG" (FSH, LH, ACTH, TSH, Prolactin, GH). Acromegaly is the guy whose wedding ring, hat and shoes all stopped fitting at 40, and it\'s not because of beer.',
+  'posterior-pituitary': 'Booze blocks ADH, which is why you "break the seal" and piss all night. Diabetes insipidus is that times a hundred: peeing out gallons of water like a fire hose. SIADH is the opposite: the body hoards water like a camel and drowns its own sodium.',
+  'thyroid': 'Hyperthyroid: hot, sweaty, skinny, horny, anxious and shitting constantly, like a chihuahua on espresso. Hypothyroid: cold, fat, tired, constipated and depressed, like a sloth in January.',
+  'parathyroid': 'Hypercalcemia: "stones, bones, abdominal groans, psychic moans and thrones" (kidney stones, bone pain, gut pain, depression, and living on the toilet). Low calcium makes your face twitch when someone taps your cheek like your nerves are drunk.',
+  'adrenal-cortex': 'Cortex zones: "Salt, Sugar, Sex. The deeper you go, the sweeter it gets." Cushing: moon face, buffalo hump, stretch marks and a gut, while the arms and legs look like a twig, "a lollipop on toothpicks." Addison: bronze tan without the beach, BP in the basement, and craving salt like a deer at a lick.',
+  'adrenal-medulla': 'Pheochromocytoma: a tiny tumor that randomly dumps a bucket of adrenaline into you, so you get a pounding headache, soaked shirt and a racing heart while sitting on the couch. Do not squeeze the belly unless you want to watch the BP hit the ceiling.',
+  'insulin-glucagon': 'Insulin is the bouncer letting sugar into the club (your cells). Glucagon is the guy who raids the liver\'s stash when the party runs dry.',
+  'diabetes': 'Diabetes classic signs: "pee a lot, drink a lot, eat a lot" and your urine gets so sweet ants show up. Hypoglycemia: "cold and clammy, give some candy." DKA breath smells like nail polish remover, and they breathe like they just ran a marathon to blow off the acid.',
+  'other-glands': 'Melatonin: "mellow in the dark," which is why doomscrolling in bed under a blue screen wrecks your sleep. Leptin is the "I\'m full" text that people with obesity have stopped reading. EPO is what pro cyclists inject to cheat, then their blood turns to sludge and they stroke out.',
+};

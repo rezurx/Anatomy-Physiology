@@ -12,6 +12,7 @@ import integumentary from '../content/integumentary.js';
 import skeletal from '../content/skeletal.js';
 import muscular from '../content/muscular.js';
 import nervous from '../content/nervous.js';
+import endocrine from '../content/endocrine.js';
 
 export const LEVELS = [
   { n: 1, name: 'Like I\'m 5', short: 'Age 5', desc: 'Everyday words, stories and comparisons. No jargon.' },
@@ -45,7 +46,7 @@ export const COURSES = [
     name: 'Anatomy & Physiology II',
     note: 'Topic list not yet confirmed with Vol State. Check her syllabus.',
     units: [
-      { id: 'endocrine', title: 'Endocrine System', blurb: 'Hormones, feedback loops, glands and disorders.', chapters: { openstax: '17' } },
+      { id: 'endocrine', title: 'Endocrine System', blurb: 'Hormones, feedback loops, glands and disorders.', chapters: { openstax: '17' }, data: endocrine },
       { id: 'blood', title: 'Blood', blurb: 'Formed elements, hemostasis, blood types.', chapters: { openstax: '18' } },
       { id: 'heart', title: 'The Heart', blurb: 'Anatomy, conduction, cardiac cycle, cardiac output.', chapters: { openstax: '19' } },
       { id: 'vessels', title: 'Blood Vessels & Circulation', blurb: 'Pressure, flow, capillary exchange, shock.', chapters: { openstax: '20' } },
