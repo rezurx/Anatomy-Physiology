@@ -1295,6 +1295,111 @@ function antibody() {
   return `<svg viewBox="0 0 640 340" role="img" aria-label="Antibody structure: two heavy and two light chains with antigen-binding sites">${s}</svg>`;
 }
 
+function respTract() {
+  let s = '';
+  // head profile
+  s += `<path d="M150 30 Q 90 30 85 90 L 70 110 L 88 118 Q 85 150 115 160 L 150 165 L 150 230" fill="#fde7d4" stroke="#9a6b4f" stroke-width="1.5"/>`;
+  s += `<path d="M150 30 Q 210 30 215 100 L 205 230" fill="none" stroke="#9a6b4f" stroke-width="1.5"/>`;
+  s += `<path d="M100 95 Q 140 85 165 100 L 165 200" stroke="#60a5fa" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M120 135 Q 150 140 165 150" stroke="#f472b6" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  // trachea
+  s += `<rect x="158" y="200" width="16" height="90" fill="#bfdbfe" stroke="#1d4ed8"/>`;
+  for (let y = 205; y < 290; y += 10) s += `<line x1="158" y1="${y}" x2="174" y2="${y}" stroke="#1d4ed8" stroke-width="1"/>`;
+  // bronchi
+  s += `<path d="M166 290 L 140 320 L 110 350 M166 290 L 200 315 L 235 345" stroke="#1d4ed8" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M110 350 L 95 380 M110 350 L 120 385 M235 345 L 225 380 M235 345 L 255 378" stroke="#1d4ed8" stroke-width="3" fill="none"/>`;
+  // lungs
+  s += `<path d="M150 300 Q 60 300 55 420 Q 60 470 150 460 Z" fill="#fecdd3" stroke="#be123c" opacity="0.6"/>`;
+  s += `<path d="M182 300 Q 270 300 280 420 Q 270 470 190 460 L 200 420 Q 215 400 190 380 Z" fill="#fecdd3" stroke="#be123c" opacity="0.6"/>`;
+  s += `<line x1="62" y1="370" x2="148" y2="350" stroke="#be123c"/><line x1="60" y1="410" x2="148" y2="400" stroke="#be123c"/><line x1="198" y1="350" x2="275" y2="400" stroke="#be123c"/>`;
+  // diaphragm
+  s += `<path d="M40 470 Q 165 420 300 470" stroke="#7c2d12" stroke-width="4" fill="none"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(105, 95, 40, 60, 'Nasal cavity', 'end');
+  s += tag(165, 130, 330, 110, 'Pharynx', 'start');
+  s += tag(166, 190, 330, 175, 'Larynx', 'start');
+  s += tag(174, 245, 330, 240, 'Trachea', 'start');
+  s += tag(205, 318, 330, 300, 'Primary bronchi', 'start');
+  s += tag(255, 378, 330, 360, 'Bronchioles', 'start');
+  s += tag(90, 380, 30, 330, 'Right lung (3 lobes)', 'end');
+  s += tag(260, 430, 330, 430, 'Left lung (2 lobes)', 'start');
+  s += tag(165, 445, 330, 470, 'Diaphragm', 'start');
+  s += tag(140, 140, 40, 150, 'Oral cavity', 'end');
+  return `<svg viewBox="-110 20 560 470" role="img" aria-label="Respiratory tract from nasal cavity to lungs and diaphragm">${s}</svg>`;
+}
+
+function alveolus() {
+  let s = '';
+  s += `<path d="M300 20 L 300 80" stroke="#1d4ed8" stroke-width="16" stroke-linecap="round"/>`;
+  const sac = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>`;
+  [[250, 130, 45], [350, 130, 45], [300, 190, 45], [215, 210, 40], [385, 210, 40]].forEach(([x, y, r]) => { s += sac(x, y, r); });
+  // capillaries
+  s += `<path d="M150 120 C 200 60, 400 60, 450 120 C 480 200, 440 270, 300 260 C 160 270, 120 200, 150 120" stroke="#dc2626" stroke-width="5" fill="none" opacity="0.7"/>`;
+  s += `<path d="M170 170 C 260 240, 340 240, 430 170" stroke="#2563eb" stroke-width="5" fill="none" opacity="0.6"/>`;
+  // close-up box
+  s += `<rect x="470" y="40" width="160" height="230" rx="10" fill="#f9fafb" stroke="#9ca3af"/>`;
+  s += label(550, 60, 'Respiratory membrane', 'middle', 12);
+  s += `<rect x="490" y="80" width="120" height="50" fill="#e0f2fe"/>` + label(550, 110, 'Alveolar air', 'middle', 11);
+  s += `<rect x="490" y="130" width="120" height="8" fill="#93c5fd"/><rect x="490" y="138" width="120" height="4" fill="#d1d5db"/><rect x="490" y="142" width="120" height="8" fill="#fca5a5"/>`;
+  s += `<rect x="490" y="150" width="120" height="60" fill="#fee2e2"/>` + label(550, 185, 'Capillary blood', 'middle', 11);
+  s += `<line x1="500" y1="88" x2="500" y2="195" stroke="#16a34a" stroke-width="2.5" marker-end="url(#al-a)"/>` + label(550, 232, 'Green: O2 into blood', 'middle', 10);
+  s += `<line x1="600" y1="200" x2="600" y2="93" stroke="#6b7280" stroke-width="2.5" marker-end="url(#al-b)"/>` + label(550, 252, 'Gray: CO2 out to air', 'middle', 10);
+  s += `<defs><marker id="al-a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#16a34a"/></marker><marker id="al-b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#6b7280"/></marker></defs>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(300, 40, 180, 30, 'Terminal bronchiole', 'end');
+  s += tag(215, 210, 90, 230, 'Alveolus', 'end');
+  s += tag(160, 110, 90, 90, 'Capillary (O2-rich out)', 'end');
+  s += tag(200, 205, 90, 170, 'Capillary (O2-poor in)', 'end');
+  s += label(300, 300, 'Type I cells form the thin wall; type II cells make surfactant; macrophages clean.', 'middle', 11);
+  return `<svg viewBox="-40 0 690 310" role="img" aria-label="Alveoli with surrounding capillaries and a close-up of the respiratory membrane">${s}</svg>`;
+}
+
+function lungVolumes() {
+  let s = '';
+  const X = (t) => 60 + t * 380;
+  const Y = (ml) => 290 - ml * 0.042; // 0..6000
+  s += line(60, 30, 60, 290) + line(60, 290, 460, 290);
+  s += label(30, 160, 'mL', 'middle', 11);
+  for (const v of [0, 1200, 2400, 3600, 4800, 6000]) s += label(54, Y(v) + 4, String(v), 'end', 9) + `<line x1="60" y1="${Y(v)}" x2="460" y2="${Y(v)}" stroke="#f3f4f6"/>`;
+  // trace: tidal between 2400 and 2900, then max inspire to 6000, max expire to 1200, back
+  let d = `M${X(0)} ${Y(2400)}`;
+  for (let i = 0; i < 3; i++) d += ` Q ${X(0.05 + i * 0.1)} ${Y(3100)} ${X(0.1 + i * 0.1)} ${Y(2400)}`;
+  d += ` Q ${X(0.36)} ${Y(6400)} ${X(0.42)} ${Y(6000)} Q ${X(0.5)} ${Y(5800)} ${X(0.55)} ${Y(3000)} Q ${X(0.6)} ${Y(800)} ${X(0.65)} ${Y(1200)} Q ${X(0.7)} ${Y(1500)} ${X(0.75)} ${Y(2400)}`;
+  for (let i = 0; i < 2; i++) d += ` Q ${X(0.8 + i * 0.1)} ${Y(3100)} ${X(0.85 + i * 0.1)} ${Y(2400)}`;
+  s += `<path d="${d}" stroke="#2563eb" stroke-width="2.5" fill="none"/>`;
+  // brackets on the right
+  const br = (x, y1, y2, t, c) => `<line x1="${x}" y1="${Y(y1)}" x2="${x}" y2="${Y(y2)}" stroke="${c}" stroke-width="3"/>` + label(x + 6, (Y(y1) + Y(y2)) / 2 + 4, t, 'start', 11);
+  s += br(470, 2400, 2900, 'TV 500', '#16a34a');
+  s += br(470, 2900, 6000, 'IRV 3,100', '#f59e0b');
+  s += br(470, 1200, 2400, 'ERV 1,200', '#a855f7');
+  s += br(470, 0, 1200, 'RV 1,200', '#6b7280');
+  s += br(560, 1200, 6000, 'VC 4,800', '#dc2626');
+  s += br(620, 0, 6000, 'TLC 6,000', '#111827');
+  s += label(260, 312, 'Normal breaths, then a maximal breath in and out (spirometer trace)', 'middle', 11);
+  return `<svg viewBox="0 0 700 320" role="img" aria-label="Lung volumes and capacities on a spirometer trace">${s}</svg>`;
+}
+
+function o2Curve() {
+  let s = '';
+  const X = (p) => 70 + p * 4.6; // 0..100 mmHg
+  const Y = (sat) => 270 - sat * 2.3;
+  s += line(70, 30, 70, 270) + line(70, 270, 540, 270);
+  for (const p of [0, 20, 40, 60, 80, 100]) s += label(X(p), 288, String(p), 'middle', 10);
+  for (const v of [0, 25, 50, 75, 100]) s += label(64, Y(v) + 4, v + '%', 'end', 10);
+  s += label(305, 306, 'PO2 (mmHg)', 'middle', 12) + label(70, 18, 'Hb O2 saturation', 'start', 11);
+  const hill = (p50) => { let d = ''; for (let p = 1; p <= 100; p += 1) { const sat = 100 * Math.pow(p, 2.7) / (Math.pow(p, 2.7) + Math.pow(p50, 2.7)); d += (p === 1 ? 'M' : ' L') + X(p).toFixed(1) + ' ' + Y(sat).toFixed(1); } return d; };
+  s += `<path d="${hill(19)}" stroke="#16a34a" stroke-width="2" fill="none" stroke-dasharray="5 4"/>`;
+  s += `<path d="${hill(35)}" stroke="#dc2626" stroke-width="2" fill="none" stroke-dasharray="5 4"/>`;
+  s += `<path d="${hill(26.8)}" stroke="#111827" stroke-width="3" fill="none"/>`;
+  s += `<line x1="${X(60)}" y1="${Y(90)}" x2="${X(60)}" y2="270" stroke="#9ca3af" stroke-dasharray="3 3"/><line x1="70" y1="${Y(90)}" x2="${X(60)}" y2="${Y(90)}" stroke="#9ca3af" stroke-dasharray="3 3"/>`;
+  s += label(X(62), Y(55), 'PO2 60 ≈ SpO2 90%', 'start', 11);
+  s += `<circle cx="${X(40)}" cy="${Y(75)}" r="4" fill="#111827"/>` + label(X(41), Y(68), 'Tissues at rest: 75%', 'start', 11);
+  s += `<circle cx="${X(100)}" cy="${Y(98)}" r="4" fill="#111827"/>` + label(X(100), Y(102), 'Lungs: 98%', 'end', 11);
+  s += label(X(6), Y(92), 'Left shift: holds O2', 'start', 11) + label(X(6), Y(85), '(fetal Hb, cold, alkalosis, CO)', 'start', 10);
+  s += label(X(52), Y(30), 'Right shift: releases O2', 'start', 11) + label(X(52), Y(23), '(CO2, acid, 2,3-BPG, exercise, heat)', 'start', 10);
+  return `<svg viewBox="0 4 560 311" role="img" aria-label="Oxyhemoglobin dissociation curve with left and right shifts">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -1345,5 +1450,9 @@ export const FIGURES = {
   inflammation: { svg: inflammation(), caption: 'The inflammatory response at an injury. Original diagram, simplified.' },
   adaptiveResponse: { svg: adaptiveResponse(), caption: 'Adaptive immunity: helper T cells activate both the cell-mediated and humoral branches. Original diagram.' },
   antibody: { svg: antibody(), caption: 'An IgG antibody: two heavy and two light chains form two identical antigen-binding sites. Original diagram.' },
+  respTract: { svg: respTract(), caption: 'The respiratory tract from the nose to the lungs. Original diagram, simplified and not to scale.' },
+  alveolus: { svg: alveolus(), caption: 'Alveoli wrapped in capillaries, with a close-up of the thin respiratory membrane. Original diagram.' },
+  lungVolumes: { svg: lungVolumes(), caption: 'Lung volumes and capacities (typical adult male values in mL). Original diagram.' },
+  o2Curve: { svg: o2Curve(), caption: 'The oxyhemoglobin dissociation curve (solid) with left (green) and right (red) shifts. Original diagram.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };

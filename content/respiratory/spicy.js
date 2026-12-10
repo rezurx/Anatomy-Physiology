@@ -1,0 +1,9 @@
+// Opt-in spicy mnemonics for the Respiratory unit. Crude is fine; slurs or punching down at groups are not.
+export default {
+  'airway-anatomy': '"Nasty People Lick Toilets, Biting Bad Apples": nose, pharynx, larynx, trachea, bronchi, bronchioles, alveoli. The right bronchus is the wide, straight, easy one, so it\'s where every peanut, Lego and drunk aspiration ends up.',
+  'alveoli': 'Alveoli are 300 million tiny balloons coated in lung soap (surfactant). Preemies don\'t have enough soap, so their balloons stick shut like wet plastic bags. Post-op patients who won\'t use the incentive spirometer get collapsed lungs and a fever, then act surprised.',
+  'breathing-mechanics': 'Boyle\'s law: make the box bigger and air gets sucked in, like a turkey baster. "C3, 4, 5 keeps the diaphragm alive": break your neck above that and you\'re on a ventilator. COPD lungs can get air in but not out, like a bad Airbnb you can\'t check out of.',
+  'gas-exchange': 'Right shift means "Right, release it": CADET (CO2, Acid, 2,3-DPG, Exercise, Temperature) face right. Sweaty, hot, acidic muscle gets oxygen dumped on it. SpO2 under 90 means you\'re falling off the cliff, not "kinda fine."',
+  'breathing-control': 'Your brainstem doesn\'t care much about oxygen; it freaks out about CO2. Morphine turns that brainstem into a sleepy drunk who forgets to breathe, so watch sedation before the rate tanks, and keep Narcan handy. Kussmaul breathing is a DKA patient trying to blow the acid out their face.',
+  'resp-disorders': 'Pink puffer: skinny emphysema guy huffing through pursed lips with a barrel chest. Blue bloater: chronic bronchitis guy, swollen, blue, hacking up a lung. A wheezy kid who suddenly shuts up isn\'t better: they\'re about to stop breathing. Rifampin makes you pee orange, so warn them before they think they\'re dying.',
+};
