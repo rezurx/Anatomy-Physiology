@@ -40,7 +40,8 @@ Every lesson is written at **five depth levels**, and you can switch between the
 | Blood Vessels and Circulation (3 lessons, 6 sections x 5 levels, 54 flashcards, 45 questions, 51 pronounced terms, vessel walls, capillary exchange, RAAS, pulse points and fetal circulation diagrams) | ✅ Ready |
 | Lymphatic and Immune System (3 lessons, 6 sections x 5 levels, 55 flashcards, 45 questions, 50 pronounced terms, lymphatic map, inflammation, adaptive response and antibody diagrams) | ✅ Ready |
 | Respiratory System (3 lessons, 6 sections x 5 levels, 56 flashcards, 46 questions, 45 pronounced terms, respiratory tract, alveolus, lung volume and oxygen curve diagrams) | ✅ Ready |
-| Digestive through Reproductive (BIOL 2020, topic list to be confirmed with her syllabus) | Planned |
+| Digestive System and Metabolism (5 lessons, 10 sections x 5 levels, 100 flashcards, 62 questions, 65 pronounced terms, GI tract, stomach, villus, biliary tree, enzyme table and metabolism map diagrams) | ✅ Ready |
+| Urinary through Reproductive (BIOL 2020, topic list to be confirmed with her syllabus) | Planned |
 
 Content follows the topics of the free [OpenStax Anatomy & Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e) (CC BY 4.0), but the lesson text, questions and diagrams were written for this app. When her actual course textbook is known, add it to `TEXTBOOKS` in `js/catalog.js` and fill in each unit's `chapters` so units show matching chapter numbers.
 

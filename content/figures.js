@@ -1400,6 +1400,188 @@ function o2Curve() {
   return `<svg viewBox="0 4 560 311" role="img" aria-label="Oxyhemoglobin dissociation curve with left and right shifts">${s}</svg>`;
 }
 
+function giTract() {
+  let s = '';
+  // body outline
+  s += `<circle cx="237" cy="55" r="38" fill="#fef3e8" stroke="#9a6b4f" stroke-width="1.5"/>`;
+  s += `<rect x="222" y="90" width="30" height="14" fill="#fef3e8"/>`;
+  s += `<path d="M175 100 L 299 100 Q 322 112 322 160 L 316 470 Q 238 500 160 470 L 154 160 Q 152 112 175 100 Z" fill="#fef3e8" stroke="#9a6b4f" stroke-width="1.5"/>`;
+  // mouth and salivary gland
+  s += `<path d="M224 70 Q 237 80 250 70" stroke="#be123c" stroke-width="3" fill="none"/>`;
+  s += `<ellipse cx="264" cy="72" rx="8" ry="6" fill="#c4b5fd" stroke="#6d28d9"/>`;
+  // esophagus
+  s += `<path d="M237 82 L 237 110 L 241 212" stroke="#f472b6" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  // liver (viewer's left) and gallbladder
+  s += `<path d="M160 196 Q 175 176 252 188 Q 258 214 240 232 Q 200 250 160 238 Z" fill="#a0522d" opacity="0.85"/>`;
+  s += `<ellipse cx="200" cy="245" rx="10" ry="7" fill="#84cc16" stroke="#3f6212"/>`;
+  // stomach (viewer's right)
+  s += `<path d="M241 210 C 290 192, 318 232, 300 268 C 285 294, 250 292, 240 278 C 252 264, 264 248, 241 230 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.5"/>`;
+  // pancreas
+  s += `<ellipse cx="262" cy="285" rx="36" ry="6" fill="#fde68a" stroke="#ca8a04" transform="rotate(-8 262 285)"/>`;
+  // large intestine frame
+  s += `<path d="M174 412 L 174 320 Q 174 310 184 310 L 286 310 Q 296 310 296 320 L 296 405 Q 296 428 268 432 Q 242 436 240 452 L 238 478" stroke="#d97706" stroke-width="13" fill="none" stroke-linejoin="round"/>`;
+  s += `<path d="M172 416 Q 166 428 160 436" stroke="#d97706" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  // small intestine coils
+  s += `<path d="M205 325 H 265 Q 279 334 265 343 H 205 Q 191 352 205 361 H 265 Q 279 370 265 379 H 205 Q 191 388 205 397 L 182 405" stroke="#fca5a5" stroke-width="8" fill="none" stroke-linejoin="round"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(226, 73, 125, 70, 'Mouth', 'end');
+  s += tag(239, 150, 125, 140, 'Esophagus', 'end');
+  s += tag(180, 210, 125, 205, 'Liver', 'end');
+  s += tag(192, 247, 125, 250, 'Gallbladder', 'end');
+  s += tag(174, 350, 125, 340, 'Ascending colon', 'end');
+  s += tag(174, 408, 125, 395, 'Cecum', 'end');
+  s += tag(162, 433, 125, 440, 'Appendix', 'end');
+  s += tag(270, 72, 345, 72, 'Salivary gland', 'start');
+  s += tag(295, 240, 345, 225, 'Stomach', 'start');
+  s += tag(290, 280, 345, 268, 'Pancreas', 'start');
+  s += tag(286, 310, 345, 308, 'Transverse colon', 'start');
+  s += tag(262, 360, 345, 345, 'Small intestine', 'start');
+  s += tag(296, 385, 345, 390, 'Descending colon', 'start');
+  s += tag(255, 433, 345, 432, 'Sigmoid colon', 'start');
+  s += tag(239, 472, 345, 472, 'Rectum and anus', 'start');
+  return `<svg viewBox="0 10 490 495" role="img" aria-label="Organs of the digestive system in a body outline">${s}</svg>`;
+}
+
+function stomachFig() {
+  let s = '';
+  s += `<rect x="240" y="8" width="20" height="80" fill="#fbcfe8" stroke="#be185d"/>`;
+  s += `<path d="M250 78 C 262 30, 345 28, 352 90 C 366 180, 322 270, 222 276 C 172 279, 132 262, 110 246 L 92 242 L 92 210 L 110 212 C 140 216, 176 206, 192 182 C 212 152, 232 112, 240 88 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="4"/>`;
+  s += `<rect x="236" y="78" width="28" height="9" rx="3" fill="#9d174d"/>`;
+  s += `<rect x="84" y="206" width="12" height="40" rx="3" fill="#9d174d"/>`;
+  // rugae
+  for (const d of ['M170 236 Q 220 206 300 222', 'M205 200 Q 255 172 322 184', 'M232 160 Q 272 134 334 144', 'M150 244 Q 205 246 262 256']) s += `<path d="${d}" stroke="#db2777" stroke-width="2" fill="none" opacity="0.55"/>`;
+  // region dividers
+  s += `<line x1="246" y1="96" x2="354" y2="96" stroke="#6b7280" stroke-dasharray="4 4"/>`;
+  s += `<line x1="192" y1="184" x2="214" y2="274" stroke="#6b7280" stroke-dasharray="4 4"/>`;
+  // duodenum
+  s += `<path d="M86 226 L 52 226 Q 32 226 32 248 L 32 320" stroke="#9d174d" stroke-width="26" fill="none"/>`;
+  s += `<path d="M86 226 L 52 226 Q 32 226 32 248 L 32 320" stroke="#fecdd3" stroke-width="22" fill="none"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(240, 40, 180, 30, 'Esophagus', 'end');
+  s += tag(236, 83, 180, 70, 'Lower esophageal sphincter', 'end');
+  s += tag(242, 108, 180, 112, 'Cardia', 'end');
+  s += tag(196, 178, 150, 155, 'Lesser curvature', 'end');
+  s += tag(84, 214, 60, 180, 'Pyloric sphincter', 'end');
+  s += tag(32, 300, 70, 318, 'Duodenum', 'start');
+  s += tag(150, 256, 170, 318, 'Pylorus (antrum)', 'start');
+  s += tag(318, 64, 400, 50, 'Fundus', 'start');
+  s += tag(334, 144, 400, 130, 'Rugae (folds)', 'start');
+  s += tag(300, 200, 400, 190, 'Body', 'start');
+  s += tag(340, 230, 400, 250, 'Greater curvature', 'start');
+  // gastric gland key
+  s += `<rect x="520" y="20" width="200" height="250" rx="10" fill="#f9fafb" stroke="#9ca3af"/>`;
+  s += label(620, 44, 'Gastric gland cells', 'middle', 13);
+  const key = [['#e0f2fe', 'Surface and mucous neck', 'cells: protective mucus'], ['#fecaca', 'Parietal cells: HCl', 'and intrinsic factor'], ['#c7d2fe', 'Chief cells: pepsinogen', 'and gastric lipase'], ['#bbf7d0', 'G cells: gastrin', '(mostly in the pylorus)']];
+  key.forEach(([c, a, b], i) => { const y = 70 + i * 50; s += `<circle cx="540" cy="${y + 6}" r="9" fill="${c}" stroke="#6b7280"/>` + label(556, y + 3, a, 'start', 11) + label(556, y + 18, b, 'start', 11); });
+  return `<svg viewBox="-70 0 800 340" role="img" aria-label="Regions of the stomach and the cells of the gastric glands">${s}</svg>`;
+}
+
+function villus() {
+  let s = '';
+  s += `<line x1="110" y1="320" x2="450" y2="320" stroke="#d97706" stroke-width="2"/>`;
+  for (const cx of [178, 382]) s += `<path d="M${cx - 13} 320 L ${cx - 10} 352 Q ${cx} 366 ${cx + 10} 352 L ${cx + 13} 320 Z" fill="#fde68a" stroke="#d97706"/>`;
+  s += `<path d="M230 320 L 230 110 A 50 50 0 0 1 330 110 L 330 320 Z" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>`;
+  s += `<path d="M240 320 L 240 112 A 40 40 0 0 1 320 112 L 320 320 Z" fill="#ffedd5"/>`;
+  // microvilli fuzz
+  for (let y = 112; y <= 314; y += 8) s += `<line x1="230" y1="${y}" x2="223" y2="${y}" stroke="#f59e0b" stroke-width="2"/><line x1="330" y1="${y}" x2="337" y2="${y}" stroke="#f59e0b" stroke-width="2"/>`;
+  for (let a = 190; a <= 350; a += 16) { const r = (a * Math.PI) / 180; s += `<line x1="${(280 + 50 * Math.cos(r)).toFixed(1)}" y1="${(110 + 50 * Math.sin(r)).toFixed(1)}" x2="${(280 + 57 * Math.cos(r)).toFixed(1)}" y2="${(110 + 57 * Math.sin(r)).toFixed(1)}" stroke="#f59e0b" stroke-width="2"/>`; }
+  // capillaries
+  for (const y of [150, 195, 240, 285]) s += `<line x1="248" y1="${y}" x2="312" y2="${y + 6}" stroke="#9333ea" stroke-width="1.5"/>`;
+  s += `<path d="M248 320 L 248 118 A 32 32 0 0 1 280 86" stroke="#dc2626" stroke-width="4" fill="none"/>`;
+  s += `<path d="M280 86 A 32 32 0 0 1 312 118 L 312 320" stroke="#2563eb" stroke-width="4" fill="none"/>`;
+  // lacteal
+  s += `<rect x="272" y="104" width="16" height="216" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(224, 150, 150, 120, 'Microvilli (brush border)', 'end');
+  s += tag(234, 200, 150, 180, 'Absorptive epithelium', 'end');
+  s += tag(248, 255, 150, 240, 'Capillary (from arteriole)', 'end');
+  s += tag(172, 352, 150, 384, 'Intestinal crypt', 'end');
+  s += tag(312, 76, 410, 50, 'Villus', 'start');
+  s += tag(288, 180, 410, 140, 'Lacteal: fats to lymph', 'start');
+  s += tag(312, 240, 410, 230, 'Venule: to portal vein', 'start');
+  s += label(280, 408, 'Not to scale: microvilli are about 1 micrometer; a villus is about 0.5 to 1 mm.', 'middle', 11);
+  return `<svg viewBox="0 30 570 390" role="img" aria-label="A villus with capillaries, a central lacteal and a brush border">${s}</svg>`;
+}
+
+function biliary() {
+  let s = '';
+  s += `<path d="M60 40 Q 300 0 430 60 Q 410 120 300 130 Q 200 140 60 112 Z" fill="#a0522d" opacity="0.8"/>`;
+  // ducts
+  const duct = (d) => `<path d="${d}" stroke="#16a34a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += duct('M185 110 L 222 142') + duct('M270 108 L 222 142') + duct('M222 142 L 222 182') + duct('M168 196 Q 200 196 222 184') + duct('M222 182 L 222 250 L 205 288');
+  s += `<ellipse cx="148" cy="200" rx="32" ry="17" fill="#86efac" stroke="#15803d" stroke-width="1.5" transform="rotate(18 148 200)"/>`;
+  // duodenum (C loop)
+  const duo = 'M270 215 L 210 215 Q 185 215 185 240 L 185 320 Q 185 345 210 345 L 330 345';
+  s += `<path d="${duo}" stroke="#be123c" stroke-width="28" fill="none"/><path d="${duo}" stroke="#fecdd3" stroke-width="24" fill="none"/>`;
+  // pancreas
+  s += `<path d="M210 262 Q 215 242 250 250 L 500 232 Q 532 238 520 258 L 300 282 Q 270 298 262 320 Q 222 332 210 300 Z" fill="#fde68a" stroke="#ca8a04" stroke-width="1.5"/>`;
+  s += `<path d="M510 248 L 262 280 L 205 289" stroke="#a16207" stroke-width="3" fill="none"/>`;
+  s += duct('M222 250 L 205 288');
+  s += `<circle cx="201" cy="290" r="6" fill="#7c2d12"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(360, 62, 470, 40, 'Liver', 'start');
+  s += tag(250, 118, 470, 95, 'Right and left hepatic ducts', 'start');
+  s += tag(222, 162, 470, 150, 'Common hepatic duct', 'start');
+  s += tag(222, 225, 470, 200, 'Common bile duct', 'start');
+  s += tag(400, 263, 470, 292, 'Pancreatic duct', 'start');
+  s += tag(380, 268, 420, 325, 'Pancreas', 'start');
+  s += tag(200, 190, 110, 140, 'Cystic duct', 'end');
+  s += tag(132, 208, 100, 240, 'Gallbladder', 'end');
+  s += tag(198, 290, 100, 285, 'Ampulla and sphincter (of Oddi)', 'end');
+  s += tag(185, 330, 100, 330, 'Duodenum', 'end');
+  return `<svg viewBox="-110 15 760 350" role="img" aria-label="Liver, gallbladder, bile ducts, pancreas and duodenum">${s}</svg>`;
+}
+
+function enzymeMap() {
+  let s = '';
+  const xs = [0, 100, 210, 320, 470, 610];
+  const ws = [95, 105, 105, 145, 135, 155];
+  const cell = (col, y, h, fill, text, bold) => {
+    const lines = text.split('|');
+    let t = `<rect x="${xs[col]}" y="${y}" width="${ws[col]}" height="${h}" rx="6" fill="${fill}" stroke="#d1d5db"/>`;
+    const y0 = y + h / 2 - ((lines.length - 1) * 13) / 2 + 4;
+    lines.forEach((ln, i) => { t += `<text x="${xs[col] + ws[col] / 2}" y="${y0 + i * 13}" ${font} font-size="11" ${bold ? 'font-weight="700"' : ''} fill="#1f2937" text-anchor="middle">${ln}</text>`; });
+    return t;
+  };
+  ['Nutrient', 'Mouth', 'Stomach', 'Pancreas (into|small intestine)', 'Brush border|(small intestine)', 'End products|and route'].forEach((h, i) => { s += cell(i, 8, 36, '#f3f4f6', h, true); });
+  const rows = [
+    ['#fef3c7', ['Carbohydrates', 'Salivary|amylase', 'None', 'Pancreatic|amylase', 'Maltase, sucrase,|lactase, dextrinase', 'Monosaccharides|to blood (portal vein)']],
+    ['#fee2e2', ['Proteins', 'None', 'Pepsin', 'Trypsin, chymotrypsin,|carboxypeptidase', 'Aminopeptidase,|dipeptidase', 'Amino acids|to blood (portal vein)']],
+    ['#e0f2fe', ['Fats', 'Lingual lipase|(minor)', 'Gastric lipase|(minor)', 'Bile emulsifies, then|pancreatic lipase', 'None', 'Fatty acids and|monoglycerides|to lymph (lacteals)']],
+    ['#ede9fe', ['Nucleic acids', 'None', 'None', 'Nucleases', 'Nucleosidases,|phosphatases', 'Sugars, bases,|phosphate to blood']],
+  ];
+  rows.forEach(([fill, cells], r) => { const y = 50 + r * 60; cells.forEach((t, c) => { s += cell(c, y, 56, fill, t, c === 0); }); });
+  return `<svg viewBox="-4 2 773 290" role="img" aria-label="Table of digestive enzymes by nutrient, site and end product">${s}</svg>`;
+}
+
+function metabolismMap() {
+  let s = '';
+  s += `<defs><marker id="mm-a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#374151"/></marker></defs>`;
+  const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#374151" stroke-width="1.8" marker-end="url(#mm-a)"/>`;
+  const box = (x, y, w, h, fill, lines) => { let t = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="#6b7280"/>`; const y0 = y + h / 2 - ((lines.length - 1) * 14) / 2 + 4; lines.forEach((ln, i) => { t += label(x + w / 2, y0 + i * 14, ln, 'middle', 12); }); return t; };
+  s += `<rect x="215" y="175" width="420" height="215" rx="24" fill="#f0fdf4" stroke="#16a34a" stroke-dasharray="6 4"/>`;
+  s += label(625, 194, 'Mitochondrion', 'end', 11) + label(40, 385, 'Cytoplasm', 'start', 11);
+  s += label(105, 20, 'Carbohydrates', 'middle', 12) + label(350, 20, 'Fats (triglycerides)', 'middle', 12) + label(570, 20, 'Proteins', 'middle', 12);
+  s += box(40, 30, 130, 32, '#fef3c7', ['Glucose']) + box(230, 30, 100, 32, '#e0f2fe', ['Glycerol']) + box(350, 30, 120, 32, '#e0f2fe', ['Fatty acids']) + box(510, 30, 120, 32, '#fee2e2', ['Amino acids']);
+  s += box(40, 140, 130, 32, '#fef3c7', ['Pyruvate']);
+  s += box(40, 240, 130, 34, '#fde2e2', ['Lactate (no O2)', 'only 2 ATP total']);
+  s += box(250, 190, 120, 32, '#dcfce7', ['Acetyl CoA']);
+  s += box(30, 318, 165, 40, '#f5f5f4', ['Ketone bodies', '(liver, low insulin)']);
+  s += `<circle cx="320" cy="305" r="50" fill="#bbf7d0" stroke="#15803d"/>` + label(320, 296, 'Citric acid', 'middle', 12) + label(320, 310, 'cycle', 'middle', 12) + label(320, 326, '2 ATP, CO2 out', 'middle', 10);
+  s += box(468, 276, 160, 62, '#fef9c3', ['Electron transport', 'chain: about 26 to 28', 'ATP; O2 + e- to H2O']);
+  s += arr(105, 62, 105, 138) + label(98, 98, 'Glycolysis', 'end', 11) + label(98, 112, '(2 ATP)', 'end', 11);
+  s += arr(270, 62, 118, 104);
+  s += arr(410, 62, 334, 188) + label(382, 128, 'Beta-oxidation', 'start', 11);
+  s += arr(570, 62, 368, 288) + label(500, 150, 'Deamination', 'start', 11) + label(500, 164, '(NH3 to urea)', 'start', 11);
+  s += arr(170, 160, 248, 200) + label(205, 162, 'With O2', 'start', 10);
+  s += arr(105, 172, 105, 238) + label(112, 210, 'No O2', 'start', 10);
+  s += arr(262, 222, 175, 318);
+  s += arr(312, 222, 316, 253);
+  s += arr(370, 310, 466, 310) + label(418, 302, 'NADH, FADH2', 'middle', 10);
+  s += label(330, 412, 'Total with oxygen: about 30 to 32 ATP per glucose', 'middle', 12);
+  return `<svg viewBox="-30 4 680 418" role="img" aria-label="Map of cellular respiration showing where carbohydrates, fats and proteins enter">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -1454,5 +1636,11 @@ export const FIGURES = {
   alveolus: { svg: alveolus(), caption: 'Alveoli wrapped in capillaries, with a close-up of the thin respiratory membrane. Original diagram.' },
   lungVolumes: { svg: lungVolumes(), caption: 'Lung volumes and capacities (typical adult male values in mL). Original diagram.' },
   o2Curve: { svg: o2Curve(), caption: 'The oxyhemoglobin dissociation curve (solid) with left (green) and right (red) shifts. Original diagram.' },
+  giTract: { svg: giTract(), caption: 'Organs of the digestive system: the alimentary canal and accessory organs. Original diagram, simplified and not to scale.' },
+  stomach: { svg: stomachFig(), caption: 'Regions of the stomach and the main cells of the gastric glands. Original diagram.' },
+  villus: { svg: villus(), caption: 'A villus of the small intestine: capillaries carry sugars and amino acids to the portal vein, and the lacteal carries fats to lymph. Original diagram.' },
+  biliary: { svg: biliary(), caption: 'Bile flows from the liver and gallbladder, and pancreatic juice from the pancreas, into the duodenum. Original diagram.' },
+  enzymeMap: { svg: enzymeMap(), caption: 'Where each nutrient is digested, by which enzymes, and where the products are absorbed. Original diagram.' },
+  metabolismMap: { svg: metabolismMap(), caption: 'How carbohydrates, fats and proteins feed into cellular respiration. Original diagram.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };
