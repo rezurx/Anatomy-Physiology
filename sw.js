@@ -1,5 +1,5 @@
 // Offline support: cache the app shell and content, serve cache first, refresh in the background.
-const VERSION = 'ap-tutor-v8';
+const VERSION = 'ap-tutor-v9';
 const ASSETS = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/store.js', 'js/speech.js', 'js/catalog.js',
@@ -28,19 +28,48 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== AUDIO_CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (url.pathname.includes('/audio/')) { e.respondWith(audio(e.request, url)); return; }
   e.respondWith(
     caches.open(VERSION).then(async (cache) => {
       const cached = await cache.match(e.request, { ignoreSearch: true });
       const network = fetch(e.request).then((res) => {
-        if (res.ok) cache.put(e.request, res.clone());
+        if (res.status === 200) cache.put(e.request, res.clone()).catch(() => {});
         return res;
-      }).catch(() => cached);
+      }).catch(() => cached || Response.error());
       return cached || network;
     })
   );
 });
+
+// Pronunciation clips: cache whole files on first play (kept across app updates), and answer
+// Safari's byte-range requests with a 206 so audio plays offline on iPhone.
+const AUDIO_CACHE = 'ap-tutor-audio';
+async function audio(request, url) {
+  if (url.pathname.endsWith('.json')) return fetch(request).catch(() => caches.match(request, { ignoreSearch: true }).then((r) => r || Response.error()));
+  const cache = await caches.open(AUDIO_CACHE);
+  const key = url.origin + url.pathname + url.search;
+  let res = await cache.match(key);
+  if (!res) {
+    try {
+      res = await fetch(key);
+    } catch (err) { return Response.error(); }
+    if (res.status !== 200) return res;
+    await cache.put(key, res.clone()).catch(() => {});
+  }
+  const range = request.headers.get('range');
+  if (!range) return res;
+  const buf = await res.arrayBuffer();
+  const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+  const start = m[1] ? Number(m[1]) : 0;
+  const end = m[2] ? Math.min(Number(m[2]), buf.byteLength - 1) : buf.byteLength - 1;
+  return new Response(buf.slice(start, end + 1), {
+    status: 206,
+    headers: { 'Content-Type': 'audio/mpeg', 'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' },
+  });
+}

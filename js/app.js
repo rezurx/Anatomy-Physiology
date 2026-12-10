@@ -40,19 +40,33 @@ function glossaryLookup(term) {
   const t = term.toLowerCase().replace(/[^a-z ]/g, '').trim();
   return allGlossary().find((g) => g.term.toLowerCase() === t || g.term.toLowerCase().replace(/s$/, '') === t.replace(/s$/, ''));
 }
-function sayTerm(term) {
+// Recorded pronunciations (generated with ElevenLabs at deploy time). Missing file → device voice.
+let termAudio = {};
+fetch('audio/terms/manifest.json').then((r) => (r.ok ? r.json() : {})).then((m) => { termAudio = m.files || {}; }).catch(() => {});
+function speakTerm(term) {
   // Speak the word twice: once at normal speed, once slowly.
-  if (!speech.supported) { toast('Audio is not supported in this browser.'); return; }
+  if (!speech.supported) { toast(NO_AUDIO); return; }
   const rate = store.getSettings().rate;
-  speech.configure({ rate: Math.max(0.6, rate * 0.75) });
-  speech.speak([{ id: 'term', label: term, text: `${term}. ${term}.` }]);
-  speech.configure({ rate });
+  speech.speak([{ id: 'term', label: term, text: `${term}.`, rate }, { id: 'term', label: term, text: `${term}.`, rate: Math.max(0.5, rate * 0.7) }]);
 }
+function sayTerm(term) {
+  const g = glossaryLookup(term);
+  const slug = speech.termSlug(g ? g.term : term);
+  if (termAudio[slug]) speech.playClip(`audio/terms/${slug}.mp3?v=${termAudio[slug]}`, term, () => speakTerm(term));
+  else speakTerm(term);
+}
+const NO_AUDIO = 'No audio on this browser. Try Safari or Chrome, and check that your volume is up.';
 const sayBtn = (term) => `<button class="btn small say" data-say="${esc(term)}" aria-label="Hear ${esc(term)}">🔊</button>`;
 
 // ---------- Player ----------
 const player = $('#player');
 speech.setHooks({
+  onFail(reason) {
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    toast(reason === 'not-allowed' ? 'Your browser blocked audio. Tap the button again.'
+      : ios ? 'No sound? Flip the ring/silent switch on the side of your iPhone off silent and turn the volume up, then try again.'
+        : 'No sound? Turn your volume up. If it still fails, open Me → Voice and pick a different voice, then try again.');
+  },
   onStart() { player.hidden = false; $('#player-toggle').textContent = '⏸'; $('#player-toggle').setAttribute('aria-label', 'Pause'); },
   onEnd() { player.hidden = true; $$('.section.reading').forEach((n) => n.classList.remove('reading')); },
   onItem(item) {
@@ -297,12 +311,12 @@ function viewLesson(unitId, lessonId) {
       rerenderSection(id);
     } else if (b.dataset.listen) {
       const sec = lesson.sections.find((s) => s.id === b.dataset.listen);
-      if (!speech.speak([sectionSpeech(unit, sec)])) toast('Audio is not supported in this browser.');
+      if (!speech.speak([sectionSpeech(unit, sec)])) toast(NO_AUDIO);
     }
   });
   $('#listen-all').addEventListener('click', () => {
     const items = [{ id: 'title', label: lesson.title, text: lesson.title + '.' }, ...lesson.sections.map((s) => sectionSpeech(unit, s))];
-    if (!speech.speak(items)) toast('Audio is not supported in this browser.');
+    if (!speech.speak(items)) toast(NO_AUDIO);
   });
   $('#mark-done').addEventListener('click', () => { store.markLesson(`${unit.id}/${lesson.id}`, 'completed'); render(); });
   $('#lesson-quiz').addEventListener('click', () => { quizSetup = { ...quizSetup, scope: `lesson:${unit.id}/${lesson.id}` }; location.hash = '#/quiz'; });
@@ -589,7 +603,7 @@ function viewGlossary(unitId) {
   const list = [...u.data.glossary].sort((a, b) => a.term.localeCompare(b.term)).map((g) => ({ ...g, unit: u }));
   main.innerHTML = `<p class="crumbs"><a href="#/unit/${u.id}">${esc(u.title)}</a> / Terms</p>
     <h1>Terms &amp; pronunciation</h1>
-    <p class="small muted">CAPITAL letters mark the stressed syllable. Tap 🔊 to hear it (once normal, once slow). Learning the word parts lets you decode new terms on sight.</p>
+    <p class="small muted">CAPITAL letters mark the stressed syllable. Tap 🔊 to hear it. Learning the word parts lets you decode new terms on sight.</p>
     ${list.map(glossaryRow).join('')}`;
 }
 
