@@ -1,0 +1,9 @@
+// Opt-in spicy mnemonics for the Lymphatic and Immune unit. Crude is fine; slurs or punching down at groups are not.
+export default {
+  'lymphatic-system': 'Lymph is the body\'s sewer system with no pump: it relies on you moving your lazy ass to squeeze it along. Lymph nodes are the bouncers at every club door, and the spleen is the junkyard where old red cells go to get crushed. Lose your spleen and pneumococcus will wreck you, so get the shots.',
+  'innate-immunity': 'Innate immunity is the meathead security guard: fast, dumb, and punches everybody. Inflammation is "red, hot, swollen, and hurts like hell." Pus is a pile of dead neutrophil soldiers. Wash C. diff off with soap: alcohol gel just gives the spores a spa day.',
+  'adaptive-cells': 'Helper T cells are the generals yelling orders; cytotoxic T cells are the hitmen who put a bullet in infected cells. "CD4 x 2 = 8, CD8 x 1 = 8." HIV assassinates the generals, so the whole army stands around with its thumb up its butt.',
+  'antibodies-immunity': '"GAMED": IgG Gets across the placenta, IgA is in your spit and boob milk, IgM shows up first to the party, IgE makes you sneeze your face off, IgD just sits on B cells doing nothing useful. Vaccines are a sparring partner: you get punched by a pillow so you\'re ready for the real fight.',
+  'hypersensitivity': '"ACID": Allergic, Cytotoxic, Immune complex, Delayed. Anaphylaxis is your immune system nuking your own airway over a peanut: epi in the thigh, not a Benadryl and a prayer. Latex allergy? Watch the bananas, avocados and kiwis too: your immune system is that petty.',
+  'immunodeficiency-transplant': 'HIV doesn\'t spread through toilet seats, hugs, sweat or mosquitoes, so stop being weird about it. U = U: undetectable means untransmittable. Transplant patients: skip the grapefruit or your tacrolimus level goes through the roof. Your immune system will try to evict that new kidney like a bad roommate, so take your meds forever.',
+};

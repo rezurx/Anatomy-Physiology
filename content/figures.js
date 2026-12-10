@@ -1198,6 +1198,103 @@ function fetalCirculation() {
   return `<svg viewBox="0 0 680 400" role="img" aria-label="Fetal circulation with its three shunts">${s}</svg>`;
 }
 
+function lymphatic() {
+  let s = '';
+  s += `<ellipse cx="200" cy="55" rx="30" ry="36" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<rect x="186" y="88" width="28" height="18" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<path d="M140 106 L260 106 L255 290 L145 290 Z" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<path d="M140 110 L95 250 L80 300 L98 304 L120 250 L150 160" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<path d="M260 110 L305 250 L320 300 L302 304 L280 250 L250 160" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<path d="M145 290 L150 440 L175 445 L198 300 L202 300 L225 445 L250 440 L255 290 Z" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  // right lymphatic territory shading (viewer's left = body's right): right arm, right head/chest
+  s += `<path d="M140 106 L200 106 L200 180 L150 180 Z" fill="#bfdbfe" opacity="0.6"/><path d="M140 110 L95 250 L80 300 L98 304 L120 250 L150 160 Z" fill="#bfdbfe" opacity="0.6"/><path d="M200 19 A30 36 0 0 0 200 91 Z" fill="#bfdbfe" opacity="0.6"/><rect x="186" y="88" width="14" height="18" fill="#bfdbfe" opacity="0.6"/>`;
+  // vessels
+  const g = '#16a34a';
+  s += `<path d="M205 260 L 205 130 Q 205 112 222 110" stroke="${g}" stroke-width="4" fill="none"/>`;
+  s += `<ellipse cx="205" cy="262" rx="7" ry="10" fill="${g}"/>`;
+  s += `<path d="M175 300 L 195 262 M225 300 L 213 262 M170 420 L 180 330 M230 420 L 220 330" stroke="${g}" stroke-width="2" fill="none"/>`;
+  s += `<path d="M120 240 L 165 120 M280 240 L 235 120" stroke="${g}" stroke-width="2" fill="none"/>`;
+  const node = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="#15803d" stroke="#052e16"/>`;
+  [[180, 92], [220, 92], [175, 100], [225, 100], [158, 128], [242, 128], [152, 136], [248, 136], [178, 300], [222, 300], [183, 310], [217, 310]].forEach(([x, y]) => { s += node(x, y); });
+  s += `<ellipse cx="200" cy="125" rx="14" ry="10" fill="#fde047" stroke="#a16207"/>`;
+  s += `<ellipse cx="248" cy="225" rx="14" ry="9" fill="#a855f7" stroke="#6b21a8"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(175, 92, 70, 70, 'Cervical nodes', 'end');
+  s += tag(214, 125, 340, 110, 'Thymus', 'start');
+  s += tag(152, 136, 70, 140, 'Axillary nodes', 'end');
+  s += tag(205, 200, 340, 165, 'Thoracic duct', 'start');
+  s += tag(262, 225, 340, 225, 'Spleen', 'start');
+  s += tag(205, 266, 340, 270, 'Cisterna chyli', 'start');
+  s += tag(183, 310, 70, 320, 'Inguinal nodes', 'end');
+  s += `<rect x="-60" y="400" width="14" height="14" fill="#bfdbfe" stroke="#1d4ed8"/>` + label(-40, 412, 'Right lymphatic duct drains', 'start', 11) + label(-40, 427, 'the shaded area (right arm,', 'start', 11) + label(-40, 442, 'right head and chest)', 'start', 11);
+  s += label(300, 412, 'Thoracic duct drains', 'start', 11) + label(300, 427, 'everything else', 'start', 11);
+  return `<svg viewBox="-70 0 530 460" role="img" aria-label="Lymphatic system: nodes, thymus, spleen and ducts">${s}</svg>`;
+}
+
+function inflammation() {
+  let s = '';
+  s += `<defs><marker id="in-a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#374151"/></marker></defs>`;
+  // tissue
+  s += `<rect x="20" y="40" width="600" height="250" rx="10" fill="#fef3c7" stroke="#d97706"/>`;
+  s += `<path d="M40 70 L 70 50 L 90 75 L 60 95 Z" fill="#6b7280"/>` + label(70, 115, 'Splinter + bacteria', 'middle', 11);
+  for (const [x, y] of [[95, 80], [102, 92], [88, 98]]) s += `<circle cx="${x}" cy="${y}" r="3" fill="#16a34a"/>`;
+  s += `<circle cx="180" cy="80" r="18" fill="#c4b5fd" stroke="#6d28d9"/>`;
+  for (const [x, y] of [[172, 74], [186, 78], [178, 88], [190, 88]]) s += `<circle cx="${x}" cy="${y}" r="3" fill="#4c1d95"/>`;
+  s += label(180, 115, 'Mast cell', 'middle', 11) + label(180, 129, 'releases histamine', 'middle', 10);
+  // capillary
+  s += `<rect x="40" y="190" width="560" height="50" rx="25" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>`;
+  s += label(500, 220, 'Capillary dilates', 'middle', 12);
+  s += `<path d="M260 188 L 270 150 M330 188 L 320 150" stroke="#2563eb" stroke-width="2" marker-end="url(#in-a)"/>` + label(295, 140, 'Fluid leaks out (swelling)', 'middle', 11);
+  // neutrophils
+  const neu = (x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="#fdf2f8" stroke="#9d174d"/><circle cx="${x - 4}" cy="${y - 2}" r="3.5" fill="#7c3aed"/><circle cx="${x + 4}" cy="${y}" r="3.5" fill="#7c3aed"/><circle cx="${x}" cy="${y + 5}" r="3.5" fill="#7c3aed"/>`;
+  s += neu(410, 215) + neu(380, 178) + neu(330, 110) + neu(140, 95);
+  s += `<path d="M400 168 Q 370 130 345 118" stroke="#374151" stroke-width="1.5" fill="none" marker-end="url(#in-a)"/>`;
+  s += label(430, 160, 'Neutrophils squeeze out', 'start', 11) + label(430, 174, '(diapedesis) and follow', 'start', 11) + label(430, 188, 'signals (chemotaxis)', 'start', 11);
+  s += label(320, 275, 'Red + hot (more blood) · Swollen (leaky) · Painful (pressure, chemicals) · Loss of function', 'middle', 12);
+  return `<svg viewBox="0 0 640 300" role="img" aria-label="Inflammation: mast cells release histamine, capillaries dilate and leak, neutrophils move to the injury">${s}</svg>`;
+}
+
+function adaptiveResponse() {
+  let s = '';
+  s += `<defs><marker id="ar-a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#374151"/></marker></defs>`;
+  const box = (x, y, w, t, sub, c) => `<rect x="${x}" y="${y}" width="${w}" height="50" rx="12" fill="${c}" stroke="#374151"/>` + label(x + w / 2, y + 22, t, 'middle', 12) + label(x + w / 2, y + 39, sub, 'middle', 10);
+  const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#374151" stroke-width="1.8" marker-end="url(#ar-a)"/>`;
+  s += box(220, 15, 200, 'Dendritic cell', 'presents antigen on MHC II', '#fef3c7');
+  s += box(220, 105, 200, 'Helper T cell (CD4)', 'activated, releases cytokines', '#dbeafe');
+  s += arr(320, 65, 320, 100);
+  s += box(20, 205, 250, 'Cytotoxic T cell (CD8)', 'CELL-MEDIATED', '#fee2e2');
+  s += box(370, 205, 250, 'B cell', 'HUMORAL', '#dcfce7');
+  s += arr(280, 155, 160, 200) + arr(360, 155, 480, 200);
+  s += box(20, 295, 120, 'Kills infected', 'cells (MHC I)', '#fecaca');
+  s += box(150, 295, 120, 'Memory T', 'cells', '#f3f4f6');
+  s += box(370, 295, 120, 'Plasma cells', 'make antibodies', '#bbf7d0');
+  s += box(500, 295, 120, 'Memory B', 'cells', '#f3f4f6');
+  s += arr(100, 255, 80, 290) + arr(180, 255, 210, 290) + arr(460, 255, 430, 290) + arr(540, 255, 560, 290);
+  s += label(320, 375, 'Memory cells make the second exposure fast and strong (the basis of vaccines).', 'middle', 11);
+  return `<svg viewBox="0 0 640 385" role="img" aria-label="Adaptive immune response: antigen presentation, helper T cells, cytotoxic T cells and B cells">${s}</svg>`;
+}
+
+function antibody() {
+  let s = '';
+  // Y shape: heavy chains (blue) and light chains (green)
+  s += `<path d="M300 300 L300 170 L230 80" stroke="#2563eb" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M330 300 L330 170 L400 80" stroke="#2563eb" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M268 175 L205 95" stroke="#16a34a" stroke-width="14" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M362 175 L425 95" stroke="#16a34a" stroke-width="14" fill="none" stroke-linecap="round"/>`;
+  s += `<line x1="300" y1="190" x2="330" y2="190" stroke="#f59e0b" stroke-width="3"/><line x1="300" y1="202" x2="330" y2="202" stroke="#f59e0b" stroke-width="3"/>`;
+  // variable tips
+  s += `<circle cx="215" cy="82" r="20" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/><circle cx="415" cy="82" r="20" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>`;
+  s += `<polygon points="215,40 228,58 202,58" fill="#dc2626"/><polygon points="415,40 428,58 402,58" fill="#dc2626"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(203, 52, 120, 30, 'Antigen', 'end');
+  s += tag(196, 90, 120, 90, 'Antigen-binding site', 'end') + label(116, 108, '(variable region, Fab)', 'end', 11);
+  s += tag(235, 140, 120, 160, 'Light chain', 'end');
+  s += tag(334, 250, 460, 250, 'Heavy chain', 'start');
+  s += tag(330, 196, 460, 190, 'Disulfide bonds', 'start');
+  s += tag(318, 290, 460, 300, 'Constant region (Fc)', 'start') + label(464, 318, 'sets the class: G, A, M, E, D', 'start', 11);
+  return `<svg viewBox="0 0 640 340" role="img" aria-label="Antibody structure: two heavy and two light chains with antigen-binding sites">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -1244,5 +1341,9 @@ export const FIGURES = {
   raas: { svg: raas(), caption: 'The renin-angiotensin-aldosterone system raises blood pressure and volume. Original diagram.' },
   pulsePoints: { svg: pulsePoints(), caption: 'Common pulse points used in assessment. Original diagram, not to scale.' },
   fetalCirculation: { svg: fetalCirculation(), caption: 'Fetal circulation: three shunts route blood around the liver and lungs. They close after birth. Original diagram, simplified.' },
+  lymphatic: { svg: lymphatic(), caption: 'Major lymph node groups, lymphoid organs and drainage regions. Original diagram, not to scale.' },
+  inflammation: { svg: inflammation(), caption: 'The inflammatory response at an injury. Original diagram, simplified.' },
+  adaptiveResponse: { svg: adaptiveResponse(), caption: 'Adaptive immunity: helper T cells activate both the cell-mediated and humoral branches. Original diagram.' },
+  antibody: { svg: antibody(), caption: 'An IgG antibody: two heavy and two light chains form two identical antigen-binding sites. Original diagram.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };

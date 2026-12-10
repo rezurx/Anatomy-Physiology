@@ -38,7 +38,8 @@ Every lesson is written at **five depth levels**, and you can switch between the
 | Blood (5 lessons, 11 sections x 5 levels, 85 flashcards, 70 questions, 66 pronounced terms, spun-blood tube, RBC life cycle, white cell types, clotting cascade and ABO diagrams) | ✅ Ready |
 | The Heart (3 lessons, 6 sections x 5 levels, 54 flashcards, 47 questions, 54 pronounced terms, chambers and flow, coronary arteries, conduction, ECG and cardiac cycle diagrams) | ✅ Ready |
 | Blood Vessels and Circulation (3 lessons, 6 sections x 5 levels, 54 flashcards, 45 questions, 51 pronounced terms, vessel walls, capillary exchange, RAAS, pulse points and fetal circulation diagrams) | ✅ Ready |
-| Lymphatic and immune through Reproductive (BIOL 2020, topic list to be confirmed with her syllabus) | Planned |
+| Lymphatic and Immune System (3 lessons, 6 sections x 5 levels, 55 flashcards, 45 questions, 50 pronounced terms, lymphatic map, inflammation, adaptive response and antibody diagrams) | ✅ Ready |
+| Respiratory through Reproductive (BIOL 2020, topic list to be confirmed with her syllabus) | Planned |
 
 Content follows the topics of the free [OpenStax Anatomy & Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e) (CC BY 4.0), but the lesson text, questions and diagrams were written for this app. When her actual course textbook is known, add it to `TEXTBOOKS` in `js/catalog.js` and fill in each unit's `chapters` so units show matching chapter numbers.
 
