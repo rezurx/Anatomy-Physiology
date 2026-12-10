@@ -1,5 +1,5 @@
 // Offline support: cache the app shell and content, serve cache first, refresh in the background.
-const VERSION = 'ap-tutor-v9';
+const VERSION = 'ap-tutor-v10';
 const ASSETS = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/store.js', 'js/speech.js', 'js/catalog.js',
@@ -21,6 +21,9 @@ const ASSETS = [
   'content/endocrine.js', 'content/endocrine/hormones.js', 'content/endocrine/pituitary.js', 'content/endocrine/thyroid-parathyroid.js',
   'content/endocrine/adrenal.js', 'content/endocrine/pancreas.js',
   'content/endocrine/questions.js', 'content/endocrine/glossary.js', 'content/endocrine/spicy.js',
+  'content/blood.js', 'content/blood/composition.js', 'content/blood/erythrocytes.js', 'content/blood/leukocytes.js',
+  'content/blood/hemostasis.js', 'content/blood/blood-types.js',
+  'content/blood/questions.js', 'content/blood/glossary.js', 'content/blood/spicy.js',
 ];
 
 self.addEventListener('install', (e) => {

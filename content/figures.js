@@ -868,6 +868,116 @@ function glucoseBalance() {
   return `<svg viewBox="0 0 640 360" role="img" aria-label="Insulin and glucagon keep blood glucose in balance">${s}</svg>`;
 }
 
+function bloodComposition() {
+  let s = '';
+  // test tube
+  s += `<path d="M80 30 L80 300 Q80 340 120 340 Q160 340 160 300 L160 30" fill="none" stroke="#374151" stroke-width="2"/>`;
+  s += `<rect x="81" y="60" width="78" height="125" fill="#fde68a"/>`;
+  s += `<rect x="81" y="185" width="78" height="8" fill="#f9fafb" stroke="#d1d5db"/>`;
+  s += `<path d="M81 193 L159 193 L159 300 Q159 339 120 339 Q81 339 81 300 Z" fill="#b91c1c"/>`;
+  s += line(160, 120, 200, 120) + label(206, 116, 'Plasma about 55%', 'start', 13) + label(206, 133, 'water, proteins, solutes', 'start', 11);
+  s += line(160, 189, 200, 189) + label(206, 186, 'Buffy coat under 1%', 'start', 13) + label(206, 202, 'WBCs and platelets', 'start', 11);
+  s += line(160, 270, 200, 270) + label(206, 266, 'Red cells about 45%', 'start', 13) + label(206, 283, '= hematocrit', 'start', 11);
+  // cells legend
+  const x0 = 430;
+  s += label(x0 + 70, 40, 'Formed elements', 'middle', 13);
+  s += `<ellipse cx="${x0}" cy="80" rx="20" ry="20" fill="#dc2626"/><ellipse cx="${x0}" cy="80" rx="9" ry="9" fill="#f87171"/>`;
+  s += label(x0 + 32, 76, 'Erythrocyte (RBC)', 'start', 12) + label(x0 + 32, 92, 'no nucleus; carries O2', 'start', 11);
+  s += `<circle cx="${x0}" cy="150" r="22" fill="#ede9fe" stroke="#7c3aed"/>`;
+  s += `<circle cx="${x0 - 8}" cy="146" r="7" fill="#7c3aed"/><circle cx="${x0 + 6}" cy="144" r="7" fill="#7c3aed"/><circle cx="${x0}" cy="158" r="7" fill="#7c3aed"/>`;
+  s += label(x0 + 32, 146, 'Leukocyte (WBC)', 'start', 12) + label(x0 + 32, 162, 'nucleus; defense', 'start', 11);
+  s += `<ellipse cx="${x0 - 8}" cy="215" rx="7" ry="4" fill="#a78bfa"/><ellipse cx="${x0 + 6}" cy="222" rx="6" ry="4" fill="#a78bfa"/><ellipse cx="${x0 - 2}" cy="230" rx="5" ry="3" fill="#a78bfa"/>`;
+  s += label(x0 + 32, 218, 'Platelets', 'start', 12) + label(x0 + 32, 234, 'cell fragments; clotting', 'start', 11);
+  return `<svg viewBox="0 0 640 350" role="img" aria-label="Centrifuged blood in a tube showing plasma, buffy coat and red cells, with formed elements">${s}</svg>`;
+}
+
+function rbcCycle() {
+  let s = '';
+  const box = (x, y, w, h, c, st, lines) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${c}" stroke="${st}"/>` + lines.map((t, i) => label(x + w / 2, y + 22 + i * 17, t, 'middle', i ? 11 : 13)).join('');
+  s += `<defs><marker id="rc-a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#374151"/></marker></defs>`;
+  const arr = (d) => `<path d="${d}" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#rc-a)"/>`;
+  s += box(20, 20, 170, 62, '#ede9fe', '#7c3aed', ['Kidney senses low O2', 'releases EPO']);
+  s += box(245, 14, 170, 74, '#fee2e2', '#dc2626', ['Red bone marrow', 'makes RBCs', 'needs iron, B12, folate']);
+  s += box(470, 20, 150, 62, '#fecaca', '#b91c1c', ['Circulating RBCs', 'about 120 days']);
+  s += box(470, 150, 150, 62, '#e5e7eb', '#6b7280', ['Spleen and liver', 'macrophages eat old RBCs']);
+  s += box(245, 150, 170, 62, '#fef3c7', '#b45309', ['Iron', 'transferrin → marrow']);
+  s += box(245, 255, 170, 62, '#fef9c3', '#a16207', ['Heme → bilirubin', 'liver → bile']);
+  s += box(20, 255, 170, 62, '#f5f5f4', '#78716c', ['Intestine', 'stercobilin (brown stool)']);
+  s += box(20, 150, 170, 62, '#dcfce7', '#16a34a', ['Globin', 'amino acids reused']);
+  s += arr('M190 51 L240 51') + arr('M415 51 L465 51') + arr('M545 82 L545 145');
+  s += arr('M470 170 L420 170') + arr('M330 150 C 330 120, 330 100, 330 88');
+  s += arr('M490 212 C 470 250, 440 280, 420 285') + arr('M245 286 L195 286') + arr('M470 200 C 330 230, 250 210, 195 195');
+  return `<svg viewBox="0 0 640 330" role="img" aria-label="Red blood cell life cycle from EPO to breakdown and recycling">${s}</svg>`;
+}
+
+function wbcTypes() {
+  let s = '';
+  const cells = [
+    ['Neutrophil', '50 to 70%', (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="32" fill="#fdf2f8" stroke="#9d174d"/>` + [[-12, -6], [0, 6], [12, -4], [4, -14]].map(([dx, dy]) => `<circle cx="${cx + dx}" cy="${cy + dy}" r="8" fill="#7c3aed"/>`).join('') + `<path d="M${cx - 12} ${cy - 6} L${cx} ${cy + 6} L${cx + 12} ${cy - 4}" stroke="#7c3aed" stroke-width="3" fill="none"/>`],
+    ['Lymphocyte', '20 to 40%', (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="26" fill="#dbeafe" stroke="#1d4ed8"/><circle cx="${cx}" cy="${cy}" r="21" fill="#4338ca"/>`],
+    ['Monocyte', '2 to 8%', (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="38" fill="#e0e7ff" stroke="#4338ca"/><path d="M${cx - 26} ${cy - 16} q 26 36 52 0 q 2 26 -26 32 q -28 -6 -26 -32 Z" fill="#6d28d9"/>`],
+    ['Eosinophil', '1 to 4%', (cx, cy) => { let g = `<circle cx="${cx}" cy="${cy}" r="32" fill="#fff7ed" stroke="#c2410c"/>`; for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 8 + (i % 4) * 5; g += `<circle cx="${(cx + Math.cos(a) * r).toFixed(1)}" cy="${(cy + Math.sin(a) * r).toFixed(1)}" r="3" fill="#ef4444"/>`; } return g + `<circle cx="${cx - 10}" cy="${cy}" r="9" fill="#7c3aed"/><circle cx="${cx + 10}" cy="${cy}" r="9" fill="#7c3aed"/>`; }],
+    ['Basophil', 'under 1%', (cx, cy) => { let g = `<circle cx="${cx}" cy="${cy}" r="30" fill="#f5f3ff" stroke="#4c1d95"/>`; for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 5 + (i % 5) * 4.5; g += `<circle cx="${(cx + Math.cos(a) * r).toFixed(1)}" cy="${(cy + Math.sin(a) * r).toFixed(1)}" r="3.5" fill="#1e1b4b"/>`; } return g; }],
+  ];
+  cells.forEach(([name, pct, draw], i) => {
+    const cx = 70 + i * 125, cy = 80;
+    s += draw(cx, cy) + label(cx, 145, name, 'middle', 13) + label(cx, 162, pct, 'middle', 11);
+  });
+  s += `<line x1="15" y1="180" x2="125" y2="180" stroke="#9d174d" stroke-width="3"/><line x1="380" y1="180" x2="625" y2="180" stroke="#9d174d" stroke-width="3"/>`;
+  s += `<line x1="140" y1="180" x2="365" y2="180" stroke="#1d4ed8" stroke-width="3"/>`;
+  s += label(70, 198, 'Granulocyte', 'middle', 11) + label(500, 198, 'Granulocytes', 'middle', 11) + label(252, 198, 'Agranulocytes', 'middle', 11);
+  return `<svg viewBox="0 0 640 210" role="img" aria-label="Five types of white blood cells with their percentages">${s}</svg>`;
+}
+
+function coagulation() {
+  let s = '';
+  // three steps across the top
+  const step = (x, n, title, sub, draw) => `<rect x="${x}" y="15" width="190" height="120" rx="12" fill="#f9fafb" stroke="#9ca3af"/>` + label(x + 95, 36, `${n}. ${title}`, 'middle', 13) + draw(x) + label(x + 95, 126, sub, 'middle', 11);
+  s += step(15, 1, 'Vascular spasm', 'vessel narrows', (x) => `<path d="M${x + 20} 60 Q ${x + 95} 85 ${x + 170} 60" stroke="#b91c1c" stroke-width="4" fill="none"/><path d="M${x + 20} 108 Q ${x + 95} 83 ${x + 170} 108" stroke="#b91c1c" stroke-width="4" fill="none"/>`);
+  s += step(225, 2, 'Platelet plug', 'platelets stick and pile up', (x) => `<line x1="${x + 20}" y1="60" x2="${x + 170}" y2="60" stroke="#b91c1c" stroke-width="4"/><line x1="${x + 20}" y1="108" x2="${x + 80}" y2="108" stroke="#b91c1c" stroke-width="4"/><line x1="${x + 110}" y1="108" x2="${x + 170}" y2="108" stroke="#b91c1c" stroke-width="4"/>` + [[85, 100], [95, 104], [105, 100], [90, 92], [100, 92], [95, 84]].map(([dx, dy]) => `<ellipse cx="${x + dx}" cy="${dy}" rx="6" ry="4" fill="#a78bfa"/>`).join(''));
+  s += step(435, 3, 'Coagulation', 'fibrin mesh traps cells', (x) => { let g = ''; for (let i = 0; i < 6; i++) g += `<line x1="${x + 40 + i * 20}" y1="55" x2="${x + 70 + i * 12}" y2="110" stroke="#ca8a04" stroke-width="1.5"/><line x1="${x + 30}" y1="${60 + i * 9}" x2="${x + 160}" y2="${55 + i * 10}" stroke="#ca8a04" stroke-width="1.2"/>`; return g + [[70, 80], [110, 70], [130, 96], [90, 100]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${dy}" r="8" fill="#dc2626"/>`).join(''); });
+  // cascade
+  const box = (x, y, w, t, c) => `<rect x="${x}" y="${y}" width="${w}" height="30" rx="8" fill="${c}" stroke="#374151"/>` + label(x + w / 2, y + 20, t, 'middle', 12);
+  s += `<defs><marker id="co-a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#374151"/></marker></defs>`;
+  const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#374151" stroke-width="1.8" marker-end="url(#co-a)"/>`;
+  s += box(40, 160, 230, 'Extrinsic: tissue factor + VII', '#fee2e2');
+  s += box(370, 160, 230, 'Intrinsic: XII, XI, IX, VIII', '#dbeafe');
+  s += box(230, 215, 180, 'Factor X → Xa', '#fef3c7');
+  s += box(185, 265, 270, 'Prothrombin (II) → Thrombin', '#fde68a');
+  s += box(185, 315, 270, 'Fibrinogen (I) → Fibrin', '#fcd34d');
+  s += box(200, 365, 240, 'XIII cross-links: stable clot', '#fbbf24');
+  s += arr(155, 190, 260, 213) + arr(485, 190, 380, 213) + arr(320, 245, 320, 262) + arr(320, 295, 320, 312) + arr(320, 345, 320, 362);
+  s += label(470, 285, 'Needs Ca2+ throughout', 'start', 11) + label(470, 302, 'Vitamin K: II, VII, IX, X', 'start', 11);
+  return `<svg viewBox="0 0 640 410" role="img" aria-label="Three steps of hemostasis and a simplified coagulation cascade">${s}</svg>`;
+}
+
+function bloodTypes() {
+  let s = '';
+  const types = [
+    ['A', ['A'], 'Anti-B', '#dc2626'],
+    ['B', ['B'], 'Anti-A', '#dc2626'],
+    ['AB', ['A', 'B'], 'None', '#dc2626'],
+    ['O', [], 'Anti-A, Anti-B', '#dc2626'],
+  ];
+  types.forEach(([t, ags, abs], i) => {
+    const cx = 85 + i * 157, cy = 95;
+    s += label(cx, 28, `Type ${t}`, 'middle', 15);
+    s += `<circle cx="${cx}" cy="${cy}" r="38" fill="#dc2626" stroke="#7f1d1d"/>`;
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2, x = cx + Math.cos(a) * 38, y = cy + Math.sin(a) * 38;
+      const ag = ags.length ? ags[k % ags.length] : null;
+      if (ag === 'A') s += `<polygon points="${(x + Math.cos(a) * 12).toFixed(1)},${(y + Math.sin(a) * 12).toFixed(1)} ${(x - Math.sin(a) * 6).toFixed(1)},${(y + Math.cos(a) * 6).toFixed(1)} ${(x + Math.sin(a) * 6).toFixed(1)},${(y - Math.cos(a) * 6).toFixed(1)}" fill="#2563eb"/>`;
+      if (ag === 'B') s += `<circle cx="${(x + Math.cos(a) * 7).toFixed(1)}" cy="${(y + Math.sin(a) * 7).toFixed(1)}" r="6" fill="#16a34a"/>`;
+    }
+    s += label(cx, 160, 'Antigens: ' + (ags.length ? ags.join(' + ') : 'none'), 'middle', 12);
+    s += label(cx, 180, 'Plasma: ' + abs, 'middle', 12);
+  });
+  s += `<polygon points="40,215 52,209 52,221" fill="#2563eb"/>` + label(60, 220, 'A antigen', 'start', 11);
+  s += `<circle cx="150" cy="215" r="6" fill="#16a34a"/>` + label(162, 220, 'B antigen', 'start', 11);
+  s += label(620, 220, 'O = universal RBC donor; AB = universal recipient', 'end', 11);
+  return `<svg viewBox="0 0 640 235" role="img" aria-label="ABO blood types showing antigens on red cells and antibodies in plasma">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -899,5 +1009,10 @@ export const FIGURES = {
   thyroid: { svg: thyroid(), caption: 'The thyroid wraps the front of the trachea. Follicles store thyroid hormone in colloid; C cells make calcitonin. Original diagram.' },
   adrenal: { svg: adrenal(), caption: 'The adrenal gland sits on the kidney. Cortex zones from outside in: glomerulosa, fasciculata, reticularis ("GFR"). Original diagram.' },
   glucoseBalance: { svg: glucoseBalance(), caption: 'Insulin lowers blood glucose; glucagon raises it. A classic negative feedback pair. Original diagram.' },
+  bloodComposition: { svg: bloodComposition(), caption: 'Spun blood separates into plasma, a thin buffy coat and packed red cells. Original diagram.' },
+  rbcCycle: { svg: rbcCycle(), caption: 'Life cycle of red blood cells: EPO drives production; old cells are recycled into iron, amino acids and bilirubin. Original diagram.' },
+  wbcTypes: { svg: wbcTypes(), caption: 'The five leukocytes as they look on a stained smear, most to least common. Original diagram, not to scale.' },
+  coagulation: { svg: coagulation(), caption: 'Hemostasis in three steps, with a simplified coagulation cascade. Original diagram.' },
+  bloodTypes: { svg: bloodTypes(), caption: 'ABO blood types: antigens on the red cell, antibodies in the plasma. Rh (D) is a separate antigen. Original diagram.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };

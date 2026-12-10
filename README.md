@@ -35,7 +35,8 @@ Every lesson is written at **five depth levels**, and you can switch between the
 | Muscle Tissue & Muscles (4 lessons, 12 sections x 5 levels, 74 flashcards, 51 questions, 64 pronounced terms, muscle organization, sarcomere, neuromuscular junction, smooth muscle and IM injection site diagrams) | ✅ Ready |
 | Nervous System (6 lessons, 18 sections x 5 levels, 124 flashcards, 80 questions, 79 pronounced terms, neuron, action potential, brain, spinal cord, reflex arc, autonomic, eye and ear diagrams) | ✅ Ready |
 | Endocrine System (5 lessons, 12 sections x 5 levels, 79 flashcards, 60 questions, 61 pronounced terms, gland map, pituitary, thyroid, adrenal and glucose balance diagrams) | ✅ Ready |
-| Blood through Reproductive (BIOL 2020, topic list to be confirmed with her syllabus) | Planned |
+| Blood (5 lessons, 11 sections x 5 levels, 85 flashcards, 70 questions, 66 pronounced terms, spun-blood tube, RBC life cycle, white cell types, clotting cascade and ABO diagrams) | ✅ Ready |
+| Heart through Reproductive (BIOL 2020, topic list to be confirmed with her syllabus) | Planned |
 
 Content follows the topics of the free [OpenStax Anatomy & Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e) (CC BY 4.0), but the lesson text, questions and diagrams were written for this app. When her actual course textbook is known, add it to `TEXTBOOKS` in `js/catalog.js` and fill in each unit's `chapters` so units show matching chapter numbers.
 
