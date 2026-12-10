@@ -1,0 +1,13 @@
+// Opt-in spicy mnemonics for the Digestive unit. Crude is fine; slurs or punching down at groups are not.
+export default {
+  'gi-organs': 'Your GI tract is a 30-foot Slip \'N Slide with a mouth at one end and a butthole at the other. Technically the inside of the tube is OUTSIDE your body, which means you are, anatomically, a very fancy donut.',
+  'mouth-esophagus': 'The epiglottis is the bouncer at the club: food goes left to the esophagus, air goes right to the trachea. Talk with your mouth full and the bouncer gets distracted, and now you\'re coughing up a Dorito in front of your crush.',
+  'stomach': 'Your stomach is a bag of acid around pH 2, strong enough to digest its own walls, and the only thing stopping it from eating itself is a layer of snot. NSAIDs thin the snot. That\'s the ulcer story in two sentences.',
+  'small-intestine': '"Dow Jones Industrial": duodenum, jejunum, ileum. CCK is the hormone that yells "FAT INCOMING!" and makes the gallbladder squirt. That\'s why a greasy burger sets off a gallbladder attack at 2 a.m.',
+  'accessory-organs': 'The liver is your body\'s unpaid bartender, bouncer and janitor: it processes every drink, kicks out every toxin, and cleans up after you. Treat it badly long enough and it turns into a leathery scar that fills your belly with fluid. Tip your bartender.',
+  'large-intestine': '"Can A Tired Dog Sit Right?": cecum, ascending, transverse, descending, sigmoid, rectum. The external anal sphincter is the only thing standing between you and social disaster, and it is under voluntary control. Respect it.',
+  'chemical-digestion': 'Lactose intolerance is just your gut bacteria throwing a fermentation party with the milk you couldn\'t digest, and the gas is the party favors. Lactose has two G\'s: glucose and galactose. Also two G\'s in "gas, gurgling."',
+  'absorption': 'Sugars and amino acids ride the Portal bus straight to the liver for a security check. Fats are too fat for the bus, so they take the Lymph limo and enter by the side door (thoracic duct). ADEK ride with the fat, which is why a no-fat diet leaves you vitamin-broke.',
+  'cell-metabolism': 'Glycolysis is the drive-thru: fast, no oxygen needed, only 2 ATP. The mitochondria are the sit-down restaurant: slower, needs oxygen, about 30 ATP. When you sprint, you\'re eating drive-thru and the lactic acid is the stomachache.',
+  'nutrition-temperature': '"4-4-9": carbs and protein 4 calories a gram, fat 9. Alcohol is 7, which is why beer is basically liquid bread with a hangover attached. Fever is your hypothalamus turning up the thermostat on purpose, so you shiver under three blankets while you\'re 102.',
+};

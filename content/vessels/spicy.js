@@ -1,0 +1,9 @@
+// Opt-in spicy mnemonics for the Blood Vessels unit. Crude is fine; slurs or punching down at groups are not.
+export default {
+  'vessel-types': 'Arteries are the muscle-bound bouncers that take the heart\'s abuse at full pressure. Veins are the lazy couch potatoes holding two-thirds of your blood and need valves and your calf muscles to drag their asses back uphill. Capillaries are the one-cell-thick drive-thru windows where all the actual business happens.',
+  'capillary-exchange': 'Hydrostatic pressure shoves fluid out like a firehose; albumin is the sponge sucking it back in. Lose the sponge (cirrhosis, starvation) and your legs turn into water balloons. Swollen legs? Venous: elevate and squeeze them like sausages. Arterial: let them hang and never squeeze.',
+  'bp-flow': 'BP = CO x resistance. Squeeze the arteriole radius in half and resistance jumps 16 times, which is why one tiny kink in a garden hose makes it spray your face. Cuff too small? Your patient magically becomes hypertensive. Use the right cuff, Sherlock.',
+  'bp-regulation': 'RAAS is the kidney\'s panic button: renin screams, angiotensin II clamps every vessel shut, and aldosterone hoards salt like a doomsday prepper. Shock types: "Have Cars Driven Off?" Neurogenic shock is the weirdo: blood pressure in the toilet but the heart is too chill to speed up.',
+  'major-vessels': '"Tempting Carrots Bring Radishes; Fine Pumpkins Pop Daily" walks you from the temple down to the foot. Cirrhosis backs blood up so hard it bulges into your esophagus, your belly button (caput medusae) and your butthole (hemorrhoids). Portal hypertension hits all the classy places.',
+  'fetal-circulation': 'A fetus is a freeloader: no breathing, no eating, no peeing on its own, mom\'s placenta does it all. It has three cheat codes to skip the lungs and liver. First breath slams the doors shut. "AVA": two arteries, one vein, and the vein carries the good stuff, because babies break all the rules.',
+};

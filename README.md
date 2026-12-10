@@ -33,8 +33,19 @@ Every lesson is written at **five depth levels**, and you can switch between the
 | Integumentary System (3 lessons, 10 sections x 5 levels, 49 flashcards, 43 questions, 42 pronounced terms, skin and rule-of-nines diagrams) | ✅ Ready |
 | Bone Tissue & Skeleton (5 lessons, 15 sections x 5 levels, 90 flashcards, 62 questions, 73 pronounced terms, long bone, spine, upper limb, pelvis and synovial joint diagrams) | ✅ Ready |
 | Muscle Tissue & Muscles (4 lessons, 12 sections x 5 levels, 74 flashcards, 51 questions, 64 pronounced terms, muscle organization, sarcomere, neuromuscular junction, smooth muscle and IM injection site diagrams) | ✅ Ready |
-| Nervous System (BIOL 2010) | Planned |
-| Endocrine through Reproductive (BIOL 2020, topic list to be confirmed with her syllabus) | Planned |
+| Nervous System (6 lessons, 18 sections x 5 levels, 124 flashcards, 80 questions, 79 pronounced terms, neuron, action potential, brain, spinal cord, reflex arc, autonomic, eye and ear diagrams) | ✅ Ready |
+| Endocrine System (5 lessons, 12 sections x 5 levels, 79 flashcards, 60 questions, 61 pronounced terms, gland map, pituitary, thyroid, adrenal and glucose balance diagrams) | ✅ Ready |
+| Blood (5 lessons, 11 sections x 5 levels, 85 flashcards, 70 questions, 66 pronounced terms, spun-blood tube, RBC life cycle, white cell types, clotting cascade and ABO diagrams) | ✅ Ready |
+| The Heart (3 lessons, 6 sections x 5 levels, 54 flashcards, 47 questions, 54 pronounced terms, chambers and flow, coronary arteries, conduction, ECG and cardiac cycle diagrams) | ✅ Ready |
+| Blood Vessels and Circulation (3 lessons, 6 sections x 5 levels, 54 flashcards, 45 questions, 51 pronounced terms, vessel walls, capillary exchange, RAAS, pulse points and fetal circulation diagrams) | ✅ Ready |
+| Lymphatic and Immune System (3 lessons, 6 sections x 5 levels, 55 flashcards, 45 questions, 50 pronounced terms, lymphatic map, inflammation, adaptive response and antibody diagrams) | ✅ Ready |
+| Respiratory System (3 lessons, 6 sections x 5 levels, 56 flashcards, 46 questions, 45 pronounced terms, respiratory tract, alveolus, lung volume and oxygen curve diagrams) | ✅ Ready |
+| Digestive System and Metabolism (5 lessons, 10 sections x 5 levels, 100 flashcards, 62 questions, 65 pronounced terms, GI tract, stomach, villus, biliary tree, enzyme table and metabolism map diagrams) | ✅ Ready |
+| Urinary System (3 lessons, 6 sections x 5 levels, 60 flashcards, 42 questions, 48 pronounced terms, kidney, nephron, filtration pressure, tubule table and bladder diagrams) | ✅ Ready |
+| Fluid, Electrolyte and Acid-Base Balance (2 lessons, 4 sections x 5 levels, 40 flashcards, 30 questions, 37 pronounced terms, fluid compartment, electrolyte table, pH scale and ABG diagrams) | ✅ Ready |
+| Reproductive System and Development (3 lessons, 6 sections x 5 levels, 60 flashcards, 43 questions, 55 pronounced terms, male and female anatomy, gametogenesis, 28-day cycle and first-week embryo diagrams) | ✅ Ready |
+
+All 16 units for BIOL 2010 and 2020 are in place: 160 sections at five levels, 1,132 flashcards, 860 questions and 917 pronounced terms. The unit list is still to be checked against her actual syllabus and textbook.
 
 Content follows the topics of the free [OpenStax Anatomy & Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e) (CC BY 4.0), but the lesson text, questions and diagrams were written for this app. When her actual course textbook is known, add it to `TEXTBOOKS` in `js/catalog.js` and fill in each unit's `chapters` so units show matching chapter numbers.
 

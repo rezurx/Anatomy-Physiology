@@ -1,0 +1,9 @@
+// Opt-in spicy mnemonics for the Heart unit. Crude is fine; slurs or punching down at groups are not.
+export default {
+  'heart-chambers': '"Try Pulling My Aorta" gets you through the valves in order. Right side is the lungs\' bitch, left side is the body\'s bitch, and the left ventricle is the gym bro with the thickest walls. Left heart fails? You drown in your own lungs. Right heart fails? Your ankles turn into water balloons.',
+  'coronary-circulation': 'The heart feeds itself through a crown of arteries, and the LAD is called the "widow maker" for a reason: block that one and somebody\'s spouse inherits the house. Viagra plus nitro is a "drop dead" combo, literally: blood pressure goes in the toilet.',
+  'conduction-system': '"Sally Always Has Bad Pickles": SA, AV, His, Bundles, Purkinje. The SA node is the boss, the AV node is the middle manager who makes everyone wait, and the Purkinje fibers are the interns who actually do the work. Digoxin with low potassium? Congratulations, you\'re seeing yellow halos and puking.',
+  'ecg': 'A flat line on a patient who\'s yelling at you about their lunch is a loose lead, not a miracle. V-fib is the heart having a seizure: shock it. Asystole is the heart having quit: shocking a quitter does nothing, so push epi and pray. A-fib is "irregularly irregular," like your ex\'s texting.',
+  'cardiac-cycle': 'Systole is the squeeze, diastole is the chill. "Lub" is the AV doors slamming, "dub" is the semilunar doors slamming. Valves are dumb flaps with no brains: they only move when pressure shoves them, like a drunk guy in a revolving door.',
+  'cardiac-output-hf': 'CO = HR x SV. Frank-Starling is the rubber band law: stretch it more and it snaps back harder, until you overstretch it and it\'s a limp noodle, which is heart failure. Heart failure patient gained 3 pounds overnight? That\'s not the donuts, that\'s a liter of water they\'re about to drown in.',
+};

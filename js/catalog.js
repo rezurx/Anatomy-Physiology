@@ -11,6 +11,17 @@ import tissues from '../content/tissues.js';
 import integumentary from '../content/integumentary.js';
 import skeletal from '../content/skeletal.js';
 import muscular from '../content/muscular.js';
+import nervous from '../content/nervous.js';
+import endocrine from '../content/endocrine.js';
+import blood from '../content/blood.js';
+import heart from '../content/heart.js';
+import vessels from '../content/vessels.js';
+import immune from '../content/immune.js';
+import respiratory from '../content/respiratory.js';
+import digestive from '../content/digestive.js';
+import urinary from '../content/urinary.js';
+import fluids from '../content/fluids.js';
+import reproductive from '../content/reproductive.js';
 
 export const LEVELS = [
   { n: 1, name: 'Like I\'m 5', short: 'Age 5', desc: 'Everyday words, stories and comparisons. No jargon.' },
@@ -35,7 +46,7 @@ export const COURSES = [
       { id: 'integumentary', title: 'Integumentary System', blurb: 'Skin layers, accessory structures, burns, wound healing.', chapters: { openstax: '5' }, data: integumentary },
       { id: 'skeletal', title: 'Bone Tissue & Skeleton', blurb: 'Bone cells, ossification, remodeling, axial and appendicular skeleton, joints.', chapters: { openstax: '6-9' }, data: skeletal },
       { id: 'muscular', title: 'Muscle Tissue & Muscles', blurb: 'Sliding filaments, excitation-contraction coupling, major muscles.', chapters: { openstax: '10-11' }, data: muscular },
-      { id: 'nervous', title: 'Nervous System', blurb: 'Neurons, action potentials, synapses, brain, spinal cord, senses, ANS.', chapters: { openstax: '12-17' } },
+      { id: 'nervous', title: 'Nervous System', blurb: 'Neurons, action potentials, synapses, brain, spinal cord, senses, ANS.', chapters: { openstax: '12-16' }, data: nervous },
     ],
   },
   {
@@ -44,16 +55,16 @@ export const COURSES = [
     name: 'Anatomy & Physiology II',
     note: 'Topic list not yet confirmed with Vol State. Check her syllabus.',
     units: [
-      { id: 'endocrine', title: 'Endocrine System', blurb: 'Hormones, feedback loops, glands and disorders.', chapters: { openstax: '17' } },
-      { id: 'blood', title: 'Blood', blurb: 'Formed elements, hemostasis, blood types.', chapters: { openstax: '18' } },
-      { id: 'heart', title: 'The Heart', blurb: 'Anatomy, conduction, cardiac cycle, cardiac output.', chapters: { openstax: '19' } },
-      { id: 'vessels', title: 'Blood Vessels & Circulation', blurb: 'Pressure, flow, capillary exchange, shock.', chapters: { openstax: '20' } },
-      { id: 'immune', title: 'Lymphatic & Immune System', blurb: 'Innate and adaptive immunity, antibodies, vaccines.', chapters: { openstax: '21' } },
-      { id: 'respiratory', title: 'Respiratory System', blurb: 'Ventilation, gas exchange, oxygen transport.', chapters: { openstax: '22' } },
-      { id: 'digestive', title: 'Digestive System & Metabolism', blurb: 'GI tract, digestion, absorption, metabolism, nutrition.', chapters: { openstax: '23-24' } },
-      { id: 'urinary', title: 'Urinary System', blurb: 'Nephrons, filtration, reabsorption, urine.', chapters: { openstax: '25' } },
-      { id: 'fluids', title: 'Fluid, Electrolyte & Acid-Base Balance', blurb: 'Compartments, electrolytes, ABGs, compensation.', chapters: { openstax: '26' } },
-      { id: 'reproductive', title: 'Reproductive System & Development', blurb: 'Gametogenesis, cycles, pregnancy, development.', chapters: { openstax: '27-28' } },
+      { id: 'endocrine', title: 'Endocrine System', blurb: 'Hormones, feedback loops, glands and disorders.', chapters: { openstax: '17' }, data: endocrine },
+      { id: 'blood', title: 'Blood', blurb: 'Formed elements, hemostasis, blood types.', chapters: { openstax: '18' }, data: blood },
+      { id: 'heart', title: 'The Heart', blurb: 'Anatomy, conduction, cardiac cycle, cardiac output.', chapters: { openstax: '19' }, data: heart },
+      { id: 'vessels', title: 'Blood Vessels & Circulation', blurb: 'Pressure, flow, capillary exchange, shock.', chapters: { openstax: '20' }, data: vessels },
+      { id: 'immune', title: 'Lymphatic & Immune System', blurb: 'Innate and adaptive immunity, antibodies, vaccines.', chapters: { openstax: '21' }, data: immune },
+      { id: 'respiratory', title: 'Respiratory System', blurb: 'Ventilation, gas exchange, oxygen transport.', chapters: { openstax: '22' }, data: respiratory },
+      { id: 'digestive', title: 'Digestive System & Metabolism', blurb: 'GI tract, digestion, absorption, metabolism, nutrition.', chapters: { openstax: '23-24' }, data: digestive },
+      { id: 'urinary', title: 'Urinary System', blurb: 'Nephrons, filtration, reabsorption, urine.', chapters: { openstax: '25' }, data: urinary },
+      { id: 'fluids', title: 'Fluid, Electrolyte & Acid-Base Balance', blurb: 'Compartments, electrolytes, ABGs, compensation.', chapters: { openstax: '26' }, data: fluids },
+      { id: 'reproductive', title: 'Reproductive System & Development', blurb: 'Gametogenesis, cycles, pregnancy, development.', chapters: { openstax: '27-28' }, data: reproductive },
     ],
   },
 ];
