@@ -20,6 +20,10 @@ Every lesson is written at **five depth levels**, and you can switch between the
 - **Flashcards with spaced repetition** (Again / Hard / Good / Easy) and a daily Review tab with a due-card badge.
 - **Quizzes** matched to your depth level, including **TEAS-style** and **NCLEX-style** (with select-all-that-apply) questions, explanations for every answer, and redo-missed mode.
 - **Weak-area tracking** per lesson.
+- **Lab practical drills**: structure labels on 39 diagrams turn into numbered pins; name each pin by picking or typing (spelling-tolerant), with zoom for phones. Pins live in `content/practice/practical.js`.
+- **Clinical case studies**: 10 patients (DKA, MI, heart failure, COPD, burns, GI bleed, urosepsis, stroke, anaphylaxis, myasthenia gravis) that tie several systems together. `content/practice/cases.js`.
+- **Timed mock exams**: unit exams, BIOL 2010/2020 midterms and cumulative finals, and a TEAS science mock (50 questions, 60 minutes, A&P plus extra biology, chemistry and scientific reasoning items in `content/practice/teas.js`). Flag, jump between questions, section breakdown at the end.
+- **Megan as guide**: greeting, memory tricks, quiz cheers, coffee-break reminders and the Road to RN milestones.
 - **Works on phone, tablet, laptop and desktop**, installs as an app, and works offline.
 - **Backup / restore** to move progress between devices (no account or server needed).
 - Dark mode and adjustable text size.
