@@ -75,6 +75,52 @@ for (const course of COURSES) {
     }
   }
 }
+// ---- Practice content: lab practical pins, case studies, TEAS extras ----
+const { PRACTICAL, practicalEntries } = await import('../content/practice/practical.js');
+const { CASES } = await import('../content/practice/cases.js');
+const { TEAS_EXTRA } = await import('../content/practice/teas.js');
+const figUnits = new Set();
+for (const c of COURSES) for (const u of c.units) for (const l of u.data?.lessons || []) for (const s of l.sections) if (s.figure) figUnits.add(s.figure);
+let pins = 0;
+for (const fig of Object.keys(PRACTICAL)) {
+  if (!FIGURES[fig]) { fail(`practical: unknown figure ${fig}`); continue; }
+  if (!figUnits.has(fig)) fail(`practical ${fig}: figure is not used in any lesson`);
+  const labels = [...FIGURES[fig].svg.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+  const answers = new Set();
+  for (const e of practicalEntries(fig)) {
+    pins++;
+    const found = labels.some((_, i) => e.texts.every((t, j) => labels[i + j] === t));
+    if (!found) fail(`practical ${fig}: label not found: ${e.texts.join(' / ')}`);
+    if (answers.has(e.answer)) fail(`practical ${fig}: duplicate answer ${e.answer}`);
+    answers.add(e.answer);
+    checkText(`practical ${fig}`, e.answer);
+  }
+  if (answers.size < 3) fail(`practical ${fig}: needs at least 3 pins`);
+}
+const caseIds = new Set();
+const unitIds = new Set(COURSES.flatMap((c) => c.units.map((u) => u.id)));
+for (const c of CASES) {
+  if (caseIds.has(c.id)) fail(`case ${c.id}: duplicate id`);
+  caseIds.add(c.id);
+  [c.title, c.intro, ...c.takeaways].forEach((t) => checkText(`case ${c.id}`, t));
+  c.units.forEach((u) => unitIds.has(u) || fail(`case ${c.id}: unknown unit ${u}`));
+  c.steps.forEach((s, i) => {
+    [s.info, s.stem, s.explain, ...s.choices].forEach((t) => checkText(`case ${c.id} step ${i + 1}`, t));
+    if (!(Number.isInteger(s.answer) && s.answer >= 0 && s.answer < s.choices.length)) fail(`case ${c.id} step ${i + 1}: bad answer`);
+  });
+}
+const teasIds = new Set();
+for (const q of TEAS_EXTRA) {
+  if (teasIds.has(q.id)) fail(`teas ${q.id}: duplicate id`);
+  teasIds.add(q.id);
+  if (!['bio', 'chem', 'sci'].includes(q.topic)) fail(`teas ${q.id}: bad topic`);
+  [q.stem, q.explain, ...q.choices].forEach((t) => checkText(`teas ${q.id}`, t));
+  if (!(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length)) fail(`teas ${q.id}: bad answer`);
+}
+const teasCount = (t) => TEAS_EXTRA.filter((q) => q.topic === t).length;
+if (teasCount('bio') < 10 || teasCount('chem') < 9 || teasCount('sci') < 9) fail('teas: not enough questions for a mock exam');
+console.log(`Practice: ${Object.keys(PRACTICAL).length} lab diagrams (${pins} pins), ${CASES.length} cases, ${TEAS_EXTRA.length} TEAS extra questions.`);
+
 console.log(`Checked ${units} unit(s), ${sections} sections x 5 levels, ${cards} flashcards, ${questions} questions, ${terms} glossary terms.`);
 if (errors) { console.error(`${errors} problem(s) found.`); process.exit(1); }
 console.log('✔ Content OK');

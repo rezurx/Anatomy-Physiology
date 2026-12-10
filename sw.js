@@ -1,10 +1,10 @@
 // Offline support: cache the app shell and content, serve cache first, refresh in the background.
-const VERSION = 'ap-tutor-v19';
+const VERSION = 'ap-tutor-v20';
 const ASSETS = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'img/megan/wave.webp', 'img/megan/coffee.webp', 'img/megan/face.webp', 'img/megan/portrait.webp',
   'js/app.js', 'js/store.js', 'js/speech.js', 'js/catalog.js',
-  'content/figures.js', 'content/cells.js',
+  'content/figures.js', 'content/practice/practical.js', 'content/practice/cases.js', 'content/practice/teas.js', 'content/cells.js',
   'content/cells/membrane.js', 'content/cells/transport.js', 'content/cells/organelles.js', 'content/cells/nucleus.js',
   'content/cells/protein-synthesis.js', 'content/cells/cell-cycle.js', 'content/cells/questions.js',
   'content/cells/glossary.js', 'content/cells/spicy.js',

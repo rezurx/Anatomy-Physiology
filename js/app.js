@@ -2,6 +2,9 @@ import { LEVELS, COURSES, TEXTBOOKS, allUnits, findUnit, findLesson, readyUnits,
 import * as store from './store.js';
 import * as speech from './speech.js';
 import { FIGURES } from '../content/figures.js';
+import { PRACTICAL, practicalEntries } from '../content/practice/practical.js';
+import { CASES } from '../content/practice/cases.js';
+import { TEAS_EXTRA } from '../content/practice/teas.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -148,7 +151,7 @@ let studySecs = Number(sessionStorage.getItem('ap-study-secs') || 0);
 setInterval(() => {
   if (document.hidden || !store.getSettings().breaks) return;
   const h = location.hash;
-  if (!(h.startsWith('#/lesson') || h.startsWith('#/cards') || h.startsWith('#/review/cards') || h.startsWith('#/quiz/run'))) return;
+  if (!(h.startsWith('#/lesson') || h.startsWith('#/cards') || h.startsWith('#/review/cards') || h.startsWith('#/quiz/run') || h.startsWith('#/practical/run') || h.startsWith('#/case/'))) return;
   studySecs += 15;
   sessionStorage.setItem('ap-study-secs', studySecs);
   if (studySecs >= BREAK_MIN * 60 && !document.querySelector('.break-card')) { studySecs = 0; sessionStorage.setItem('ap-study-secs', 0); showBreak(); }
@@ -192,6 +195,12 @@ const routes = [
   [/^#\/quiz\/run$/, viewQuizRun],
   [/^#\/search$/, viewSearch],
   [/^#\/glossary\/([\w-]+)$/, viewGlossary],
+  [/^#\/practical$/, viewPractical],
+  [/^#\/practical\/run$/, viewPracticalRun],
+  [/^#\/cases$/, viewCases],
+  [/^#\/case\/([\w-]+)$/, viewCase],
+  [/^#\/exams$/, viewExams],
+  [/^#\/exam\/run$/, viewExamRun],
   [/^#\/settings$/, viewSettings],
   [/^#\/levels$/, viewLevels],
 ];
@@ -212,7 +221,7 @@ function render() {
 
 function highlightTab(hash) {
   const tab = hash.startsWith('#/review') || hash.startsWith('#/cards') ? 'review'
-    : hash.startsWith('#/quiz') ? 'quiz'
+    : hash.startsWith('#/quiz') || hash.startsWith('#/practical') || hash.startsWith('#/case') || hash.startsWith('#/exam') ? 'quiz'
     : hash.startsWith('#/search') || hash.startsWith('#/glossary') ? 'search'
     : hash.startsWith('#/settings') || hash.startsWith('#/levels') ? 'settings' : 'home';
   $$('.tabbar a').forEach((a) => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -256,6 +265,8 @@ function viewHome() {
       <p class="small">Current depth: <b>${levelName(s.depth)}</b>. <a href="#/levels">What do the levels mean?</a></p>
     </section>
     ${roadHTML()}
+    <h2>Practice like it's exam day</h2>
+    ${practiceLinksHTML()}
     ${COURSES.map((c) => `
       <h2>${c.code}: ${c.name}</h2>
       ${c.note ? `<p class="small muted">${esc(c.note)}</p>` : ''}
@@ -535,6 +546,8 @@ function viewQuizSetup() {
   const n = quizPool().length;
   main.innerHTML = `
     <h1>✅ Quiz</h1>
+    ${practiceLinksHTML()}
+    <h2>Quick quiz</h2>
     <div class="card">
       <div class="field"><label for="q-scope">Topic</label>
         <select id="q-scope">${scopeOpts.map(([v, t]) => `<option value="${v}" ${quizSetup.scope === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
@@ -656,6 +669,433 @@ function viewQuizResults() {
     quiz = { qs: shuffle(missed).map((q) => ({ ...q, order: shuffle(q.choices.map((_, i) => i)) })), i: 0, picked: new Set(), checked: false, score: 0, results: [] };
     render();
   };
+}
+
+// ---------- Practice hub: lab practical, case studies, mock exams ----------
+function practiceLinksHTML() {
+  return `<div class="grid practice-grid">
+    <a class="card practice-card" href="#/practical"><span class="pc-icon">🔬</span><h3>Lab practical</h3><p class="small muted">Name the numbered structure on ${Object.keys(PRACTICAL).length} diagrams, like the real lab exam.</p></a>
+    <a class="card practice-card" href="#/cases"><span class="pc-icon">🩺</span><h3>Case studies</h3><p class="small muted">Follow ${CASES.length} patients and connect the body systems.</p></a>
+    <a class="card practice-card" href="#/exams"><span class="pc-icon">⏱️</span><h3>Mock exams</h3><p class="small muted">Timed unit tests, midterms, finals and TEAS science.</p></a>
+  </div>`;
+}
+
+// Which unit each figure belongs to (first lesson section that uses it).
+let figUnitCache = null;
+function figureUnits() {
+  if (figUnitCache) return figUnitCache;
+  figUnitCache = {};
+  for (const u of readyUnits()) for (const l of u.data.lessons) for (const s of l.sections) if (s.figure && !figUnitCache[s.figure]) figUnitCache[s.figure] = u;
+  return figUnitCache;
+}
+const practicalFigs = (unitId) => Object.keys(PRACTICAL).filter((f) => FIGURES[f] && (!unitId || figureUnits()[f]?.id === unitId));
+
+// Render a figure with its structure labels replaced by numbered pins.
+function pinnedFigure(figId, active) {
+  const entries = practicalEntries(figId);
+  const wrap = document.createElement('div');
+  wrap.innerHTML = FIGURES[figId].svg;
+  const svg = wrap.querySelector('svg');
+  svg.setAttribute('aria-label', 'Diagram with numbered pins');
+  const texts = [...svg.querySelectorAll('text')];
+  const contents = texts.map((t) => t.textContent.trim());
+  const owner = texts.map(() => -1), anchor = texts.map(() => false);
+  entries.forEach((e, k) => {
+    if (e.texts.length < 2) return;
+    for (let i = 0; i + e.texts.length <= texts.length; i++) {
+      if (e.texts.every((t, j) => contents[i + j] === t && owner[i + j] < 0)) { e.texts.forEach((_, j) => (owner[i + j] = k)); anchor[i] = true; break; }
+    }
+  });
+  entries.forEach((e, k) => {
+    if (e.texts.length !== 1) return;
+    contents.forEach((c, i) => { if (c === e.texts[0] && owner[i] < 0) { owner[i] = k; anchor[i] = true; } });
+  });
+  const NS = 'http://www.w3.org/2000/svg';
+  const vbW = Number((svg.getAttribute('viewBox') || '0 0 640 0').split(/\s+/)[2]) || 640;
+  const base = Math.max(11, vbW / 52);
+  texts.forEach((t, i) => {
+    const k = owner[i];
+    if (k < 0) return;
+    if (!anchor[i]) { t.remove(); return; }
+    const x = Number(t.getAttribute('x')), y = Number(t.getAttribute('y'));
+    const a = t.getAttribute('text-anchor') || 'start', fs = Number(t.getAttribute('font-size')) || 13;
+    const on = k === active, r = on ? base + 2.5 : base;
+    const cx = a === 'start' ? x + r : a === 'end' ? x - r : x, cy = y - fs * 0.35;
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', `pin${on ? ' on' : ''}`);
+    const c = document.createElementNS(NS, 'circle');
+    Object.entries({ cx, cy, r }).forEach(([n, v]) => c.setAttribute(n, v));
+    const tx = document.createElementNS(NS, 'text');
+    Object.entries({ x: cx, y: cy + r * 0.38, 'text-anchor': 'middle', 'font-size': r * 1.05, 'font-weight': 700, 'font-family': 'system-ui, sans-serif' }).forEach(([n, v]) => tx.setAttribute(n, v));
+    tx.textContent = k + 1;
+    g.append(c, tx);
+    t.replaceWith(g);
+  });
+  return wrap.innerHTML;
+}
+
+const normName = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function answerForms(e) {
+  const forms = new Set([e.answer, e.answer.replace(/\s*\([^)]*\)/g, ''), ...e.alt]);
+  const inner = e.answer.match(/\(([^)]*)\)/);
+  if (inner && !/wrapped|from|to /.test(inner[1])) forms.add(inner[1]);
+  return [...forms].map(normName).filter(Boolean).flatMap((f) => [f, f.replace(/s$/, ''), f + 's']);
+}
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+// Returns 'exact', 'close' (spelling slip) or false.
+function checkTyped(input, e) {
+  const v = normName(input);
+  if (!v) return false;
+  const forms = answerForms(e);
+  if (forms.includes(v)) return 'exact';
+  return forms.some((f) => editDistance(v, f) <= (f.length <= 6 ? 1 : 2)) ? 'close' : false;
+}
+
+let labSetup = { scope: 'all', mode: 'mc', count: 15 };
+let lab = null;
+
+function viewPractical() {
+  lab = null;
+  const units = readyUnits().filter((u) => practicalFigs(u.id).length);
+  const n = labPool().length;
+  main.innerHTML = `
+    <p class="crumbs"><a href="#/quiz">Quiz</a> / Lab practical</p>
+    <h1>🔬 Lab practical</h1>
+    <div class="card meg-row">${megImg('face', 'meg-cheer', 'Megan')}<div><p><b>Megan's lab tip:</b> In a real practical, pins sit on models and slides and spelling often counts. Practice typing the names, not just picking them.</p></div></div>
+    <div class="card">
+      <div class="field"><label for="l-scope">Diagrams</label><select id="l-scope">
+        <option value="all">All units mixed</option>
+        ${COURSES.map((c) => `<option value="course:${c.id}" ${labSetup.scope === `course:${c.id}` ? 'selected' : ''}>${c.code} mixed</option>`).join('')}
+        ${units.map((u) => `<option value="unit:${u.id}" ${labSetup.scope === `unit:${u.id}` ? 'selected' : ''}>${esc(u.title)} (${practicalFigs(u.id).length} diagram${practicalFigs(u.id).length > 1 ? 's' : ''})</option>`).join('')}
+      </select></div>
+      <div class="field"><label for="l-mode">Answer by</label><select id="l-mode">
+        <option value="mc" ${labSetup.mode === 'mc' ? 'selected' : ''}>Picking from 4 choices</option>
+        <option value="type" ${labSetup.mode === 'type' ? 'selected' : ''}>Typing the name (like the real exam)</option>
+      </select></div>
+      <div class="field"><label for="l-count">Number of pins</label><select id="l-count">${[10, 15, 25, 40].map((c) => `<option ${labSetup.count === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+      <p class="small muted">${n} structures available.</p>
+      <button class="btn primary" id="l-start" ${n ? '' : 'disabled'}>Start practical</button>
+    </div>`;
+  const upd = () => { labSetup = { scope: $('#l-scope').value, mode: $('#l-mode').value, count: Number($('#l-count').value) }; viewPractical(); };
+  ['#l-scope', '#l-mode', '#l-count'].forEach((s) => ($(s).onchange = upd));
+  $('#l-scope').value = labSetup.scope;
+  $('#l-start').onclick = startPractical;
+}
+
+function labPool() {
+  const s = labSetup.scope;
+  let figs = practicalFigs();
+  if (s.startsWith('unit:')) figs = practicalFigs(s.slice(5));
+  if (s.startsWith('course:')) { const c = COURSES.find((x) => x.id === s.slice(7)); const ids = new Set(c.units.map((u) => u.id)); figs = figs.filter((f) => ids.has(figureUnits()[f]?.id)); }
+  return figs.flatMap((f) => practicalEntries(f).map((e, k) => ({ fig: f, k, e })));
+}
+
+function startPractical() {
+  // Spread pins across diagrams, then keep pins from the same diagram together.
+  const pool = shuffle(labPool()).slice(0, labSetup.count);
+  const order = [...new Set(pool.map((p) => p.fig))];
+  const items = order.flatMap((f) => shuffle(pool.filter((p) => p.fig === f)));
+  lab = { items, i: 0, score: 0, results: [], checked: false, picked: null, typed: '', mode: labSetup.mode, zoom: false };
+  if (location.hash === '#/practical/run') render(); else location.hash = '#/practical/run';
+}
+
+function labChoices(item) {
+  const same = practicalEntries(item.fig).map((e) => e.answer).filter((a) => a !== item.e.answer);
+  const unit = figureUnits()[item.fig];
+  const near = practicalFigs(unit?.id).flatMap((f) => practicalEntries(f).map((e) => e.answer)).filter((a) => a !== item.e.answer && !same.includes(a));
+  const wrong = [...shuffle(same), ...shuffle(near)].filter((a, i, arr) => arr.indexOf(a) === i).slice(0, 3);
+  return shuffle([item.e.answer, ...wrong]);
+}
+
+function viewPracticalRun() {
+  if (!lab) { location.hash = '#/practical'; return; }
+  if (lab.i >= lab.items.length) return viewPracticalResults();
+  const it = lab.items[lab.i];
+  if (!it.choices) it.choices = labChoices(it);
+  const res = lab.results[lab.i];
+  const unit = figureUnits()[it.fig];
+  main.innerHTML = `
+    <p class="crumbs">Pin ${lab.i + 1} of ${lab.items.length} · Score ${lab.score} · ${esc(unit ? unit.title : '')}</p>
+    <div class="card">
+      <h2 class="lab-q">What is structure <span class="pin-badge">${it.k + 1}</span>?</h2>
+      <figure class="lab-fig ${lab.zoom ? 'zoom' : ''}"><div class="diagram">${pinnedFigure(it.fig, it.k)}</div></figure>
+      <button class="btn small" id="l-zoom">${lab.zoom ? '🔍 Fit to screen' : '🔍 Zoom in'}</button>
+      ${lab.mode === 'mc'
+        ? `<ul class="choices">${it.choices.map((c) => {
+            let cls = '';
+            if (lab.checked) cls = c === it.e.answer ? 'correct' : c === lab.picked ? 'wrong' : '';
+            return `<li><button class="choice ${cls}" data-c="${esc(c)}" aria-pressed="${lab.picked === c}" ${lab.checked ? 'disabled' : ''}><span>${esc(c)}</span></button></li>`;
+          }).join('')}</ul>`
+        : `<div class="field"><label for="l-typed">Type the name</label><input type="text" id="l-typed" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(lab.typed)}" ${lab.checked ? 'disabled' : ''}></div>`}
+      ${lab.checked ? `<p class="${res ? 'result-good' : 'result-bad'}">${res === 'close' ? '✔︎ Counted, but check the spelling' : res ? '✔︎ Correct' : '✘ Not quite'}: <b>${esc(it.e.answer)}</b></p>` : ''}
+      <div class="row" style="margin-top:12px">
+        ${lab.checked
+          ? `<button class="btn primary" id="l-next">${lab.i + 1 < lab.items.length ? 'Next pin' : 'See results'}</button>${unit ? `<a class="btn small" href="#/unit/${unit.id}">Go to ${esc(unit.title)}</a>` : ''}`
+          : `<button class="btn primary" id="l-check" ${lab.mode === 'mc' && !lab.picked ? 'disabled' : ''}>Check</button><button class="btn small" id="l-skip">I don't know</button>`}
+      </div>
+    </div>`;
+  $$('.choice').forEach((b) => (b.onclick = () => { lab.picked = b.dataset.c; viewPracticalRun(); }));
+  const check = (giveUp) => {
+    let ok = false;
+    if (!giveUp) ok = lab.mode === 'mc' ? (lab.picked === it.e.answer && 'exact') : checkTyped(lab.typed, it.e);
+    lab.checked = true;
+    lab.results[lab.i] = ok;
+    if (ok) lab.score++;
+    viewPracticalRun();
+  };
+  if ($('#l-typed')) {
+    const inp = $('#l-typed');
+    inp.oninput = () => (lab.typed = inp.value);
+    inp.onkeydown = (e) => { if (e.key === 'Enter' && !lab.checked) check(false); };
+    if (!lab.checked) inp.focus({ preventScroll: true });
+  }
+  $('#l-zoom').onclick = () => { lab.zoom = !lab.zoom; viewPracticalRun(); if (lab.zoom) { const f = $('.lab-fig'); const pin = f.querySelector('.pin.on'); if (pin) { const b = pin.getBoundingClientRect(), fb = f.getBoundingClientRect(); f.scrollLeft = b.left - fb.left - fb.width / 2; } } };
+  if ($('#l-check')) $('#l-check').onclick = () => check(false);
+  if ($('#l-skip')) $('#l-skip').onclick = () => check(true);
+  if ($('#l-next')) $('#l-next').onclick = () => { lab.i++; lab.checked = false; lab.picked = null; lab.typed = ''; viewPracticalRun(); window.scrollTo(0, 0); };
+}
+
+function viewPracticalResults() {
+  const total = lab.items.length, p = pct(lab.score / total);
+  store.recordQuiz('practical', lab.score, total);
+  const missed = lab.items.filter((_, i) => !lab.results[i]);
+  main.innerHTML = `
+    <h1>Lab practical: ${lab.score} / ${total} (${p}%)</h1>
+    <div class="card meg-row">${megImg(p >= 90 ? 'wave' : 'face', 'meg-cheer', 'Megan')}<div><p><b>${esc(pick(p >= 90 ? CHEERS.top : p >= 75 ? CHEERS.good : p >= 60 ? CHEERS.ok : CHEERS.low))}</b></p>
+      <p>${missed.length ? 'Here is what to look at again. Tip: say each name out loud while pointing at it.' : 'Every pin named. You are ready for the lab.'}</p></div></div>
+    ${missed.length ? `<div class="card"><h3>Review</h3><ul class="lab-missed">${missed.map((m) => `<li><span class="pin-badge">${m.k + 1}</span> ${esc(m.e.answer)} <span class="small muted">(${esc(figureUnits()[m.fig]?.title || '')})</span> <button class="btn small say" data-say="${esc(m.e.answer.replace(/\s*\(.*\)/, ''))}" aria-label="Say ${esc(m.e.answer)}">🔊</button></li>`).join('')}</ul></div>` : ''}
+    <div class="row"><button class="btn primary" id="l-again">New practical</button>${missed.length ? '<button class="btn" id="l-missed">Retry missed pins</button>' : ''}</div>`;
+  const prevMode = lab.mode;
+  $('#l-again').onclick = () => { location.hash = '#/practical'; };
+  if ($('#l-missed')) $('#l-missed').onclick = () => { lab = { items: missed.map((m) => ({ ...m, choices: null })), i: 0, score: 0, results: [], checked: false, picked: null, typed: '', mode: prevMode }; render(); };
+}
+
+// ---------- Case studies ----------
+let caseRun = null;
+function viewCases() {
+  main.innerHTML = `
+    <p class="crumbs"><a href="#/quiz">Quiz</a> / Case studies</p>
+    <h1>🩺 Case studies</h1>
+    <p class="muted">Each patient ties several body systems together, the way exams and nursing school do. Take them in any order.</p>
+    <div class="grid">${CASES.map((c) => {
+      const done = store.lessonState(`case/${c.id}`).completed;
+      const units = c.units.map((id) => findUnit(id)).filter(Boolean);
+      return `<a class="card unit-card" href="#/case/${c.id}"><h3>${esc(c.title)}</h3>
+        <p class="small muted">${esc(c.intro.split('. ')[0])}.</p>
+        ${done ? '<span class="pill ready">Done</span> ' : ''}<span class="small muted">${units.map((u) => esc(u.title)).join(' · ')}</span></a>`;
+    }).join('')}</div>`;
+}
+
+function viewCase(id) {
+  const c = CASES.find((x) => x.id === id);
+  if (!c) { main.innerHTML = '<h1>Case not found</h1><p><a href="#/cases">All cases</a></p>'; return; }
+  if (!caseRun || caseRun.id !== id) caseRun = { id, step: 0, picked: null, checked: false, score: 0, orders: c.steps.map((s) => shuffle(s.choices.map((_, i) => i))) };
+  const r = caseRun;
+  const finished = r.step >= c.steps.length;
+  const shown = c.steps.slice(0, Math.min(r.step + 1, c.steps.length));
+  const letters = 'ABCDEFG';
+  main.innerHTML = `
+    <p class="crumbs"><a href="#/cases">Case studies</a> / ${esc(c.title)}</p>
+    <h1>${esc(c.title)}</h1>
+    <div class="card case-intro"><p>${esc(c.intro)}</p>
+      <p class="small muted">Systems: ${c.units.map((u) => findUnit(u)).filter(Boolean).map((u) => `<a href="#/unit/${u.id}">${esc(u.title)}</a>`).join(' · ')}</p></div>
+    ${shown.map((s, i) => {
+      const current = i === r.step && !finished;
+      return `<div class="card case-step ${current ? 'current' : ''}">
+        <p class="small muted">Step ${i + 1} of ${c.steps.length}</p>
+        <p class="case-info">${esc(s.info)}</p>
+        <p class="q-stem">${esc(s.stem)}</p>
+        ${current ? `<ul class="choices">${r.orders[i].map((ci, k) => {
+            let cls = '';
+            if (r.checked) cls = ci === s.answer ? 'correct' : ci === r.picked ? 'wrong' : '';
+            return `<li><button class="choice ${cls}" data-ci="${ci}" aria-pressed="${r.picked === ci}" ${r.checked ? 'disabled' : ''}><span class="key">${letters[k]}</span><span>${esc(s.choices[ci])}</span></button></li>`;
+          }).join('')}</ul>
+          ${r.checked ? `<p class="${r.picked === s.answer ? 'result-good' : 'result-bad'}">${r.picked === s.answer ? '✔︎ Correct' : '✘ Not quite'}</p><div class="explain">${esc(s.explain)}</div>` : ''}
+          <div class="row" style="margin-top:12px">${r.checked
+            ? `<button class="btn primary" id="c-next">${i + 1 < c.steps.length ? 'Continue the case' : 'Finish the case'}</button>`
+            : `<button class="btn primary" id="c-check" ${r.picked == null ? 'disabled' : ''}>Check answer</button>`}
+            <button class="btn small" id="c-read">🔊 Read</button></div>`
+        : `<p class="result-good small">Answer: ${esc(s.choices[s.answer])}</p><details><summary class="small">Why</summary><div class="explain">${esc(s.explain)}</div></details>`}
+      </div>`;
+    }).join('')}
+    ${finished ? `<div class="card meg-row">${megImg('portrait', 'meg-cheer', 'Megan')}<div>
+        <h3>Case closed: ${r.score} of ${c.steps.length} right</h3>
+        <p><b>Megan's clinical pearls</b></p><ul>${c.takeaways.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div></div>
+      <div class="row"><a class="btn primary" href="#/cases">More cases</a><button class="btn" id="c-redo">Redo this case</button></div>
+      <p class="small muted">Teaching case written for this app. Real care follows your instructors, current guidelines and facility policy.</p>` : ''}`;
+  const s = c.steps[r.step];
+  $$('.case-step.current .choice').forEach((b) => (b.onclick = () => { r.picked = Number(b.dataset.ci); viewCase(id); }));
+  if ($('#c-check')) $('#c-check').onclick = () => { r.checked = true; if (r.picked === s.answer) r.score++; viewCase(id); };
+  if ($('#c-next')) $('#c-next').onclick = () => {
+    r.step++; r.picked = null; r.checked = false;
+    if (r.step >= c.steps.length) { store.markLesson(`case/${c.id}`, 'opened'); store.markLesson(`case/${c.id}`, 'completed'); store.recordQuiz(`case:${c.id}`, r.score, c.steps.length); }
+    viewCase(id);
+    const cur = $('.case-step.current') || $('.meg-row:last-of-type');
+    if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  if ($('#c-redo')) $('#c-redo').onclick = () => { caseRun = null; viewCase(id); window.scrollTo(0, 0); };
+  if ($('#c-read')) $('#c-read').onclick = () => speech.speak([{ id: 'c', label: 'Case', text: speech.tidy(r.checked ? s.explain : `${r.step === 0 ? c.intro + ' ' : ''}${s.info} ${s.stem} ${r.orders[r.step].map((ci, k) => `${letters[k]}. ${s.choices[ci]}.`).join(' ')}`) }]);
+}
+
+// ---------- Mock exams ----------
+const TEAS_LABEL = { ap: 'Human anatomy & physiology', bio: 'Biology', chem: 'Chemistry', sci: 'Scientific reasoning' };
+function examBlueprints() {
+  const list = [];
+  for (const c of COURSES) {
+    const us = c.units.filter((u) => u.data);
+    const half = us.slice(0, Math.ceil(us.length / 2));
+    list.push({ id: `${c.id}-mid`, group: c.code, title: `${c.code} midterm`, desc: `${half.map((u) => u.title).join(', ')}`, units: half.map((u) => u.id), n: 60, mins: 75 });
+    list.push({ id: `${c.id}-final`, group: c.code, title: `${c.code} final (cumulative)`, desc: `All ${us.length} units`, units: us.map((u) => u.id), n: 100, mins: 120 });
+  }
+  list.push({ id: 'teas', group: 'TEAS', title: 'TEAS science section', desc: '50 questions in 60 minutes: A&P, biology, chemistry and scientific reasoning', teas: true, n: 50, mins: 60 });
+  return list;
+}
+
+// Sample n questions spread evenly over groups.
+function spread(groups, n) {
+  const pools = groups.map((g) => shuffle(g));
+  const out = [];
+  while (out.length < n && pools.some((p) => p.length)) for (const p of pools) { if (p.length && out.length < n) out.push(p.pop()); }
+  return out;
+}
+
+function buildExam(bp) {
+  const examLevel = (q) => q.level >= 2 && q.level <= 4;
+  let qs;
+  if (bp.teas) {
+    const ap = shuffle(everyQuestion().filter((q) => q.tags.includes('teas') && q.level <= 3 && q.type !== 'sata')).slice(0, 22).map((q) => ({ ...q, section: 'ap' }));
+    const extra = (t, n) => shuffle(TEAS_EXTRA.filter((q) => q.topic === t)).slice(0, n).map((q) => ({ ...q, key: `teas/${q.id}`, type: 'mc', tags: ['teas'], section: t }));
+    qs = shuffle([...ap, ...extra('bio', 10), ...extra('chem', 9), ...extra('sci', 9)]);
+  } else {
+    const groups = bp.units.map((id) => unitQuestions(findUnit(id)).filter(examLevel).map((q) => ({ ...q, section: id })));
+    qs = shuffle(spread(groups, bp.n));
+  }
+  return { bp, qs: qs.map((q) => ({ ...q, order: shuffle(q.choices.map((_, i) => i)) })), ans: qs.map(() => new Set()), flags: new Set(), i: 0, endAt: Date.now() + bp.mins * 60000, done: false };
+}
+
+let exam = null, examTick = null;
+function viewExams() {
+  const bps = examBlueprints();
+  const hist = store.quizHistory().filter((h) => h.scope.startsWith('exam:')).slice(-5).reverse();
+  main.innerHTML = `
+    <p class="crumbs"><a href="#/quiz">Quiz</a> / Mock exams</p>
+    <h1>⏱️ Mock exams</h1>
+    <div class="card meg-row">${megImg('coffee', 'meg-coffee-sm', 'Megan with coffee')}<div><p><b>Exam mode:</b> a timer runs, there is no feedback until you submit, and you can flag questions to come back to. Find a quiet spot, grab your coffee, and treat it like the real thing.</p></div></div>
+    ${exam && !exam.done ? `<div class="card"><h3>Exam in progress: ${esc(exam.bp.title)}</h3><a class="btn primary" href="#/exam/run">Resume</a></div>` : ''}
+    ${['BIOL 2010', 'BIOL 2020', 'TEAS'].map((g) => `<h2>${g === 'TEAS' ? 'TEAS (nursing entrance test)' : g}</h2><div class="grid">${bps.filter((b) => b.group === g).map((b) => `
+      <div class="card"><h3>${esc(b.title)}</h3><p class="small muted">${esc(b.desc)}</p><p class="small">${b.n} questions · ${b.mins} minutes</p><button class="btn primary" data-exam="${b.id}">Start</button></div>`).join('')}</div>`).join('')}
+    <h2>Unit exams</h2>
+    <div class="card"><div class="field"><label for="x-unit">Unit</label><select id="x-unit">${readyUnits().map((u) => `<option value="${u.id}">${esc(u.title)}</option>`).join('')}</select></div>
+      <p class="small muted">50 questions (or every question if the unit has fewer) · 60 minutes</p><button class="btn primary" id="x-unit-go">Start unit exam</button></div>
+    ${hist.length ? `<div class="card"><h3>Recent exams</h3>${hist.map((h) => `<p class="small">${new Date(h.at).toLocaleDateString()} · ${esc(h.scope.slice(5))}: <b>${h.score}/${h.total}</b> (${pct(h.score / h.total)}%)</p>`).join('')}</div>` : ''}
+    <p class="small muted">College-level and nursing-level questions from the app's bank. Real exams differ by instructor, so use these to find weak spots, not to predict a grade. The TEAS mock follows the published TEAS 7 science blueprint; questions are written for this app, not official ATI items.</p>`;
+  const start = (bp) => {
+    exam = buildExam(bp);
+    location.hash = '#/exam/run';
+  };
+  $$('[data-exam]').forEach((b) => (b.onclick = () => start(bps.find((x) => x.id === b.dataset.exam))));
+  $('#x-unit-go').onclick = () => {
+    const u = findUnit($('#x-unit').value);
+    start({ id: `unit-${u.id}`, group: 'unit', title: `${u.title} unit exam`, units: [u.id], n: 50, mins: 60 });
+  };
+}
+
+const fmtTime = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function viewExamRun() {
+  if (!exam) { location.hash = '#/exams'; return; }
+  if (exam.done) return viewExamResults();
+  const q = exam.qs[exam.i], picked = exam.ans[exam.i];
+  const letters = 'ABCDEFG';
+  const answered = exam.ans.filter((s) => s.size).length;
+  main.innerHTML = `
+    <div class="exam-bar"><span><b>${esc(exam.bp.title)}</b></span><span id="x-timer" class="exam-timer" aria-live="off">${fmtTime(exam.endAt - Date.now())}</span></div>
+    <p class="crumbs">Question ${exam.i + 1} of ${exam.qs.length} · ${answered} answered${exam.flags.size ? ` · ${exam.flags.size} flagged` : ''}</p>
+    <div class="card">
+      ${q.type === 'sata' ? '<p class="q-tag"><b>Select all that apply</b></p>' : ''}
+      <p class="q-stem">${esc(q.stem)}</p>
+      <ul class="choices">${q.order.map((ci, k) => `<li><button class="choice" data-ci="${ci}" aria-pressed="${picked.has(ci)}"><span class="key">${letters[k]}</span><span>${esc(q.choices[ci])}</span></button></li>`).join('')}</ul>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="x-prev" ${exam.i ? '' : 'disabled'}>← Back</button>
+        <button class="btn primary" id="x-next">${exam.i + 1 < exam.qs.length ? 'Next →' : 'Review and submit'}</button>
+        <button class="btn small" id="x-flag" aria-pressed="${exam.flags.has(exam.i)}">${exam.flags.has(exam.i) ? '🚩 Flagged' : '🏳️ Flag'}</button>
+      </div>
+    </div>
+    <details class="card"><summary>All questions</summary>
+      <div class="exam-grid">${exam.qs.map((_, i) => `<button class="exam-cell ${exam.ans[i].size ? 'ans' : ''} ${exam.flags.has(i) ? 'flag' : ''} ${i === exam.i ? 'cur' : ''}" data-go="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`).join('')}</div>
+      <button class="btn" id="x-submit">Submit exam</button></details>`;
+  $$('.choice').forEach((b) => (b.onclick = () => {
+    const ci = Number(b.dataset.ci);
+    if (q.type === 'sata') picked.has(ci) ? picked.delete(ci) : picked.add(ci);
+    else { picked.clear(); picked.add(ci); }
+    viewExamRun();
+  }));
+  $('#x-prev').onclick = () => { exam.i--; viewExamRun(); window.scrollTo(0, 0); };
+  $('#x-next').onclick = () => { if (exam.i + 1 < exam.qs.length) { exam.i++; viewExamRun(); window.scrollTo(0, 0); } else submitExam(); };
+  $('#x-flag').onclick = () => { exam.flags.has(exam.i) ? exam.flags.delete(exam.i) : exam.flags.add(exam.i); viewExamRun(); };
+  $$('[data-go]').forEach((b) => (b.onclick = () => { exam.i = Number(b.dataset.go); viewExamRun(); window.scrollTo(0, 0); }));
+  $('#x-submit').onclick = submitExam;
+  clearInterval(examTick);
+  examTick = setInterval(() => {
+    if (!exam || exam.done || location.hash !== '#/exam/run') { clearInterval(examTick); return; }
+    const left = exam.endAt - Date.now();
+    const t = $('#x-timer');
+    if (t) { t.textContent = fmtTime(left); t.classList.toggle('low', left < 5 * 60000); }
+    if (left <= 0) { clearInterval(examTick); finishExam(); toast('Time is up! Your exam was submitted.'); }
+  }, 1000);
+}
+
+function submitExam() {
+  const blank = exam.ans.filter((s) => !s.size).length;
+  const msg = blank ? `${blank} question${blank > 1 ? 's are' : ' is'} unanswered. Submit anyway?` : exam.flags.size ? `You still have ${exam.flags.size} flagged. Submit anyway?` : 'Submit your exam?';
+  const bar = document.createElement('div');
+  bar.className = 'card confirm-card';
+  bar.setAttribute('role', 'dialog');
+  bar.innerHTML = `<p>${msg}</p><div class="row"><button class="btn primary" id="x-yes">Submit</button><button class="btn" id="x-no">Keep working</button></div>`;
+  main.prepend(bar);
+  window.scrollTo(0, 0);
+  $('#x-yes').onclick = finishExam;
+  $('#x-no').onclick = () => bar.remove();
+}
+
+function finishExam() {
+  clearInterval(examTick);
+  exam.done = true;
+  exam.usedMs = Math.min(exam.bp.mins * 60000, exam.bp.mins * 60000 - (exam.endAt - Date.now()));
+  exam.correct = exam.qs.map((q, i) => {
+    const want = new Set(Array.isArray(q.answer) ? q.answer : [q.answer]);
+    const got = exam.ans[i];
+    const ok = got.size === want.size && [...got].every((c) => want.has(c));
+    if (got.size) store.recordAnswer(q.key, ok);
+    return ok;
+  });
+  exam.score = exam.correct.filter(Boolean).length;
+  store.recordQuiz(`exam:${exam.bp.title}`, exam.score, exam.qs.length);
+  if (location.hash === '#/exam/run') render(); else location.hash = '#/exam/run';
+}
+
+function viewExamResults() {
+  const total = exam.qs.length, p = pct(exam.score / total);
+  const secs = {};
+  exam.qs.forEach((q, i) => { const s = (secs[q.section] ||= { right: 0, total: 0 }); s.total++; if (exam.correct[i]) s.right++; });
+  const secName = (k) => TEAS_LABEL[k] || findUnit(k)?.title || k;
+  const grade = p >= 90 ? 'A' : p >= 80 ? 'B' : p >= 70 ? 'C' : p >= 60 ? 'D' : 'F';
+  const missed = exam.qs.map((q, i) => ({ q, i })).filter(({ i }) => !exam.correct[i]);
+  main.innerHTML = `
+    <h1>${esc(exam.bp.title)}: ${exam.score} / ${total} (${p}%)</h1>
+    <div class="card meg-row">${megImg(p >= 90 ? 'wave' : p >= 70 ? 'portrait' : 'face', 'meg-cheer', 'Megan')}<div>
+      <p><b>${esc(pick(p >= 90 ? CHEERS.top : p >= 75 ? CHEERS.good : p >= 60 ? CHEERS.ok : CHEERS.low))}</b></p>
+      <p>${exam.bp.teas ? 'TEAS scores are reported differently from class grades, and nursing programs set their own cutoffs. Use the section bars below to see where to focus.' : `That would be about a <b>${grade}</b> on a straight scale. Nursing needs a C or better.`} Time used: ${fmtTime(exam.usedMs)}.</p></div></div>
+    <div class="card"><h3>By section</h3>${Object.entries(secs).map(([k, s]) => `<p><b>${esc(secName(k))}</b>: ${s.right}/${s.total} (${pct(s.right / s.total)}%)<div class="meter"><i style="width:${pct(s.right / s.total)}%"></i></div></p>`).join('')}</div>
+    <div class="row"><a class="btn primary" href="#/exams">Back to exams</a></div>
+    ${missed.length ? `<h2>Review what you missed (${missed.length})</h2>${missed.map(({ q, i }) => `<div class="card"><p class="small muted">Question ${i + 1} · ${esc(secName(q.section))}${exam.ans[i].size ? '' : ' · left blank'}</p><p class="q-stem">${esc(q.stem)}</p>
+      ${exam.ans[i].size ? `<p class="result-bad">Your answer: ${esc([...exam.ans[i]].map((c) => q.choices[c]).join('; '))}</p>` : ''}
+      <p class="result-good">Answer: ${esc((Array.isArray(q.answer) ? q.answer : [q.answer]).map((c) => q.choices[c]).join('; '))}</p>
+      <div class="explain">${esc(q.explain)}</div>${q.unit ? `<p><a href="#/lesson/${q.unit.id}/${q.lesson}">Go to lesson</a></p>` : ''}</div>`).join('')}` : ''}`;
 }
 
 // ---------- Search & glossary ----------
