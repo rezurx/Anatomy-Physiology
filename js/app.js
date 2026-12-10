@@ -93,6 +93,87 @@ function toast(msg) {
   setTimeout(() => t.remove(), 2500);
 }
 
+// ---------- Megan, the app's guide ----------
+// Megan is the student this app was built for. Her avatars play "Future Nurse Megan",
+// the version of her who already passed A&P and is cheering present-day her on.
+const MEGAN = { wave: 'img/megan/wave.webp', coffee: 'img/megan/coffee.webp', face: 'img/megan/face.webp', portrait: 'img/megan/portrait.webp' };
+const megImg = (key, cls = '', alt = '') => `<img class="meg ${cls}" src="${MEGAN[key]}" alt="${esc(alt)}" ${alt ? '' : 'aria-hidden="true"'} loading="lazy" decoding="async">`;
+const studentName = () => (store.getSettings().name || '').trim();
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+function greeting() {
+  const h = new Date().getHours();
+  const n = studentName();
+  const hi = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  return n ? `${hi}, ${esc(n)}!` : `${hi}!`;
+}
+
+// Road to RN: milestones from lessons completed and mastery.
+function roadToRN() {
+  const courses = COURSES.map((c) => {
+    let done = 0, total = 0;
+    for (const u of c.units) if (u.data) for (const l of u.data.lessons) { total++; if (store.lessonState(`${u.id}/${l.id}`).completed) done++; }
+    return { c, done, total };
+  });
+  const [a1, a2] = courses;
+  const all = readyUnits();
+  const mast = all.length ? all.reduce((t, u) => t + unitMastery(u), 0) / all.length : 0;
+  const anyOpened = all.some((u) => u.data.lessons.some((l) => store.lessonState(`${u.id}/${l.id}`).opened));
+  const steps = [
+    { icon: '🎒', name: 'Pre-nursing', hint: 'Open your first lesson', ok: anyOpened },
+    { icon: '📘', name: 'Halfway through A&P I', hint: `${a1.done} of ${a1.total} lessons done`, ok: a1.total && a1.done >= a1.total / 2 },
+    { icon: '🦴', name: 'A&P I complete', hint: `${a1.done} of ${a1.total} lessons done`, ok: a1.total && a1.done >= a1.total },
+    { icon: '📗', name: 'Halfway through A&P II', hint: `${a2.done} of ${a2.total} lessons done`, ok: a2.total && a2.done >= a2.total / 2 },
+    { icon: '🫀', name: 'A&P II complete', hint: `${a2.done} of ${a2.total} lessons done`, ok: a2.total && a2.done >= a2.total },
+    { icon: '🩺', name: 'Future Nurse', hint: `${pct(mast)}% mastered overall (goal: 80%)`, ok: a1.total && a2.total && a1.done >= a1.total && a2.done >= a2.total && mast >= 0.8 },
+  ];
+  let reached = 0;
+  for (const st of steps) { if (st.ok) reached++; else break; }
+  return { steps, reached, mast };
+}
+
+function roadHTML() {
+  const { steps, reached } = roadToRN();
+  const n = studentName();
+  return `<div class="card road"><div class="road-head">${megImg('portrait', 'meg-portrait', 'Megan')}
+      <div><h3>Road to RN${n ? `: ${esc(n)}` : ''}</h3>
+      <p class="small muted">${reached >= steps.length ? 'Every milestone reached. Go get that pin!' : `Next stop: <b>${esc(steps[reached].name)}</b>. ${esc(steps[reached].hint)}.`}</p></div></div>
+    <ol class="road-steps">${steps.map((st, i) => `<li class="${i < reached ? 'done' : i === reached ? 'now' : ''}"><span class="road-dot">${i < reached ? '✓' : st.icon}</span><span>${esc(st.name)}</span></li>`).join('')}</ol>
+  </div>`;
+}
+
+// Study-break nudge: after 25 minutes of active study, Megan brings coffee.
+const BREAK_MIN = 25;
+let studySecs = Number(sessionStorage.getItem('ap-study-secs') || 0);
+setInterval(() => {
+  if (document.hidden || !store.getSettings().breaks) return;
+  const h = location.hash;
+  if (!(h.startsWith('#/lesson') || h.startsWith('#/cards') || h.startsWith('#/review/cards') || h.startsWith('#/quiz/run'))) return;
+  studySecs += 15;
+  sessionStorage.setItem('ap-study-secs', studySecs);
+  if (studySecs >= BREAK_MIN * 60 && !document.querySelector('.break-card')) { studySecs = 0; sessionStorage.setItem('ap-study-secs', 0); showBreak(); }
+}, 15000);
+
+function showBreak() {
+  const tips = [
+    'Your brain locks in memories while you rest. Five minutes off now makes the last 25 stick.',
+    'Stand up, stretch, refill your water. Your skeletal muscles and your hippocampus both say thanks.',
+    'Look at something far away for 20 seconds. Your ciliary muscles have been working overtime.',
+    'Quick walk? Moving boosts blood flow to the brain, and that is literally physiology.',
+  ];
+  const d = document.createElement('div');
+  d.className = 'card break-card';
+  d.setAttribute('role', 'dialog');
+  d.setAttribute('aria-label', 'Study break');
+  d.innerHTML = `${megImg('coffee', 'meg-coffee', 'Megan holding a coffee')}
+    <div><h3>Coffee break! ☕</h3><p>${BREAK_MIN} minutes of solid studying. ${pick(tips)}</p>
+    <div class="row"><button class="btn primary" id="break-ok">Taking 5</button><button class="btn" id="break-skip">Keep going</button></div></div>`;
+  document.body.append(d);
+  const close = () => d.remove();
+  d.querySelector('#break-ok').onclick = () => { close(); toast('Enjoy it. See you in 5!'); };
+  d.querySelector('#break-skip').onclick = close;
+}
+
 // ---------- Global click handling ----------
 document.addEventListener('click', (e) => {
   const say = e.target.closest('[data-say]');
@@ -163,7 +244,9 @@ function viewHome() {
   const next = nextLesson();
   main.innerHTML = `
     <section class="card hero">
-      <h1>Learn A&amp;P your way</h1>
+      <div class="hero-meg">${megImg('wave', 'meg-wave', 'Megan waving hello')}
+        <div><h1>${greeting()}</h1>
+        <p class="hero-sub">${esc(pick(next && next.started ? HOME_LINES.back : HOME_LINES.fresh))}</p></div></div>
       <p>Set the <b>Depth</b> slider at the top to any level, from <b>Like I'm 5</b> to <b>Expert</b>. Every lesson rewrites itself. Tap 🔊 to listen.</p>
       <div class="row">
         ${next ? `<a class="btn" href="#/lesson/${next.unit.id}/${next.lesson.id}">${next.started ? 'Continue' : 'Start'}: ${esc(next.lesson.title)}</a>` : ''}
@@ -172,6 +255,7 @@ function viewHome() {
       </div>
       <p class="small">Current depth: <b>${levelName(s.depth)}</b>. <a href="#/levels">What do the levels mean?</a></p>
     </section>
+    ${roadHTML()}
     ${COURSES.map((c) => `
       <h2>${c.code}: ${c.name}</h2>
       ${c.note ? `<p class="small muted">${esc(c.note)}</p>` : ''}
@@ -188,6 +272,11 @@ function viewHome() {
       </div>`).join('')}
   `;
 }
+
+const HOME_LINES = {
+  fresh: ['Future Nurse Megan here. Let\'s learn A&P your way.', 'One lesson at a time. You\'ve got this.', 'Every nurse started right here.'],
+  back: ['Welcome back! Pick up where you left off.', 'Back for more? Your neurons are forming new synapses as we speak.', 'Future Nurse Megan is proud of you. Keep going!'],
+};
 
 function nextLesson() {
   for (const u of readyUnits()) {
@@ -246,7 +335,7 @@ function sectionHTML(unit, lesson, sec) {
       ${fig && lvl < 2 ? `<figure><div class="diagram">${fig.svg}</div><figcaption>A picture to help. Don't worry about all the labels yet.</figcaption></figure>` : ''}
       <div class="section-body">${sec.levels[lvl - 1]}</div>
       ${sec.clinical && lvl >= 3 ? `<div class="box clinical"><h4>🩺 Nursing connection</h4>${sec.clinical}</div>` : ''}
-      ${sec.remember ? `<div class="box"><h4>💡 Remember it</h4><p>${esc(sec.remember)}</p></div>` : ''}
+      ${sec.remember ? `<div class="box meg-tip">${megImg('face', 'meg-face')}<div><h4>💡 Megan's memory trick</h4><p>${esc(sec.remember)}</p></div></div>` : ''}
       ${spicy ? `<div class="box"><h4>🌶️ Spicy mnemonic</h4><p>${esc(spicy)}</p></div>` : ''}
       <div class="section-tools">
         <button class="btn small" data-simpler="${sec.id}" ${lvl <= 1 ? 'disabled' : ''}>⬇ Explain simpler</button>
@@ -397,6 +486,7 @@ function viewReview() {
   main.innerHTML = `
     <h1>🔁 Review</h1>
     <p class="muted">Short daily reviews beat cramming. Aim for 10 to 15 minutes a day.</p>
+    ${!due.length && !missed.length ? `<div class="card meg-row">${megImg('coffee', 'meg-coffee-sm', 'Megan with coffee')}<div><h3>All caught up! ☕</h3><p class="small">Nothing due right now. Grab a coffee, or start a new lesson to keep the streak going.</p></div></div>` : ''}
     <div class="card"><h3>Flashcards due today: ${due.length}</h3>
       <p class="small muted">${fresh} cards not started yet.</p>
       <a class="btn primary" href="#/review/cards">${due.length ? 'Start review' : 'Practice anyway'}</a></div>
@@ -538,6 +628,13 @@ function viewQuizRun() {
   };
 }
 
+const CHEERS = {
+  top: ['Look at you! Future Nurse Megan approves.', 'Crushed it! That is nursing-school material.', 'Wow. Brag to John about this one.'],
+  good: ['Nice work! You are so close.', 'Solid score. A little review and it\'s yours.'],
+  ok: ['Not bad! Every miss is a lesson.', 'You are on your way. Let\'s tighten it up.'],
+  low: ['Hey, everyone starts somewhere. I believe in you.', 'Rough one? That\'s how learning feels. Try again soon.'],
+};
+
 function viewQuizResults() {
   const total = quiz.qs.length;
   store.recordQuiz(quizSetup.scope, quiz.score, total);
@@ -546,7 +643,8 @@ function viewQuizResults() {
   const msg = p >= 90 ? 'Excellent! Try the next depth level up.' : p >= 75 ? 'Solid. Review the ones you missed and you are there.' : p >= 60 ? 'Getting there. Nursing needs a C or better, so let\'s push this up.' : 'Let\'s revisit the lessons. Try dropping the depth one level, then come back.';
   main.innerHTML = `
     <h1>Results: ${quiz.score} / ${total} (${p}%)</h1>
-    <div class="card"><p>${msg}</p>
+    <div class="card meg-row">${megImg(p >= 90 ? 'wave' : 'face', 'meg-cheer', 'Megan')}<div><p><b>${esc(pick(p >= 90 ? CHEERS.top : p >= 75 ? CHEERS.good : p >= 60 ? CHEERS.ok : CHEERS.low))}</b></p><p>${msg}</p></div></div>
+    <div class="card">
       <div class="row"><button class="btn primary" id="q-again">New quiz</button>${missed.length ? '<button class="btn" id="q-missed">Retry missed</button>' : ''}</div></div>
     ${missed.length ? `<h2>Review what you missed</h2>${missed.map((q) => `<div class="card"><p class="q-stem">${esc(q.stem)}</p>
       <p class="result-good">Answer: ${esc((Array.isArray(q.answer) ? q.answer : [q.answer]).map((i) => q.choices[i]).join('; '))}</p>
@@ -622,10 +720,15 @@ function viewSettings() {
   const units = readyUnits();
   main.innerHTML = `
     <h1>⚙️ Me</h1>
+    ${roadHTML()}
     <div class="card"><h3>My progress</h3>
       ${units.map((u) => `<p><b>${esc(u.title)}</b>: ${pct(unitMastery(u))}% mastered<div class="meter"><i style="width:${pct(unitMastery(u))}%"></i></div></p>`).join('')}
       <p class="small muted">Progress is saved on this device. Use Backup below to move it to another device.</p></div>
     ${weakAreasHTML()}
+    <div class="card"><h3>About me</h3>
+      <div class="field"><label for="s-name">My name (for greetings)</label><input type="text" id="s-name" maxlength="30" value="${esc(s.name || '')}" autocomplete="given-name"></div>
+      <div class="field"><label><input type="checkbox" id="s-breaks" ${s.breaks !== false ? 'checked' : ''}> ☕ Study-break reminders every ${BREAK_MIN} minutes</label></div>
+    </div>
     <div class="card"><h3>Reading</h3>
       <div class="field"><label for="s-theme">Theme</label><select id="s-theme">
         ${['auto', 'light', 'dark'].map((t) => `<option value="${t}" ${s.theme === t ? 'selected' : ''}>${t === 'auto' ? 'Match my device' : t[0].toUpperCase() + t.slice(1)}</option>`).join('')}</select></div>
@@ -656,6 +759,8 @@ function viewSettings() {
       <p>Install it: in Safari tap Share, then "Add to Home Screen". In Chrome or Edge use "Install app" in the menu.</p></div>`;
   $('#s-theme').onchange = (e) => { store.setSetting('theme', e.target.value); applySettings(); };
   $('#s-font').onchange = (e) => { store.setSetting('fontScale', Number(e.target.value)); applySettings(); };
+  $('#s-name').onchange = (e) => store.setSetting('name', e.target.value.trim());
+  $('#s-breaks').onchange = (e) => store.setSetting('breaks', e.target.checked);
   $('#s-spicy').onchange = (e) => store.setSetting('spicy', e.target.checked);
   $('#s-book').onchange = (e) => store.setSetting('textbook', e.target.value);
   if (speech.supported) {
