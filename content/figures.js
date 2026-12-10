@@ -1090,6 +1090,114 @@ function cardiacCycle() {
   return `<svg viewBox="0 0 660 305" role="img" aria-label="Pressures in the left atrium, left ventricle and aorta over one cardiac cycle with valve events">${s}</svg>`;
 }
 
+function vesselWalls() {
+  let s = '';
+  const ring = (cx, cy, r, w, c, st) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>` + (st ? `<circle cx="${cx}" cy="${cy}" r="${r + w / 2}" fill="none" stroke="${st}" stroke-width="0.8"/>` : '');
+  // artery
+  let cx = 110, cy = 110;
+  s += `<circle cx="${cx}" cy="${cy}" r="70" fill="#fde68a" stroke="#a16207"/>` + `<circle cx="${cx}" cy="${cy}" r="58" fill="#f87171" stroke="#991b1b"/>` + `<circle cx="${cx}" cy="${cy}" r="34" fill="#fef2f2" stroke="#9ca3af"/>` + `<circle cx="${cx}" cy="${cy}" r="30" fill="#dc2626"/>`;
+  s += label(cx, 205, 'Artery', 'middle', 14) + label(cx, 223, 'thick muscular wall,', 'middle', 11) + label(cx, 238, 'round, small lumen', 'middle', 11);
+  // vein
+  cx = 330;
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="78" ry="55" fill="#fde68a" stroke="#a16207"/>` + `<ellipse cx="${cx}" cy="${cy}" rx="62" ry="40" fill="#fca5a5" stroke="#991b1b"/>` + `<ellipse cx="${cx}" cy="${cy}" rx="56" ry="34" fill="#fef2f2" stroke="#9ca3af"/>` + `<ellipse cx="${cx}" cy="${cy}" rx="53" ry="31" fill="#7f1d1d"/>`;
+  s += `<path d="M${cx - 30} ${cy - 28} Q ${cx - 10} ${cy} ${cx - 2} ${cy + 4} M${cx + 30} ${cy - 28} Q ${cx + 10} ${cy} ${cx + 2} ${cy + 4}" stroke="#fef2f2" stroke-width="3" fill="none"/>`;
+  s += label(cx, 205, 'Vein', 'middle', 14) + label(cx, 223, 'thin wall, wide lumen,', 'middle', 11) + label(cx, 238, 'valves (shown)', 'middle', 11);
+  // capillary
+  cx = 520;
+  s += `<circle cx="${cx}" cy="${cy}" r="18" fill="#fef2f2" stroke="#6b7280" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="9" fill="#dc2626"/>`;
+  s += label(cx, 205, 'Capillary', 'middle', 14) + label(cx, 223, 'endothelium only,', 'middle', 11) + label(cx, 238, 'one RBC wide', 'middle', 11);
+  // layer key
+  const key = (y, c, t) => `<rect x="420" y="${y}" width="14" height="14" fill="${c}" stroke="#374151"/>` + label(440, y + 12, t, 'start', 11);
+  s += key(260, '#fef2f2', 'Tunica intima (endothelium)') + key(280, '#f87171', 'Tunica media (smooth muscle)') + key(300, '#fde68a', 'Tunica externa (collagen)');
+  s += label(30, 280, 'Arteries: media thickest.', 'start', 12) + label(30, 298, 'Veins: externa thickest.', 'start', 12);
+  return `<svg viewBox="0 0 640 320" role="img" aria-label="Cross-sections of an artery, vein and capillary showing the three tunics">${s}</svg>`;
+}
+
+function capillaryExchange() {
+  let s = '';
+  s += `<defs><marker id="ce-o" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"/></marker><marker id="ce-i" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#16a34a"/></marker></defs>`;
+  s += `<rect x="40" y="110" width="560" height="60" rx="30" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>`;
+  s += `<rect x="40" y="110" width="200" height="60" rx="30" fill="#fecaca"/>`;
+  s += label(90, 145, 'Arterial end', 'middle', 12) + label(550, 145, 'Venous end', 'middle', 12) + label(320, 145, 'blood flow →', 'middle', 12);
+  const out = (x) => `<line x1="${x}" y1="108" x2="${x}" y2="60" stroke="#2563eb" stroke-width="3" marker-end="url(#ce-o)"/>`;
+  const inn = (x) => `<line x1="${x}" y1="230" x2="${x}" y2="176" stroke="#16a34a" stroke-width="3" marker-end="url(#ce-i)"/>`;
+  s += out(130) + out(170) + out(210) + out(300) + inn(420) + inn(480) + inn(330);
+  s += label(170, 30, 'Hydrostatic (blood) pressure pushes OUT', 'middle', 12) + label(170, 46, '35 mmHg at arterial end', 'middle', 11);
+  s += label(450, 250, 'Oncotic pressure (albumin) pulls IN', 'middle', 12) + label(450, 266, 'about 25 mmHg all along', 'middle', 11);
+  // lymph vessel
+  s += `<path d="M470 95 Q 520 40 600 60 Q 630 70 640 40" stroke="#7c3aed" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="470" cy="95" r="5" fill="#7c3aed"/>` + label(560, 30, 'Lymph capillary takes the extra', 'middle', 11);
+  s += label(320, 300, 'Net: a little more leaves than returns; lymph carries the rest back.', 'middle', 12);
+  s += label(320, 318, 'Edema: pressure too high, protein too low, leaky walls, or blocked lymph.', 'middle', 11);
+  return `<svg viewBox="0 0 660 330" role="img" aria-label="Capillary exchange: hydrostatic pressure pushes fluid out, oncotic pressure pulls it in, lymph returns the excess">${s}</svg>`;
+}
+
+function raas() {
+  let s = '';
+  s += `<defs><marker id="ra-a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#374151"/></marker></defs>`;
+  const box = (x, y, w, t, sub, c) => `<rect x="${x}" y="${y}" width="${w}" height="${sub ? 46 : 32}" rx="10" fill="${c}" stroke="#374151"/>` + label(x + w / 2, y + 21, t, 'middle', 12) + (sub ? label(x + w / 2, y + 38, sub, 'middle', 10) : '');
+  const arr = (x1, y1, x2, y2, t) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#374151" stroke-width="1.8" marker-end="url(#ra-a)"/>` + (t ? label((x1 + x2) / 2 + 8, (y1 + y2) / 2 + 4, t, 'start', 10) : '');
+  s += box(20, 20, 190, 'Low BP or low volume', 'sensed by the kidney', '#fee2e2');
+  s += box(250, 20, 150, 'Kidney releases', 'RENIN', '#ede9fe');
+  s += box(440, 20, 180, 'Angiotensinogen', '(from the liver)', '#f3f4f6');
+  s += box(440, 110, 180, 'Angiotensin I', '', '#e0f2fe');
+  s += box(440, 190, 180, 'ANGIOTENSIN II', '', '#bae6fd');
+  s += arr(210, 43, 245, 43) + arr(400, 43, 435, 43) + arr(530, 66, 530, 106, 'renin acts') + arr(530, 142, 530, 186, 'ACE (lungs)');
+  s += box(20, 270, 180, 'Vasoconstriction', 'raises resistance', '#fef3c7');
+  s += box(220, 270, 200, 'Adrenal: ALDOSTERONE', 'keep Na+ and water, lose K+', '#fef3c7');
+  s += box(440, 270, 180, 'Pituitary: ADH + thirst', 'keep water, drink more', '#fef3c7');
+  s += arr(470, 222, 120, 266) + arr(530, 222, 320, 266) + arr(570, 222, 560, 266);
+  s += box(160, 350, 320, 'Blood pressure and volume RISE', 'negative feedback shuts renin off', '#dcfce7');
+  s += arr(110, 316, 240, 346) + arr(320, 316, 320, 346) + arr(530, 316, 400, 346);
+  s += label(320, 418, 'Drugs: ACE inhibitors (-pril) block ACE; ARBs (-sartan) block the angiotensin II receptor.', 'middle', 11);
+  return `<svg viewBox="0 0 640 430" role="img" aria-label="Renin-angiotensin-aldosterone system cascade">${s}</svg>`;
+}
+
+function pulsePoints() {
+  let s = '';
+  // simple body outline
+  s += `<ellipse cx="200" cy="55" rx="30" ry="36" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<rect x="186" y="88" width="28" height="18" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<path d="M140 106 L260 106 L255 270 L145 270 Z" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<path d="M140 110 L95 250 L80 300 L98 304 L120 250 L150 160" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<path d="M260 110 L305 250 L320 300 L302 304 L280 250 L250 160" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  s += `<path d="M145 270 L150 420 L140 500 L175 505 L185 420 L198 280 L202 280 L215 420 L225 505 L260 500 L250 420 L255 270 Z" fill="#fde7d4" stroke="#9a6b4f"/>`;
+  const pt = (x, y, t, side) => `<circle cx="${x}" cy="${y}" r="6" fill="#dc2626" stroke="#7f1d1d"/>` + line(x, y, side === 'L' ? 70 : 330, y) + label(side === 'L' ? 66 : 334, y + 4, t, side === 'L' ? 'end' : 'start', 12);
+  s += pt(176, 45, 'Temporal', 'L');
+  s += pt(190, 98, 'Carotid', 'L');
+  s += pt(224, 150, 'Apical (heart)', 'R');
+  s += pt(283, 205, 'Brachial', 'R');
+  s += pt(96, 285, 'Radial', 'L');
+  s += pt(220, 285, 'Femoral', 'R');
+  s += pt(168, 410, 'Popliteal (behind knee)', 'L');
+  s += pt(242, 488, 'Posterior tibial', 'R');
+  s += pt(156, 498, 'Dorsalis pedis', 'L');
+  return `<svg viewBox="-120 0 620 520" role="img" aria-label="Pulse points of the body">${s}</svg>`;
+}
+
+function fetalCirculation() {
+  let s = '';
+  s += `<defs><marker id="fc-a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#374151"/></marker></defs>`;
+  const box = (x, y, w, h, t, c, sub) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${c}" stroke="#374151"/>` + label(x + w / 2, y + h / 2 + (sub ? -2 : 4), t, 'middle', 12) + (sub ? label(x + w / 2, y + h / 2 + 14, sub, 'middle', 10) : '');
+  const arr = (d, c = '#374151') => `<path d="${d}" stroke="${c}" stroke-width="2.2" fill="none" marker-end="url(#fc-a)"/>`;
+  s += box(20, 330, 120, 50, 'Placenta', '#fbcfe8', 'gas + nutrient exchange');
+  s += box(200, 300, 120, 40, 'Liver', '#e7e5e4');
+  s += box(220, 190, 120, 40, 'Right atrium', '#c7d2fe');
+  s += box(400, 190, 120, 40, 'Left atrium', '#fecaca');
+  s += box(220, 100, 120, 40, 'Right ventricle', '#c7d2fe');
+  s += box(400, 100, 120, 40, 'Left ventricle', '#fecaca');
+  s += box(220, 20, 120, 36, 'Pulmonary trunk', '#c7d2fe');
+  s += box(400, 20, 120, 36, 'Aorta', '#fecaca');
+  s += box(560, 100, 80, 40, 'Lungs', '#f3f4f6', '(little flow)');
+  s += arr('M140 345 C 180 345, 190 330, 195 320', '#db2777') + label(150, 300, 'Umbilical vein', 'start', 11) + label(150, 314, '(O2-rich)', 'start', 10);
+  s += arr('M320 310 C 360 290, 330 250, 300 236') + label(345, 280, '1. Ductus venosus', 'start', 12) + label(345, 294, '(skips liver)', 'start', 10);
+  s += arr('M340 210 L 395 210', '#b91c1c') + label(368, 166, '2. Foramen ovale', 'middle', 12) + label(368, 180, '(skips lungs)', 'middle', 10);
+  s += arr('M280 190 L 280 145') + arr('M460 190 L 460 145');
+  s += arr('M280 100 L 280 60') + arr('M460 100 L 460 60');
+  s += arr('M340 38 L 395 38', '#b91c1c') + label(368, 76, '3. Ductus arteriosus', 'middle', 12) + label(368, 90, '(skips lungs)', 'middle', 10);
+  s += arr('M520 38 C 670 38, 670 380, 145 372', '#6b7280') + label(590, 300, 'Umbilical arteries', 'end', 11) + label(590, 314, '(O2-poor, back to placenta)', 'end', 10);
+  return `<svg viewBox="0 0 680 400" role="img" aria-label="Fetal circulation with its three shunts">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -1131,5 +1239,10 @@ export const FIGURES = {
   conduction: { svg: conduction(), caption: 'The cardiac conduction system with the intrinsic rate of each pacemaker site. Original diagram.' },
   ecg: { svg: ecg(), caption: 'A normal ECG on standard paper (25 mm/s). Original diagram.' },
   cardiacCycle: { svg: cardiacCycle(), caption: 'Left heart pressures through one cycle. Valves open and close where the pressure lines cross. Original diagram, simplified.' },
+  vesselWalls: { svg: vesselWalls(), caption: 'Artery, vein and capillary in cross-section (not to scale). Original diagram.' },
+  capillaryExchange: { svg: capillaryExchange(), caption: 'Capillary exchange: blood pressure pushes fluid out, albumin pulls it back, and lymph returns the rest. Original diagram, simplified.' },
+  raas: { svg: raas(), caption: 'The renin-angiotensin-aldosterone system raises blood pressure and volume. Original diagram.' },
+  pulsePoints: { svg: pulsePoints(), caption: 'Common pulse points used in assessment. Original diagram, not to scale.' },
+  fetalCirculation: { svg: fetalCirculation(), caption: 'Fetal circulation: three shunts route blood around the liver and lungs. They close after birth. Original diagram, simplified.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };
