@@ -8,7 +8,7 @@ const DAY = 24 * 60 * 60 * 1000;
 export const INTERVALS = [0, 1, 3, 7, 14, 30, 60];
 
 const defaults = () => ({
-  settings: { depth: 3, theme: 'auto', fontScale: 1, rate: 1, voice: '' },
+  settings: { depth: 3, theme: 'auto', fontScale: 1, rate: 1, voice: '', name: 'Megan', breaks: true },
   cards: {},      // cardId -> { box, due, seen, lapses }
   questions: {},  // questionId -> { right, wrong, last, lastCorrect }
   lessons: {},    // lessonId -> { opened, completed }

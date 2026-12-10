@@ -233,3 +233,34 @@ select, input[type="search"], input[type="text"] {
   body { padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* Megan, the app's guide */
+.meg { display: block; flex: none; }
+.hero-meg { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.hero-meg h1 { margin: 0 0 4px; }
+.hero-sub { margin: 0; opacity: .95; }
+.meg-wave { width: 108px; height: 108px; border-radius: 50%; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 4px 14px rgba(0,0,0,.18); object-fit: cover; }
+.meg-tip { display: flex; gap: 12px; align-items: flex-start; }
+.meg-face { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); }
+.meg-row { display: flex; gap: 14px; align-items: center; }
+.meg-row p { margin: .25rem 0; }
+.meg-cheer { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line); }
+.meg-coffee-sm { width: 72px; height: auto; }
+.road-head { display: flex; gap: 14px; align-items: center; }
+.road-head h3 { margin: 0 0 2px; }
+.meg-portrait { width: 72px; height: 72px; border-radius: 50%; }
+.road-steps { list-style: none; padding: 0; margin: 14px 0 2px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; position: relative; }
+.road-steps::before { content: ""; position: absolute; top: 17px; left: 8%; right: 8%; height: 3px; background: var(--line); z-index: 0; }
+.road-steps li { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: .7rem; color: var(--muted); gap: 4px; position: relative; z-index: 1; line-height: 1.2; }
+.road-dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 2px solid var(--line); font-size: 1rem; }
+.road-steps li.done .road-dot { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 700; }
+.road-steps li.now .road-dot { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.road-steps li.done, .road-steps li.now { color: var(--text); font-weight: 600; }
+.break-card { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + 16px); z-index: 45; width: min(440px, 92vw); display: flex; gap: 12px; align-items: flex-end; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.break-card h3 { margin: 0 0 4px; }
+.break-card p { margin: 0 0 8px; font-size: .9rem; }
+.meg-coffee { width: 96px; height: auto; margin-bottom: -4px; }
+@media (max-width: 420px) {
+  .meg-wave { width: 84px; height: 84px; }
+  .road-steps li span:last-child { font-size: .62rem; }
+}
