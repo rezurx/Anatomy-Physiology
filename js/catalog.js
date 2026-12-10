@@ -21,6 +21,7 @@ import respiratory from '../content/respiratory.js';
 import digestive from '../content/digestive.js';
 import urinary from '../content/urinary.js';
 import fluids from '../content/fluids.js';
+import reproductive from '../content/reproductive.js';
 
 export const LEVELS = [
   { n: 1, name: 'Like I\'m 5', short: 'Age 5', desc: 'Everyday words, stories and comparisons. No jargon.' },
@@ -63,7 +64,7 @@ export const COURSES = [
       { id: 'digestive', title: 'Digestive System & Metabolism', blurb: 'GI tract, digestion, absorption, metabolism, nutrition.', chapters: { openstax: '23-24' }, data: digestive },
       { id: 'urinary', title: 'Urinary System', blurb: 'Nephrons, filtration, reabsorption, urine.', chapters: { openstax: '25' }, data: urinary },
       { id: 'fluids', title: 'Fluid, Electrolyte & Acid-Base Balance', blurb: 'Compartments, electrolytes, ABGs, compensation.', chapters: { openstax: '26' }, data: fluids },
-      { id: 'reproductive', title: 'Reproductive System & Development', blurb: 'Gametogenesis, cycles, pregnancy, development.', chapters: { openstax: '27-28' } },
+      { id: 'reproductive', title: 'Reproductive System & Development', blurb: 'Gametogenesis, cycles, pregnancy, development.', chapters: { openstax: '27-28' }, data: reproductive },
     ],
   },
 ];

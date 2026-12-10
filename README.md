@@ -43,7 +43,9 @@ Every lesson is written at **five depth levels**, and you can switch between the
 | Digestive System and Metabolism (5 lessons, 10 sections x 5 levels, 100 flashcards, 62 questions, 65 pronounced terms, GI tract, stomach, villus, biliary tree, enzyme table and metabolism map diagrams) | ✅ Ready |
 | Urinary System (3 lessons, 6 sections x 5 levels, 60 flashcards, 42 questions, 48 pronounced terms, kidney, nephron, filtration pressure, tubule table and bladder diagrams) | ✅ Ready |
 | Fluid, Electrolyte and Acid-Base Balance (2 lessons, 4 sections x 5 levels, 40 flashcards, 30 questions, 37 pronounced terms, fluid compartment, electrolyte table, pH scale and ABG diagrams) | ✅ Ready |
-| Reproductive System and Development (BIOL 2020, topic list to be confirmed with her syllabus) | Planned |
+| Reproductive System and Development (3 lessons, 6 sections x 5 levels, 60 flashcards, 43 questions, 55 pronounced terms, male and female anatomy, gametogenesis, 28-day cycle and first-week embryo diagrams) | ✅ Ready |
+
+All 16 units for BIOL 2010 and 2020 are in place: 160 sections at five levels, 1,132 flashcards, 860 questions and 917 pronounced terms. The unit list is still to be checked against her actual syllabus and textbook.
 
 Content follows the topics of the free [OpenStax Anatomy & Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e) (CC BY 4.0), but the lesson text, questions and diagrams were written for this app. When her actual course textbook is known, add it to `TEXTBOOKS` in `js/catalog.js` and fill in each unit's `chapters` so units show matching chapter numbers.
 

@@ -1,5 +1,5 @@
 // Offline support: cache the app shell and content, serve cache first, refresh in the background.
-const VERSION = 'ap-tutor-v17';
+const VERSION = 'ap-tutor-v18';
 const ASSETS = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/store.js', 'js/speech.js', 'js/catalog.js',
@@ -39,6 +39,8 @@ const ASSETS = [
   'content/urinary/questions.js', 'content/urinary/glossary.js', 'content/urinary/spicy.js',
   'content/fluids.js', 'content/fluids/fluid-electrolytes.js', 'content/fluids/acid-base.js',
   'content/fluids/questions.js', 'content/fluids/glossary.js', 'content/fluids/spicy.js',
+  'content/reproductive.js', 'content/reproductive/male.js', 'content/reproductive/female.js', 'content/reproductive/development.js',
+  'content/reproductive/questions.js', 'content/reproductive/glossary.js', 'content/reproductive/spicy.js',
 ];
 
 self.addEventListener('install', (e) => {

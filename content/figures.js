@@ -1807,6 +1807,163 @@ function abgSteps() {
   return `<svg viewBox="-4 4 738 352" role="img" aria-label="Four steps to read an arterial blood gas and a table of the four acid-base disorders">${s}</svg>`;
 }
 
+function maleRepro() {
+  let s = '';
+  for (const cx of [210, 390]) s += `<ellipse cx="${cx}" cy="300" rx="42" ry="52" fill="#fef3e8" stroke="#9a6b4f" stroke-dasharray="4 3"/>`;
+  s += `<ellipse cx="300" cy="80" rx="60" ry="45" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>`;
+  s += `<ellipse cx="240" cy="135" rx="22" ry="9" fill="#ddd6fe" stroke="#6d28d9" transform="rotate(30 240 135)"/><ellipse cx="360" cy="135" rx="22" ry="9" fill="#ddd6fe" stroke="#6d28d9" transform="rotate(-30 360 135)"/>`;
+  s += `<path d="M195 335 C 150 320, 160 200, 200 110 C 215 80, 235 110, 255 140 L 296 160" stroke="#16a34a" stroke-width="4" fill="none"/>`;
+  s += `<path d="M405 335 C 450 320, 440 200, 400 110 C 385 80, 365 110, 345 140 L 304 160" stroke="#16a34a" stroke-width="4" fill="none"/>`;
+  s += `<rect x="284" y="198" width="32" height="150" rx="16" fill="#fde2e2" stroke="#be185d" stroke-width="1.5"/><ellipse cx="300" cy="350" rx="21" ry="14" fill="#fbcfe8" stroke="#be185d"/>`;
+  s += `<ellipse cx="300" cy="160" rx="30" ry="24" fill="#fbcfe8" stroke="#be185d" stroke-width="1.5"/>`;
+  s += `<circle cx="282" cy="206" r="6" fill="#a7f3d0" stroke="#047857"/><circle cx="318" cy="206" r="6" fill="#a7f3d0" stroke="#047857"/>`;
+  s += `<path d="M300 122 L 300 360" stroke="#f59e0b" stroke-width="5"/>`;
+  for (const [cx, side] of [[210, -1], [390, 1]]) {
+    s += `<ellipse cx="${cx}" cy="300" rx="24" ry="34" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5"/>`;
+    s += `<path d="M${cx + side * 18} 270 Q ${cx + side * 36} 300 ${cx + side * 18} 336" stroke="#a16207" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  }
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += tag(250, 70, 130, 55, 'Urinary bladder', 'end');
+  s += tag(224, 140, 130, 125, 'Seminal vesicle', 'end');
+  s += tag(166, 240, 130, 215, 'Ductus (vas) deferens', 'end');
+  s += tag(205, 300, 130, 300, 'Testis', 'end');
+  s += tag(200, 348, 130, 365, 'Scrotum', 'end');
+  s += tag(326, 150, 470, 120, 'Ejaculatory duct (in prostate)', 'start');
+  s += tag(330, 168, 470, 158, 'Prostate gland', 'start');
+  s += tag(323, 206, 470, 200, 'Bulbourethral gland', 'start');
+  s += tag(300, 250, 470, 240, 'Urethra', 'start');
+  s += tag(408, 300, 470, 300, 'Epididymis', 'start');
+  s += tag(318, 352, 470, 360, 'Penis (glans)', 'start');
+  return `<svg viewBox="-40 20 700 365" role="img" aria-label="Front view schematic of the male reproductive system">${s}</svg>`;
+}
+
+function femaleRepro() {
+  let s = '';
+  for (const side of [-1, 1]) {
+    const x = (v) => 300 + side * v;
+    s += `<path d="M${x(48)} 118 Q ${x(100)} 95 ${x(140)} 110 Q ${x(170)} 125 ${x(180)} 150" stroke="#f472b6" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+    for (const a of [-40, -15, 10, 35]) { const r = (a * Math.PI) / 180; s += `<line x1="${x(180)}" y1="150" x2="${(x(180) + side * 14 * Math.cos(r)).toFixed(1)}" y2="${(150 + 14 * Math.sin(r) + 8).toFixed(1)}" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>`; }
+    s += `<line x1="${x(150)}" y1="172" x2="${x(52)}" y2="140" stroke="#9ca3af" stroke-width="2"/>`;
+    s += `<ellipse cx="${x(160)}" cy="178" rx="28" ry="18" fill="#fde68a" stroke="#ca8a04" stroke-width="1.5"/>`;
+    for (const [dx, dy, r] of [[-12, -4, 4], [0, 5, 6], [12, -3, 3]]) s += `<circle cx="${x(160) + dx}" cy="${178 + dy}" r="${r}" fill="#fff7ed" stroke="#ca8a04"/>`;
+  }
+  s += `<path d="M250 110 Q 300 88 350 110 Q 362 172 320 232 L 316 262 L 284 262 L 280 232 Q 238 172 250 110 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="6"/>`;
+  s += `<path d="M268 122 Q 300 112 332 122 Q 326 172 306 222 L 294 222 Q 274 172 268 122 Z" fill="#fff1f2" stroke="#e11d48" stroke-width="4"/>`;
+  s += `<rect x="282" y="264" width="36" height="92" rx="8" fill="#fde2e2" stroke="#be185d" stroke-width="1.5"/>`;
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12);
+  s += line(300, 98, 300, 54) + label(300, 48, 'Fundus', 'middle', 12);
+  s += tag(200, 100, 80, 80, 'Uterine (fallopian) tube', 'end');
+  s += tag(118, 155, 80, 135, 'Fimbriae', 'end');
+  s += tag(124, 184, 80, 205, 'Ovary (with follicles)', 'end');
+  s += tag(272, 165, 200, 238, 'Endometrium', 'end');
+  s += tag(253, 185, 200, 262, 'Myometrium', 'end');
+  s += tag(284, 248, 200, 288, 'Cervix', 'end');
+  s += tag(283, 320, 200, 322, 'Vagina', 'end');
+  s += tag(380, 104, 510, 62, 'Isthmus', 'start');
+  s += tag(430, 109, 510, 90, 'Ampulla (fertilization)', 'start');
+  s += tag(468, 132, 510, 122, 'Infundibulum', 'start');
+  s += tag(332, 172, 510, 222, 'Body of uterus', 'start');
+  return `<svg viewBox="-70 30 730 335" role="img" aria-label="Front view of the female reproductive organs">${s}</svg>`;
+}
+
+function gametogenesis() {
+  let s = '';
+  const cell = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#374151" stroke-width="1.2"/>`;
+  const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#6b7280" stroke-width="1.5"/>`;
+  s += label(160, 22, 'Spermatogenesis', 'middle', 14) + label(160, 38, 'from puberty, all life, in the testes', 'middle', 11);
+  s += label(480, 22, 'Oogenesis', 'middle', 14) + label(480, 38, 'begins before birth, in the ovaries', 'middle', 11);
+  s += label(320, 98, 'Mitosis', 'middle', 11) + label(320, 172, 'Meiosis I', 'middle', 12) + label(320, 252, 'Meiosis II', 'middle', 12);
+  // sperm side
+  s += cell(160, 62, 16, '#bfdbfe') + arr(160, 78, 160, 110) + cell(160, 128, 18, '#bfdbfe');
+  s += arr(150, 145, 115, 192) + arr(170, 145, 205, 192) + cell(110, 205, 13, '#c7d2fe') + cell(210, 205, 13, '#c7d2fe');
+  for (const [px, cx] of [[110, 80], [110, 132], [210, 188], [210, 240]]) { s += arr(px, 218, cx, 270); s += `<ellipse cx="${cx}" cy="282" rx="7" ry="10" fill="#e0e7ff" stroke="#374151"/><path d="M${cx} 292 q 4 10 0 18 q -4 8 0 14" stroke="#374151" fill="none"/>`; }
+  s += label(60, 66, 'Spermatogonium (2n)', 'end', 11) + label(60, 132, 'Primary spermatocyte (2n)', 'end', 11) + label(60, 209, 'Secondary spermatocytes (n)', 'end', 11) + label(60, 286, 'Spermatids, then sperm (n)', 'end', 11);
+  // egg side
+  s += cell(480, 62, 16, '#fecdd3') + arr(480, 78, 480, 106) + cell(480, 128, 22, '#fecdd3');
+  s += arr(480, 150, 480, 180) + cell(480, 205, 24, '#fda4af') + arr(498, 190, 528, 180) + cell(534, 177, 6, '#fde2e2');
+  s += arr(480, 229, 480, 258) + cell(480, 284, 24, '#fb7185') + arr(500, 270, 528, 262) + cell(534, 260, 6, '#fde2e2');
+  s += label(520, 66, 'Oogonium (2n), fetal ovary', 'start', 11);
+  s += label(512, 124, 'Primary oocyte (2n): paused in', 'start', 11) + label(512, 138, 'prophase I from before birth to puberty', 'start', 11);
+  s += label(548, 202, 'Secondary oocyte (n) + polar body:', 'start', 11) + label(548, 216, 'ovulated, paused in metaphase II', 'start', 11);
+  s += label(548, 282, 'Ovum (n) + polar body: meiosis II', 'start', 11) + label(548, 296, 'finishes only if a sperm enters', 'start', 11);
+  s += label(160, 344, 'Result: 4 sperm per cell', 'middle', 12) + label(480, 344, 'Result: 1 egg per cell (polar bodies break down)', 'middle', 12);
+  return `<svg viewBox="-115 6 880 350" role="img" aria-label="Comparison of spermatogenesis and oogenesis">${s}</svg>`;
+}
+
+function menstrualCycle() {
+  let s = '';
+  const X = (d) => 130 + d * 18;
+  const curve = (f, Y) => { let d = ''; for (let t = 0; t <= 28; t += 0.25) d += (t === 0 ? 'M' : ' L') + X(t).toFixed(1) + ' ' + Y(f(t)).toFixed(1); return d; };
+  const g = (t, m, sd) => Math.exp(-((t - m) ** 2) / (2 * sd * sd));
+  // panel labels
+  s += label(10, 70, 'Pituitary', 'start', 12) + label(10, 160, 'Ovary', 'start', 12) + label(10, 240, 'Ovarian', 'start', 12) + label(10, 254, 'hormones', 'start', 12) + label(10, 330, 'Uterine', 'start', 12) + label(10, 344, 'lining', 'start', 12);
+  for (const y of [120, 190, 290]) s += `<line x1="${X(0)}" y1="${y}" x2="${X(28)}" y2="${y}" stroke="#e5e7eb"/>`;
+  // pituitary
+  const Y1 = (v) => 112 - v * 0.85;
+  s += `<path d="${curve((t) => 12 + 14 * g(t, 3, 3) + 20 * g(t, 13.8, 0.9) - 4 * g(t, 21, 3), Y1)}" stroke="#2563eb" stroke-width="2.5" fill="none"/>`;
+  s += `<path d="${curve((t) => 8 + 82 * g(t, 13.8, 0.8), Y1)}" stroke="#dc2626" stroke-width="2.5" fill="none"/>`;
+  s += label(X(15.2), 40, 'LH surge', 'start', 11) + label(X(2), 84, 'FSH', 'middle', 11);
+  s += `<line x1="${X(22)}" y1="40" x2="${X(23.5)}" y2="40" stroke="#dc2626" stroke-width="3"/>` + label(X(23.8), 44, 'LH', 'start', 11);
+  s += `<line x1="${X(22)}" y1="56" x2="${X(23.5)}" y2="56" stroke="#2563eb" stroke-width="3"/>` + label(X(23.8), 60, 'FSH', 'start', 11);
+  // ovary events
+  for (const [d, r] of [[2, 5], [6, 8], [10, 12]]) s += `<circle cx="${X(d)}" cy="155" r="${r}" fill="#fef3c7" stroke="#ca8a04"/><circle cx="${X(d) - r / 3}" cy="155" r="${Math.max(2, r / 3)}" fill="#fb7185"/>`;
+  s += `<circle cx="${X(14)}" cy="155" r="13" fill="#fef3c7" stroke="#ca8a04" stroke-dasharray="3 2"/><circle cx="${X(15.2)}" cy="146" r="4" fill="#fb7185"/>`;
+  for (const [d, r, f] of [[18, 12, '#facc15'], [22, 14, '#facc15'], [26, 9, '#fef9c3']]) s += `<circle cx="${X(d)}" cy="155" r="${r}" fill="${f}" stroke="#a16207"/>`;
+  s += label(X(6), 183, 'Follicles grow', 'middle', 10) + label(X(22), 183, 'Corpus luteum', 'middle', 10) + label(X(26.6), 183, '(fades)', 'start', 9);
+  // ovarian hormones
+  const Y3 = (v) => 282 - v * 0.95;
+  s += `<path d="${curve((t) => 12 + 62 * g(t, 12.6, 2.1) + 28 * g(t, 21, 3), Y3)}" stroke="#9333ea" stroke-width="2.5" fill="none"/>`;
+  s += `<path d="${curve((t) => 4 + 70 * g(t, 21, 3.2), Y3)}" stroke="#ea580c" stroke-width="2.5" fill="none"/>`;
+  s += label(X(8.5), 222, 'Estrogen', 'end', 11) + label(X(24.5), 214, 'Progesterone', 'start', 11);
+  // endometrium
+  const T = (t) => (t < 5 ? 26 - 3.6 * t : t < 14 ? 8 + 2.4 * (t - 5) : t < 26 ? 29.6 + 1.3 * (t - 14) : 45 - 15 * (t - 26));
+  let d = `M${X(0)} 372`; for (let t = 0; t <= 28; t += 0.25) d += ` L ${X(t).toFixed(1)} ${(372 - T(t) * 1.3).toFixed(1)}`; d += ` L ${X(28)} 372 Z`;
+  s += `<path d="${d}" fill="#fda4af" stroke="#be185d"/>`;
+  for (let t = 0.5; t < 5; t += 1) s += `<circle cx="${X(t)}" cy="${(372 - T(t) * 1.3 - 6).toFixed(1)}" r="3" fill="#b91c1c"/>`;
+  // ovulation line
+  s += `<line x1="${X(14)}" y1="28" x2="${X(14)}" y2="372" stroke="#111827" stroke-dasharray="5 4"/>` + label(X(14), 22, 'Ovulation (about day 14)', 'middle', 11);
+  // phase bands
+  const band = (d0, d1, y, fill, t) => `<rect x="${X(d0)}" y="${y}" width="${X(d1) - X(d0)}" height="20" fill="${fill}" stroke="#ffffff"/>` + label((X(d0) + X(d1)) / 2, y + 14, t, 'middle', 11);
+  s += label(10, 394, 'Ovarian cycle', 'start', 11) + band(0, 14, 380, '#dbeafe', 'Follicular phase') + band(14, 28, 380, '#fef3c7', 'Luteal phase');
+  s += label(10, 416, 'Uterine cycle', 'start', 11) + band(0, 5, 402, '#fecaca', 'Menses') + band(5, 14, 402, '#fce7f3', 'Proliferative') + band(14, 28, 402, '#ede9fe', 'Secretory');
+  for (const dd of [0, 7, 14, 21, 28]) s += label(X(dd), 438, 'Day ' + dd, 'middle', 10);
+  return `<svg viewBox="0 8 650 438" role="img" aria-label="Hormones, ovarian events and uterine lining across a 28-day cycle">${s}</svg>`;
+}
+
+function embryoTimeline() {
+  let s = '';
+  s += `<rect x="520" y="40" width="140" height="232" rx="50" fill="#fecdd3" stroke="#be185d" stroke-width="8"/>`;
+  s += `<rect x="540" y="70" width="86" height="172" rx="34" fill="#fff1f2"/>`;
+  s += `<path d="M92 166 Q 118 112 200 115 L 470 115 Q 505 115 528 122" stroke="#fbcfe8" stroke-width="36" fill="none" stroke-linecap="round"/>`;
+  s += `<ellipse cx="62" cy="190" rx="32" ry="21" fill="#fde68a" stroke="#ca8a04"/><circle cx="70" cy="186" r="7" fill="#fff7ed" stroke="#ca8a04"/>`;
+  const zona = (x, y) => `<circle cx="${x}" cy="${y}" r="14" fill="#ffffff" stroke="#a855f7" stroke-width="2"/>`;
+  // fertilization
+  s += zona(140, 118) + `<circle cx="140" cy="118" r="10" fill="#fce7f3"/>`;
+  for (const [x, y, a] of [[112, 104, 20], [116, 130, -20], [160, 98, 150]]) s += `<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="3" ry="2" fill="#1d4ed8"/><path d="M${x - 3} ${y} q -5 -3 -10 0" stroke="#1d4ed8" fill="none"/></g>`;
+  // zygote
+  s += zona(210, 115) + `<circle cx="210" cy="115" r="10" fill="#fce7f3"/><circle cx="206" cy="115" r="3" fill="#7c3aed"/><circle cx="214" cy="115" r="3" fill="#2563eb"/>`;
+  // 2-cell, 4-cell
+  s += zona(280, 115) + `<circle cx="275" cy="115" r="5.5" fill="#fce7f3" stroke="#9d174d"/><circle cx="286" cy="115" r="5.5" fill="#fce7f3" stroke="#9d174d"/>`;
+  s += zona(350, 115); for (const [dx, dy] of [[-5, -5], [5, -5], [-5, 5], [5, 5]]) s += `<circle cx="${350 + dx}" cy="${115 + dy}" r="4.6" fill="#fce7f3" stroke="#9d174d"/>`;
+  // morula
+  s += zona(430, 115); for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * Math.PI; const rr = i % 2 ? 7 : 4; s += `<circle cx="${(430 + rr * Math.cos(a)).toFixed(1)}" cy="${(115 + rr * Math.sin(a)).toFixed(1)}" r="3" fill="#fce7f3" stroke="#9d174d"/>`; }
+  // blastocyst in cavity
+  const blast = (x, y) => { let t = `<circle cx="${x}" cy="${y}" r="16" fill="#fefce8" stroke="#9d174d" stroke-width="3"/>`; t += `<circle cx="${x - 7}" cy="${y - 4}" r="7" fill="#f9a8d4" stroke="#9d174d"/>`; return t; };
+  s += blast(575, 120);
+  s += blast(628, 200);
+  const tag = (x1, y1, x2, y2, t, a) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 11);
+  s += label(62, 228, 'Ovulation', 'middle', 11);
+  const stage = (x, a, b) => label(x, 160, a, 'middle', 11) + label(x, 174, b, 'middle', 10);
+  s += stage(140, 'Fertilization', 'ampulla, day 0') + stage(210, 'Zygote', 'day 1') + stage(280, '2 cells', 'about day 2') + stage(350, '4 to 8 cells', 'day 2 to 3') + stage(430, 'Morula', 'day 3 to 4');
+  s += tag(575, 136, 575, 300, 'Blastocyst, day 5', 'middle');
+  s += tag(640, 210, 690, 250, 'Implantation begins,', 'start') + label(694, 268, 'about day 6 to 7', 'start', 11);
+  s += tag(612, 116, 690, 120, 'Inner cell mass', 'start');
+  s += tag(590, 128, 690, 160, 'Trophoblast', 'start');
+  s += tag(655, 80, 690, 70, 'Endometrium', 'start');
+  s += label(300, 60, 'Uterine tube: cleavage as the embryo travels (about 4 days)', 'middle', 12);
+  return `<svg viewBox="10 40 800 272" role="img" aria-label="Path of the early embryo from fertilization in the uterine tube to implantation in the uterus">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -1876,5 +2033,10 @@ export const FIGURES = {
   electrolyteTable: { svg: electrolyteTable(), caption: 'The four electrolytes nurses watch most closely: normal ranges, signs of imbalance and controls. Original diagram.' },
   phScale: { svg: phScale(), caption: 'The pH scale, the narrow normal range of blood pH, and the bicarbonate buffer that links lungs and kidneys. Original diagram.' },
   abgSteps: { svg: abgSteps(), caption: 'Reading an arterial blood gas in four steps, and the pattern of each acid-base disorder. Original diagram.' },
+  maleRepro: { svg: maleRepro(), caption: 'Male reproductive organs, front view schematic: testes, ducts, glands and penis. Original diagram, simplified and not to scale.' },
+  femaleRepro: { svg: femaleRepro(), caption: 'Female reproductive organs, front view: ovaries, uterine tubes, uterus and vagina. Original diagram, simplified.' },
+  gametogenesis: { svg: gametogenesis(), caption: 'Spermatogenesis makes four sperm from each cell; oogenesis makes one egg plus polar bodies, with two long pauses. Original diagram.' },
+  menstrualCycle: { svg: menstrualCycle(), caption: 'A typical 28-day cycle: pituitary hormones, ovarian events, ovarian hormones and the uterine lining. Original diagram, idealized.' },
+  embryoTimeline: { svg: embryoTimeline(), caption: 'The first week: fertilization, cleavage down the uterine tube, the blastocyst and implantation. Original diagram, not to scale.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };
