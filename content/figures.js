@@ -1715,6 +1715,98 @@ function bladder() {
   return `<svg viewBox="-210 0 800 405" role="img" aria-label="Urinary bladder with ureters, trigone, sphincters and urethra, and the steps of the micturition reflex">${s}</svg>`;
 }
 
+function tableCells(xs, ws) {
+  return (col, y, h, fill, text, bold) => {
+    const lines = text.split('|');
+    let t = `<rect x="${xs[col]}" y="${y}" width="${ws[col]}" height="${h}" rx="6" fill="${fill}" stroke="#d1d5db"/>`;
+    const y0 = y + h / 2 - ((lines.length - 1) * 13) / 2 + 4;
+    lines.forEach((ln, i) => { t += `<text x="${xs[col] + ws[col] / 2}" y="${y0 + i * 13}" ${font} font-size="11" ${bold ? 'font-weight="700"' : ''} fill="#1f2937" text-anchor="middle">${ln}</text>`; });
+    return t;
+  };
+}
+
+function fluidCompartments() {
+  let s = '';
+  s += label(340, 22, 'Total body water: about 42 L (60% of a 70 kg adult man)', 'middle', 13);
+  s += `<path d="M40 50 L 40 42 L 438 42 L 438 50" stroke="#1d4ed8" fill="none"/>` + label(239, 37, 'ICF: about 28 L (40% of body weight)', 'middle', 12);
+  s += `<path d="M442 50 L 442 42 L 640 42 L 640 50" stroke="#15803d" fill="none"/>` + label(541, 37, 'ECF: about 14 L (20%)', 'middle', 12);
+  s += `<rect x="40" y="56" width="400" height="74" fill="#bfdbfe" stroke="#1d4ed8"/>` + label(240, 90, 'Intracellular fluid', 'middle', 14) + label(240, 108, 'inside about 30 trillion cells', 'middle', 11);
+  s += `<rect x="440" y="56" width="150" height="74" fill="#bbf7d0" stroke="#15803d"/>` + label(515, 88, 'Interstitial', 'middle', 13) + label(515, 106, 'about 10.5 L', 'middle', 11);
+  s += `<rect x="590" y="56" width="50" height="74" fill="#fecaca" stroke="#b91c1c"/>` + label(615, 88, 'Plasma', 'middle', 10) + label(615, 104, '3.5 L', 'middle', 10);
+  s += `<line x1="440" y1="56" x2="440" y2="130" stroke="#111827" stroke-width="3" stroke-dasharray="5 3"/><line x1="590" y1="56" x2="590" y2="130" stroke="#111827" stroke-width="3" stroke-dasharray="5 3"/>`;
+  s += line(440, 132, 400, 165) + label(400, 180, 'Cell membranes: water moves by osmosis', 'middle', 11);
+  s += line(590, 132, 590, 200) + label(590, 214, 'Capillary walls: Starling forces', 'middle', 11);
+  s += label(240, 250, 'Inside cells: K+, Mg2+, phosphate, proteins', 'middle', 12) + label(540, 250, 'Outside cells: Na+, Cl-, HCO3-', 'middle', 12);
+  return `<svg viewBox="0 4 690 260" role="img" aria-label="Body water divided into intracellular fluid, interstitial fluid and plasma">${s}</svg>`;
+}
+
+function electrolyteTable() {
+  let s = '';
+  const xs = [0, 95, 215, 415, 615];
+  const ws = [90, 115, 195, 195, 150];
+  const cell = tableCells(xs, ws);
+  ['Ion', 'Normal (adult)', 'Too LOW: signs', 'Too HIGH: signs', 'Main controls'].forEach((h, i) => { s += cell(i, 8, 30, '#f3f4f6', h, true); });
+  const rows = [
+    ['Sodium|(Na+)', '135 to 145|mEq/L', 'Confusion, headache,|seizures (SIADH, water excess)', 'Thirst, restlessness,|confusion (water loss)', 'ADH and thirst,|aldosterone, ANP'],
+    ['Potassium|(K+)', '3.5 to 5.0|mEq/L', 'Weakness, cramps,|flat T waves, U waves', 'Peaked T waves, wide QRS,|arrhythmias, arrest', 'Aldosterone, insulin,|pH shifts'],
+    ['Calcium|(Ca2+)', '8.5 to 10.5|mg/dL', 'Tetany, Chvostek and|Trousseau signs, long QT', 'Stones, bones, groans,|confusion, short QT', 'PTH, calcitriol,|calcitonin'],
+    ['Magnesium|(Mg2+)', '1.5 to 2.5|mg/dL', 'Tremor, hyperreflexia,|torsades de pointes', 'Lost reflexes, slow|breathing, low BP', 'Kidneys; calcium|reverses high Mg'],
+  ];
+  rows.forEach((cells, r) => { const y = 44 + r * 54; cells.forEach((t, c) => { s += cell(c, y, 50, c === 2 ? '#eff6ff' : c === 3 ? '#fef2f2' : c === 0 ? '#fef9c3' : '#ffffff', t, c === 0); }); });
+  s += label(382, 276, 'Ranges vary slightly between labs and textbooks.', 'middle', 11);
+  return `<svg viewBox="-4 2 773 282" role="img" aria-label="Table of sodium, potassium, calcium and magnesium: normal ranges, signs of low and high levels, and controls">${s}</svg>`;
+}
+
+function phScale() {
+  let s = '';
+  s += `<defs><linearGradient id="ph-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ef4444"/><stop offset="0.3" stop-color="#f59e0b"/><stop offset="0.5" stop-color="#22c55e"/><stop offset="0.75" stop-color="#3b82f6"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>`;
+  const X = (p) => 40 + (p * 600) / 14;
+  s += `<rect x="40" y="34" width="600" height="22" rx="4" fill="url(#ph-g)"/>`;
+  for (let p = 0; p <= 14; p++) s += label(X(p), 70, String(p), 'middle', 10);
+  s += label(X(2), 26, 'Stomach acid (about 2)', 'middle', 10) + label(X(7), 26, 'Pure water (7)', 'middle', 10) + label(X(12.5), 26, 'Bleach (about 12.5)', 'middle', 10);
+  s += label(X(0.2), 88, 'More acidic (more H+)', 'start', 11) + label(X(13.8), 88, 'More basic (fewer H+)', 'end', 11);
+  const Z = (p) => 40 + (p - 6.8) * 600;
+  s += `<line x1="${X(6.8)}" y1="76" x2="40" y2="110" stroke="#9ca3af" stroke-dasharray="3 3"/><line x1="${X(7.8)}" y1="76" x2="640" y2="110" stroke="#9ca3af" stroke-dasharray="3 3"/>`;
+  s += `<rect x="${Z(6.8)}" y="110" width="${Z(7.35) - Z(6.8)}" height="30" fill="#fecaca"/>`;
+  s += `<rect x="${Z(7.35)}" y="110" width="${Z(7.45) - Z(7.35)}" height="30" fill="#4ade80"/>`;
+  s += `<rect x="${Z(7.45)}" y="110" width="${Z(7.8) - Z(7.45)}" height="30" fill="#bfdbfe"/>`;
+  s += label((Z(6.8) + Z(7.35)) / 2, 130, 'Acidosis', 'middle', 13) + label((Z(7.45) + Z(7.8)) / 2, 130, 'Alkalosis', 'middle', 13);
+  for (const p of [6.8, 7.0, 7.2, 7.35, 7.45, 7.6, 7.8]) s += line(Z(p), 140, Z(p), 146) + label(Z(p), 158, p.toFixed(p === 7.35 || p === 7.45 ? 2 : 1), 'middle', 10);
+  s += label(Z(7.4), 102, 'Normal blood: 7.35 to 7.45', 'middle', 12);
+  s += label(Z(6.8), 176, 'Below about 6.8: usually fatal', 'start', 10) + label(Z(7.8), 176, 'Above about 7.8: usually fatal', 'end', 10);
+  s += `<rect x="20" y="196" width="640" height="122" rx="10" fill="#f9fafb" stroke="#9ca3af"/>`;
+  s += label(340, 218, 'The bicarbonate buffer links the lungs and the kidneys', 'middle', 13);
+  const sub = (t) => `<tspan baseline-shift="sub" font-size="11">${t}</tspan>`;
+  const parts = [[150, `CO${sub('2')}`], [205, `+ H${sub('2')}O`], [262, '⇌'], [322, `H${sub('2')}CO${sub('3')}`], [384, '⇌'], [432, 'H+'], [470, '+'], [520, `HCO${sub('3')}-`]];
+  parts.forEach(([x, t]) => { s += `<text x="${x}" y="256" ${font} font-size="17" fill="#111827" text-anchor="middle">${t}</text>`; });
+  s += line(150, 264, 150, 284) + label(150, 300, 'Lungs adjust CO2 (minutes)', 'middle', 11);
+  s += line(476, 264, 476, 284) + label(476, 300, 'Kidneys excrete H+ and make HCO3- (hours to days)', 'middle', 11);
+  return `<svg viewBox="0 8 680 316" role="img" aria-label="The pH scale, the narrow normal range of blood pH, and the bicarbonate buffer equation">${s}</svg>`;
+}
+
+function abgSteps() {
+  let s = '';
+  s += `<defs><marker id="abg-a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#374151"/></marker></defs>`;
+  const steps = ['1. Check pH|below 7.35 = acidosis|above 7.45 = alkalosis', '2. PaCO2 (35 to 45)|moves OPPOSITE to pH?|Respiratory problem', '3. HCO3- (22 to 26)|moves SAME way as pH?|Metabolic problem', '4. Did the other value|move to fix pH? Compensating.|pH normal = fully'];
+  const bx = [0, 186, 372, 558];
+  const stepCell = tableCells(bx, [168, 168, 168, 168]);
+  steps.forEach((t, i) => { s += stepCell(i, 10, 64, '#eef2ff', t, false); if (i < 3) s += `<line x1="${bx[i] + 170}" y1="42" x2="${bx[i + 1] - 4}" y2="42" stroke="#374151" stroke-width="2" marker-end="url(#abg-a)"/>`; });
+  const xs = [0, 145, 220, 365, 510];
+  const ws = [140, 70, 140, 140, 216];
+  const cell = tableCells(xs, ws);
+  ['Disorder', 'pH', 'PaCO2', 'HCO3-', 'Common causes'].forEach((h, i) => { s += cell(i, 96, 30, '#f3f4f6', h, true); });
+  const P = '#fef08a';
+  const rows = [
+    ['Respiratory|acidosis', '↓', '↑ (primary)', 'Normal, or ↑|if compensating', 'Hypoventilation: COPD,|opioids, weak muscles', 2],
+    ['Respiratory|alkalosis', '↑', '↓ (primary)', 'Normal, or ↓|if compensating', 'Hyperventilation: anxiety,|pain, fever, altitude', 2],
+    ['Metabolic|acidosis', '↓', 'Normal, or ↓|if compensating', '↓ (primary)', 'DKA, kidney failure,|diarrhea, lactic acidosis', 3],
+    ['Metabolic|alkalosis', '↑', 'Normal, or ↑|if compensating', '↑ (primary)', 'Vomiting, NG suction,|diuretics, antacids', 3],
+  ];
+  rows.forEach((r, i) => { const y = 132 + i * 50; for (let c = 0; c < 5; c++) s += cell(c, y, 46, c === r[5] ? P : c === 0 ? (i < 2 ? '#e0f2fe' : '#fce7f3') : '#ffffff', r[c], c === 0); });
+  s += label(363, 348, 'ROME: Respiratory Opposite, Metabolic Equal (yellow = the primary problem)', 'middle', 12);
+  return `<svg viewBox="-4 4 738 352" role="img" aria-label="Four steps to read an arterial blood gas and a table of the four acid-base disorders">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -1780,5 +1872,9 @@ export const FIGURES = {
   glomerulus: { svg: glomerulus(), caption: 'Three pressures set the net filtration pressure in the glomerulus. Original diagram.' },
   tubuleMap: { svg: tubuleMap(), caption: 'What each part of the tubule reabsorbs and secretes, the hormones that act there, and the diuretics that target it. Original diagram.' },
   bladder: { svg: bladder(), caption: 'The urinary bladder (front view, cut open) and the micturition reflex. Original diagram, simplified.' },
+  fluidCompartments: { svg: fluidCompartments(), caption: 'Where body water is: two-thirds inside cells, one-third outside (interstitial fluid and plasma). Original diagram.' },
+  electrolyteTable: { svg: electrolyteTable(), caption: 'The four electrolytes nurses watch most closely: normal ranges, signs of imbalance and controls. Original diagram.' },
+  phScale: { svg: phScale(), caption: 'The pH scale, the narrow normal range of blood pH, and the bicarbonate buffer that links lungs and kidneys. Original diagram.' },
+  abgSteps: { svg: abgSteps(), caption: 'Reading an arterial blood gas in four steps, and the pattern of each acid-base disorder. Original diagram.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };
