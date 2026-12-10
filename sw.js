@@ -1,5 +1,5 @@
 // Offline support: cache the app shell and content, serve cache first, refresh in the background.
-const VERSION = 'ap-tutor-v10';
+const VERSION = 'ap-tutor-v11';
 const ASSETS = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/store.js', 'js/speech.js', 'js/catalog.js',
@@ -24,6 +24,8 @@ const ASSETS = [
   'content/blood.js', 'content/blood/composition.js', 'content/blood/erythrocytes.js', 'content/blood/leukocytes.js',
   'content/blood/hemostasis.js', 'content/blood/blood-types.js',
   'content/blood/questions.js', 'content/blood/glossary.js', 'content/blood/spicy.js',
+  'content/heart.js', 'content/heart/anatomy.js', 'content/heart/conduction.js', 'content/heart/cardiac-output.js',
+  'content/heart/questions.js', 'content/heart/glossary.js', 'content/heart/spicy.js',
 ];
 
 self.addEventListener('install', (e) => {

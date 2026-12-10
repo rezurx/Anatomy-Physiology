@@ -14,6 +14,7 @@ import muscular from '../content/muscular.js';
 import nervous from '../content/nervous.js';
 import endocrine from '../content/endocrine.js';
 import blood from '../content/blood.js';
+import heart from '../content/heart.js';
 
 export const LEVELS = [
   { n: 1, name: 'Like I\'m 5', short: 'Age 5', desc: 'Everyday words, stories and comparisons. No jargon.' },
@@ -49,7 +50,7 @@ export const COURSES = [
     units: [
       { id: 'endocrine', title: 'Endocrine System', blurb: 'Hormones, feedback loops, glands and disorders.', chapters: { openstax: '17' }, data: endocrine },
       { id: 'blood', title: 'Blood', blurb: 'Formed elements, hemostasis, blood types.', chapters: { openstax: '18' }, data: blood },
-      { id: 'heart', title: 'The Heart', blurb: 'Anatomy, conduction, cardiac cycle, cardiac output.', chapters: { openstax: '19' } },
+      { id: 'heart', title: 'The Heart', blurb: 'Anatomy, conduction, cardiac cycle, cardiac output.', chapters: { openstax: '19' }, data: heart },
       { id: 'vessels', title: 'Blood Vessels & Circulation', blurb: 'Pressure, flow, capillary exchange, shock.', chapters: { openstax: '20' } },
       { id: 'immune', title: 'Lymphatic & Immune System', blurb: 'Innate and adaptive immunity, antibodies, vaccines.', chapters: { openstax: '21' } },
       { id: 'respiratory', title: 'Respiratory System', blurb: 'Ventilation, gas exchange, oxygen transport.', chapters: { openstax: '22' } },

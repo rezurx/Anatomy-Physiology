@@ -978,6 +978,118 @@ function bloodTypes() {
   return `<svg viewBox="0 0 640 235" role="img" aria-label="ABO blood types showing antigens on red cells and antibodies in plasma">${s}</svg>`;
 }
 
+function heart() {
+  let s = '';
+  s += `<defs><marker id="hf-b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1d4ed8"/></marker><marker id="hf-r" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#b91c1c"/></marker></defs>`;
+  // outline: viewer's left = patient's right
+  s += `<path d="M150 90 Q 120 90 115 140 L 120 250 Q 150 380 300 420 Q 450 370 470 250 L 470 140 Q 465 90 430 90 Z" fill="#fde7e7" stroke="#7f1d1d" stroke-width="2"/>`;
+  // septum
+  s += `<path d="M292 100 L 292 400" stroke="#7f1d1d" stroke-width="10"/>`;
+  s += `<line x1="120" y1="215" x2="470" y2="215" stroke="#7f1d1d" stroke-width="3" stroke-dasharray="1 0"/>`;
+  // chambers fill
+  s += `<path d="M125 105 L 286 105 L 286 210 L 122 210 Z" fill="#c7d2fe"/><path d="M298 105 L 462 105 L 465 210 L 298 210 Z" fill="#fecaca"/>`;
+  s += `<path d="M122 220 L 286 220 L 286 395 Q 160 360 125 250 Z" fill="#c7d2fe"/><path d="M298 220 L 465 220 Q 455 350 298 400 Z" fill="#fecaca"/>`;
+  s += label(205, 165, 'Right atrium', 'middle', 13) + label(380, 165, 'Left atrium', 'middle', 13);
+  s += label(210, 300, 'Right', 'middle', 13) + label(210, 317, 'ventricle', 'middle', 13);
+  s += label(385, 300, 'Left', 'middle', 13) + label(385, 317, 'ventricle', 'middle', 13) + label(385, 334, '(thickest wall)', 'middle', 11);
+  // valves
+  const valve = (x, y, t) => `<rect x="${x - 22}" y="${y - 5}" width="44" height="10" rx="4" fill="#f59e0b" stroke="#92400e"/>` + label(x, y + 22, t, 'middle', 11);
+  s += valve(205, 215, 'Tricuspid') + valve(385, 215, 'Mitral');
+  // vessels
+  s += `<rect x="150" y="20" width="40" height="80" fill="#93c5fd" stroke="#1d4ed8"/>` + label(130, 40, 'Superior', 'end', 12) + label(130, 56, 'vena cava', 'end', 12);
+  s += `<rect x="70" y="180" width="52" height="26" fill="#93c5fd" stroke="#1d4ed8"/>` + label(66, 190, 'Inferior', 'end', 12) + label(66, 206, 'vena cava', 'end', 12);
+  s += `<path d="M260 100 Q 250 60 300 60 L 520 70" stroke="#60a5fa" stroke-width="18" fill="none"/>` + label(530, 75, 'Pulmonary trunk (to lungs)', 'start', 12);
+  s += `<path d="M330 100 Q 330 30 400 30 L 520 30" stroke="#dc2626" stroke-width="26" fill="none"/>` + label(530, 35, 'Aorta (to body)', 'start', 12);
+  s += `<rect x="470" y="120" width="60" height="16" fill="#f87171" stroke="#b91c1c"/><rect x="470" y="150" width="60" height="16" fill="#f87171" stroke="#b91c1c"/>` + label(540, 148, 'Pulmonary veins', 'start', 12) + label(540, 164, '(from lungs)', 'start', 11);
+  // flow arrows
+  s += `<path d="M170 105 L 190 190" stroke="#1d4ed8" stroke-width="3" fill="none" marker-end="url(#hf-b)"/>`;
+  s += `<path d="M210 240 Q 230 330 265 260 L 270 115" stroke="#1d4ed8" stroke-width="3" fill="none" marker-end="url(#hf-b)"/>`;
+  s += `<path d="M465 145 L 400 190" stroke="#b91c1c" stroke-width="3" fill="none" marker-end="url(#hf-r)"/>`;
+  s += `<path d="M380 240 Q 360 360 330 250 L 320 115" stroke="#b91c1c" stroke-width="3" fill="none" marker-end="url(#hf-r)"/>`;
+  s += label(300, 448, 'Front view: the heart\'s right side is on the viewer\'s left', 'middle', 11);
+  return `<svg viewBox="0 0 700 460" role="img" aria-label="Four chambers, valves and great vessels of the heart with the path of blood flow">${s}</svg>`;
+}
+
+function coronary() {
+  let s = '';
+  s += `<path d="M200 70 Q 140 80 140 160 Q 150 290 300 350 Q 440 290 450 170 Q 450 80 390 70 Z" fill="#fde7e7" stroke="#7f1d1d" stroke-width="2"/>`;
+  s += `<path d="M300 20 L 300 70" stroke="#dc2626" stroke-width="30"/>` + label(330, 30, 'Aorta', 'start', 12);
+  // RCA (viewer left)
+  s += `<path d="M290 75 Q 200 90 170 160 Q 160 240 230 300" stroke="#dc2626" stroke-width="6" fill="none"/>`;
+  s += label(120, 150, 'Right coronary', 'end', 12) + label(120, 166, 'artery (RCA)', 'end', 12) + line(124, 156, 168, 160);
+  s += label(120, 220, 'SA and AV nodes', 'end', 11) + label(120, 236, '(in most people)', 'end', 11);
+  // Left main
+  s += `<path d="M310 75 Q 340 85 350 100" stroke="#dc2626" stroke-width="7" fill="none"/>`;
+  s += `<path d="M350 100 Q 330 200 300 340" stroke="#dc2626" stroke-width="6" fill="none"/>` + label(470, 240, 'Left anterior', 'start', 12) + label(470, 256, 'descending (LAD)', 'start', 12) + line(466, 246, 324, 230);
+  s += `<path d="M350 100 Q 420 110 440 180" stroke="#dc2626" stroke-width="6" fill="none"/>` + label(470, 140, 'Circumflex', 'start', 12) + line(466, 136, 430, 140);
+  s += label(470, 92, 'Left main', 'start', 12) + line(466, 88, 332, 84);
+  s += label(300, 385, 'Front view. Arteries fill mainly during diastole.', 'middle', 11);
+  return `<svg viewBox="0 0 640 400" role="img" aria-label="Coronary arteries: right coronary, left main, LAD and circumflex">${s}</svg>`;
+}
+
+function conduction() {
+  let s = '';
+  s += `<path d="M150 70 Q 110 70 108 130 L 115 230 Q 140 350 290 390 Q 430 345 455 230 L 455 130 Q 450 70 410 70 Z" fill="#fef2f2" stroke="#7f1d1d" stroke-width="2"/>`;
+  s += `<line x1="110" y1="190" x2="455" y2="190" stroke="#9ca3af" stroke-width="2"/>`;
+  s += label(180, 130, 'RA', 'middle', 13) + label(380, 130, 'LA', 'middle', 13) + label(185, 290, 'RV', 'middle', 13) + label(395, 290, 'LV', 'middle', 13);
+  const y = '#f59e0b';
+  s += `<circle cx="140" cy="95" r="12" fill="${y}" stroke="#92400e"/>`;
+  s += `<path d="M150 100 Q 200 140 265 180 M150 100 Q 250 100 330 120" stroke="${y}" stroke-width="2" stroke-dasharray="4 3" fill="none"/>`;
+  s += `<circle cx="270" cy="185" r="10" fill="${y}" stroke="#92400e"/>`;
+  s += `<path d="M275 192 L 285 225" stroke="${y}" stroke-width="6"/>`;
+  s += `<path d="M283 225 Q 270 300 250 345 M287 225 Q 300 300 330 348" stroke="${y}" stroke-width="4" fill="none"/>`;
+  s += `<path d="M250 345 Q 190 330 150 260 M250 345 Q 230 370 210 360 M330 348 Q 400 330 430 250 M330 348 Q 350 370 370 360" stroke="${y}" stroke-width="2" fill="none"/>`;
+  const tag = (x1, y1, x2, y2, t, a, t2) => line(x1, y1, x2, y2) + label(x2 + (a === 'start' ? 4 : -4), y2 + 4, t, a, 12) + (t2 ? label(x2 + (a === 'start' ? 4 : -4), y2 + 20, t2, a, 11) : '');
+  s += tag(128, 92, 90, 40, '1. SA node', 'end', 'pacemaker, 60 to 100');
+  s += tag(262, 190, 90, 205, '2. AV node', 'end', 'delay, 40 to 60');
+  s += tag(288, 210, 520, 185, '3. Bundle of His', 'start');
+  s += tag(318, 300, 520, 255, '4. Bundle branches', 'start');
+  s += tag(415, 300, 520, 320, '5. Purkinje fibers', 'start', '20 to 40');
+  return `<svg viewBox="-50 0 730 410" role="img" aria-label="Cardiac conduction system from SA node to Purkinje fibers">${s}</svg>`;
+}
+
+function ecg() {
+  let s = '';
+  // grid
+  for (let x = 20; x <= 620; x += 10) s += `<line x1="${x}" y1="20" x2="${x}" y2="220" stroke="${x % 50 === 20 ? '#fca5a5' : '#fee2e2'}" stroke-width="${x % 50 === 20 ? 1.2 : 0.6}"/>`;
+  for (let y = 20; y <= 220; y += 10) s += `<line x1="20" y1="${y}" x2="620" y2="${y}" stroke="${(y - 20) % 50 === 0 ? '#fca5a5' : '#fee2e2'}" stroke-width="${(y - 20) % 50 === 0 ? 1.2 : 0.6}"/>`;
+  const base = 150;
+  const beat = (x) => `M${x} ${base} L${x + 30} ${base} Q ${x + 42} ${base - 22} ${x + 54} ${base} L${x + 78} ${base} L${x + 84} ${base + 12} L${x + 94} ${base - 105} L${x + 104} ${base + 25} L${x + 110} ${base} L${x + 140} ${base} Q ${x + 165} ${base - 40} ${x + 190} ${base} L${x + 260} ${base}`;
+  s += `<path d="${beat(20)} ${beat(280).replace('M', 'L')}" stroke="#111827" stroke-width="2.2" fill="none"/>`;
+  s += label(62, 118, 'P', 'middle', 14) + label(114, 40, 'R', 'middle', 14) + label(100, 178, 'Q', 'middle', 12) + label(126, 190, 'S', 'middle', 12) + label(185, 100, 'T', 'middle', 14);
+  // intervals
+  s += `<line x1="50" y1="200" x2="98" y2="200" stroke="#2563eb" stroke-width="2"/>` + label(74, 214, 'PR 0.12 to 0.20 s', 'middle', 11);
+  s += `<line x1="98" y1="232" x2="130" y2="232" stroke="#16a34a" stroke-width="2"/>` + label(114, 246, 'QRS under 0.12 s', 'middle', 11);
+  s += `<line x1="130" y1="${base - 8}" x2="160" y2="${base - 8}" stroke="#ca8a04" stroke-width="2"/>` + label(205, 130, 'ST segment', 'start', 11);
+  // R-R
+  s += `<line x1="114" y1="30" x2="374" y2="30" stroke="#6b7280" stroke-dasharray="4 3"/>` + label(244, 26, 'R to R: 300 ÷ big boxes = rate', 'middle', 11);
+  s += label(300, 270, 'P: atria depolarize. QRS: ventricles depolarize. T: ventricles repolarize.', 'middle', 12);
+  s += label(300, 288, 'Small box 0.04 s; big box 0.20 s', 'middle', 11);
+  return `<svg viewBox="0 0 640 300" role="img" aria-label="Normal ECG waves and intervals on grid paper">${s}</svg>`;
+}
+
+function cardiacCycle() {
+  let s = '';
+  const X = (t) => 70 + t * 560; // t from 0 to 1 (one cycle)
+  // axes
+  s += line(70, 30, 70, 250) + line(70, 250, 630, 250);
+  s += label(40, 140, 'mmHg', 'middle', 11);
+  const Y = (p) => 250 - p * 1.7; // 0..120 mmHg
+  // aortic pressure
+  s += `<path d="M${X(0)} ${Y(80)} L${X(0.12)} ${Y(80)} Q ${X(0.25)} ${Y(122)} ${X(0.38)} ${Y(100)} L${X(0.4)} ${Y(94)} L${X(0.41)} ${Y(98)} Q ${X(0.7)} ${Y(88)} ${X(1)} ${Y(80)}" stroke="#dc2626" stroke-width="2.5" fill="none"/>`;
+  // LV pressure
+  s += `<path d="M${X(0)} ${Y(8)} L${X(0.05)} ${Y(12)} L${X(0.08)} ${Y(8)} Q ${X(0.1)} ${Y(40)} ${X(0.12)} ${Y(80)} Q ${X(0.25)} ${Y(125)} ${X(0.38)} ${Y(100)} Q ${X(0.43)} ${Y(30)} ${X(0.48)} ${Y(6)} L${X(1)} ${Y(8)}" stroke="#7c3aed" stroke-width="2.5" fill="none"/>`;
+  // LA pressure
+  s += `<path d="M${X(0)} ${Y(6)} L${X(0.05)} ${Y(12)} L${X(0.1)} ${Y(5)} Q ${X(0.3)} ${Y(10)} ${X(0.47)} ${Y(15)} L${X(0.55)} ${Y(6)} L${X(1)} ${Y(8)}" stroke="#2563eb" stroke-width="2" fill="none"/>`;
+  s += label(X(0.6), Y(92), 'Aortic pressure', 'start', 12) + label(X(0.26), Y(70), 'Left ventricle', 'middle', 12) + label(X(0.7), Y(20), 'Left atrium', 'start', 12);
+  // events
+  const ev = (t, txt, row) => `<line x1="${X(t)}" y1="30" x2="${X(t)}" y2="${256 + row * 24}" stroke="#9ca3af" stroke-dasharray="3 3"/>` + label(X(t), 270 + row * 24, txt, 'middle', 11);
+  s += ev(0.08, 'AV valves close (S1)', 0) + ev(0.12, 'Aortic valve opens', 1) + ev(0.4, 'Aortic valve closes (S2)', 0) + ev(0.48, 'AV valves open', 1);
+  s += label(X(0.25), 45, 'SYSTOLE', 'middle', 12) + label(X(0.74), 45, 'DIASTOLE (filling)', 'middle', 12);
+  s += label(X(0.03), 300, '', 'middle', 10);
+  return `<svg viewBox="0 0 660 305" role="img" aria-label="Pressures in the left atrium, left ventricle and aorta over one cardiac cycle with valve events">${s}</svg>`;
+}
+
 export const FIGURES = {
   membrane: { svg: membrane(), caption: 'The plasma membrane: a phospholipid bilayer with proteins, cholesterol and sugar chains (glycocalyx). Original diagram.' },
   tonicity: { svg: tonicity(), caption: 'What happens to a red blood cell in solutions of different tonicity. Arrows show net water movement. Original diagram.' },
@@ -1014,5 +1126,10 @@ export const FIGURES = {
   wbcTypes: { svg: wbcTypes(), caption: 'The five leukocytes as they look on a stained smear, most to least common. Original diagram, not to scale.' },
   coagulation: { svg: coagulation(), caption: 'Hemostasis in three steps, with a simplified coagulation cascade. Original diagram.' },
   bloodTypes: { svg: bloodTypes(), caption: 'ABO blood types: antigens on the red cell, antibodies in the plasma. Rh (D) is a separate antigen. Original diagram.' },
+  heart: { svg: heart(), caption: 'The four chambers, AV valves and great vessels. Blue arrows: oxygen-poor blood; red arrows: oxygen-rich blood. The pulmonary and aortic valves sit where the pulmonary trunk and aorta leave the ventricles. Original diagram, simplified.' },
+  coronary: { svg: coronary(), caption: 'Coronary arteries on the front of the heart. The circumflex wraps around to the back. Original diagram, simplified.' },
+  conduction: { svg: conduction(), caption: 'The cardiac conduction system with the intrinsic rate of each pacemaker site. Original diagram.' },
+  ecg: { svg: ecg(), caption: 'A normal ECG on standard paper (25 mm/s). Original diagram.' },
+  cardiacCycle: { svg: cardiacCycle(), caption: 'Left heart pressures through one cycle. Valves open and close where the pressure lines cross. Original diagram, simplified.' },
   dogma: { svg: dogma(), caption: 'The "central dogma": DNA makes RNA makes protein. Original diagram.' },
 };
