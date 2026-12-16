@@ -1,5 +1,5 @@
 // Offline support: cache the app shell and content, serve cache first, refresh in the background.
-const VERSION = 'ap-tutor-v23';
+const VERSION = 'ap-tutor-v24';
 const ASSETS = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'img/megan/wave.webp', 'img/megan/coffee.webp', 'img/megan/face.webp', 'img/megan/portrait.webp',
@@ -82,6 +82,13 @@ async function audio(request, url) {
   const cache = await caches.open(AUDIO_CACHE);
   const key = url.origin + url.pathname + url.search;
   let res = await cache.match(key);
+  const range = request.headers.get('range');
+  if (!res && range) {
+    // Not cached yet (long episodes are 10+ MB): stream from the network right away and
+    // save the whole file in the background so it plays offline next time.
+    fetch(key).then((full) => full.status === 200 && cache.put(key, full)).catch(() => {});
+    return fetch(request).catch(() => Response.error());
+  }
   if (!res) {
     try {
       res = await fetch(key);
@@ -89,7 +96,6 @@ async function audio(request, url) {
     if (res.status !== 200) return res;
     await cache.put(key, res.clone()).catch(() => {});
   }
-  const range = request.headers.get('range');
   if (!range) return res;
   const buf = await res.arrayBuffer();
   const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
@@ -97,6 +103,6 @@ async function audio(request, url) {
   const end = m[2] ? Math.min(Number(m[2]), buf.byteLength - 1) : buf.byteLength - 1;
   return new Response(buf.slice(start, end + 1), {
     status: 206,
-    headers: { 'Content-Type': 'audio/mpeg', 'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' },
+    headers: { 'Content-Type': res.headers.get('Content-Type') || (url.pathname.endsWith('.m4a') ? 'audio/mp4' : 'audio/mpeg'), 'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' },
   });
 }

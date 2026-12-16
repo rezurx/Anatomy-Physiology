@@ -153,6 +153,8 @@ WP.SLIDES.forEach((sl) => {
   if (!existsSync(new URL(`../${sl.src}`, import.meta.url))) fail(`slide ${sl.n}: missing ${sl.src}`);
   if (!WP.SLIDE_LESSONS[sl.lesson]) fail(`slide ${sl.n}: unknown lesson ${sl.lesson}`);
 });
+WP.COMIC.forEach((sl) => existsSync(new URL(`../${sl.src}`, import.meta.url)) || fail(`comic ${sl.n}: missing ${sl.src}`));
+WP.EPISODES.forEach((e) => { checkText('episode title', e.title); existsSync(new URL(`../${e.src}`, import.meta.url)) || fail(`episode missing ${e.src}`); });
 console.log(`Word parts: ${WP.PARTS.length} parts, ${WP.WORDS.length} example words, ${WP.SLIDES.length} slides.`);
 
 console.log(`Checked ${units} unit(s), ${sections} sections x 5 levels, ${cards} flashcards, ${questions} questions, ${terms} glossary terms.`);

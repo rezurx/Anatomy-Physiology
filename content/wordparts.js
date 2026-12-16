@@ -556,3 +556,15 @@ export const SLIDE_LESSONS = ['', 'The decoding toolkit', 'Prefixes: where and w
   'Suffixes: conditions', 'Suffixes: procedures and tests', 'Cells, tissues and skin', 'Bones, joints and muscles',
   'Nervous system and senses', 'Endocrine system', 'Blood and immunity', 'Heart and blood vessels', 'Respiratory system',
   'Digestive system', 'Urinary system and fluids', 'Reproductive system and development', 'Plurals and look-alikes'];
+
+// Comic-style deck from NotebookLM: the four-step decoding method, told as a story.
+export const COMIC = [
+  'Study lounge: why memorizing fails', 'Start at the caboose: the suffix', 'Prefix, root, and the combining vowel',
+  'Read it out loud: pericarditis', 'Try it yourself: hypoglycemia',
+].map((title, i) => ({ n: i + 1, title, src: `img/wordparts/comic-${i + 1}.webp` }));
+
+// Podcast-style episodes made in NotebookLM from the word-parts lessons.
+export const EPISODES = [
+  { title: 'How to Decode Medical Terminology', minutes: 22, src: 'audio/wordparts/episode-1.m4a' },
+  { title: 'How to Decode Medical Terms', minutes: 25, src: 'audio/wordparts/episode-2.m4a' },
+];

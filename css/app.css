@@ -324,3 +324,5 @@ details.card > summary { cursor: pointer; font-weight: 600; }
 .slide img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; touch-action: pan-y pinch-zoom; }
 .slide-nav { justify-content: space-between; align-items: center; }
 .slide-nav select { flex: 1; min-width: 0; max-width: 360px; font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: inherit; }
+.wp-episode { margin: 10px 0; }
+.wp-episode audio { display: block; width: 100%; margin-top: 6px; }

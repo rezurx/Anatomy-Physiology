@@ -5,7 +5,7 @@ import { FIGURES } from '../content/figures.js';
 import { PRACTICAL, practicalEntries } from '../content/practice/practical.js';
 import { CASES } from '../content/practice/cases.js';
 import { TEAS_EXTRA } from '../content/practice/teas.js';
-import { GROUPS, PARTS, WORDS, SLIDES, SLIDE_LESSONS, partByForm, wordsWith } from '../content/wordparts.js';
+import { GROUPS, PARTS, WORDS, SLIDES, SLIDE_LESSONS, COMIC, EPISODES, partByForm, wordsWith } from '../content/wordparts.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -206,7 +206,8 @@ const routes = [
   [/^#\/levels$/, viewLevels],
   [/^#\/wordparts$/, viewWordParts],
   [/^#\/wordparts\/(decode|build)$/, viewWordDrill],
-  [/^#\/wordparts\/slides(?:\/(\d+))?$/, viewSlides],
+  [/^#\/wordparts\/slides(?:\/(\d+))?$/, (n) => viewSlides(n, 'slides')],
+  [/^#\/wordparts\/comic(?:\/(\d+))?$/, (n) => viewSlides(n, 'comic')],
 ];
 
 function render() {
@@ -1185,9 +1186,16 @@ function viewWordParts() {
         <a class="btn primary" href="#/wordparts/decode">🔍 Decode It</a>
         <a class="btn primary" href="#/wordparts/build">🧱 Build It</a>
         <a class="btn" href="#/wordparts/slides/1">🖼️ Slide deck (${SLIDES.length})</a>
+        <a class="btn" href="#/wordparts/comic/1">💬 Comic: decode in 4 steps</a>
       </div>
       <p class="small muted">Decode It shows a word and you pick its meaning. Build It gives a meaning and you put the word together from tiles.</p>
     </section>
+    <h2>🎧 Listen</h2>
+    <div class="card">
+      <p class="small muted">Two-host podcast episodes on how medical words are built. Good for the car or the gym.</p>
+      ${EPISODES.map((e) => `<div class="wp-episode"><b>${esc(e.title)}</b> <span class="small muted">about ${e.minutes} min</span>
+        <audio controls preload="none" src="${e.src}"></audio></div>`).join('')}
+    </div>
     <h2>Flashcards</h2>
     <p class="small muted">Same spaced repetition as your lesson cards. Cards you have started show up in your daily Review. <a href="#/cards/wp-all">Mix all ${PARTS.length}</a></p>
     <div class="grid">${Object.keys(GROUPS).map(groupCard).join('')}</div>`;
@@ -1279,22 +1287,23 @@ function viewWordDrill(mode) {
   if ($('#wp-next')) $('#wp-next').onclick = () => { d.i++; d.checked = false; d.picked = null; d.built = []; viewWordDrill(mode); };
 }
 
-function viewSlides(n) {
-  const i = Math.min(Math.max(Number(n) || 1, 1), SLIDES.length) - 1;
-  const sl = SLIDES[i];
-  const go = (k) => { location.hash = `#/wordparts/slides/${k}`; };
+function viewSlides(n, deck = 'slides') {
+  const list = deck === 'comic' ? COMIC : SLIDES;
+  const i = Math.min(Math.max(Number(n) || 1, 1), list.length) - 1;
+  const sl = list[i];
+  const go = (k) => { location.hash = `#/wordparts/${deck}/${k}`; };
   main.innerHTML = `
-    <p class="crumbs"><a href="#/wordparts">Word Parts</a> · Slide ${sl.n} of ${SLIDES.length} · Lesson ${sl.lesson}: ${esc(SLIDE_LESSONS[sl.lesson])}</p>
+    <p class="crumbs"><a href="#/wordparts">Word Parts</a> · ${deck === 'comic' ? 'Comic' : 'Slide'} ${sl.n} of ${list.length}${sl.lesson ? ` · Lesson ${sl.lesson}: ${esc(SLIDE_LESSONS[sl.lesson])}` : ''}</p>
     <h1 class="slide-title">${esc(sl.title)}</h1>
     <figure class="slide"><img id="slide-img" src="${sl.src}" alt="Slide ${sl.n}: ${esc(sl.title)}" width="1600" height="900" decoding="async"></figure>
     <p class="small" style="margin-top:-4px"><a href="${sl.src}" target="_blank" rel="noopener">Open full size</a> · or turn your phone sideways for a bigger view.</p>
     <div class="row slide-nav">
       <button class="btn" id="sl-prev" ${i === 0 ? 'disabled' : ''}>← Previous</button>
-      <select id="sl-jump" aria-label="Jump to slide">${SLIDES.map((s) => `<option value="${s.n}" ${s.n === sl.n ? 'selected' : ''}>${s.n}. ${esc(s.title)}</option>`).join('')}</select>
-      <button class="btn primary" id="sl-next" ${i === SLIDES.length - 1 ? 'disabled' : ''}>Next →</button>
+      <select id="sl-jump" aria-label="Jump to slide">${list.map((s) => `<option value="${s.n}" ${s.n === sl.n ? 'selected' : ''}>${s.n}. ${esc(s.title)}</option>`).join('')}</select>
+      <button class="btn primary" id="sl-next" ${i === list.length - 1 ? 'disabled' : ''}>Next →</button>
     </div>
     <p class="small muted">Tip: swipe the slide or use the arrow keys. Pinch to zoom on a phone.</p>`;
-  if (i + 1 < SLIDES.length) new Image().src = SLIDES[i + 1].src; // preload the next slide
+  if (i + 1 < list.length) new Image().src = list[i + 1].src; // preload the next slide
   $('#sl-prev').onclick = () => go(i);
   $('#sl-next').onclick = () => go(i + 2);
   $('#sl-jump').onchange = (e) => go(e.target.value);
@@ -1304,16 +1313,17 @@ function viewSlides(n) {
   img.addEventListener('touchend', (e) => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 50) go(dx < 0 ? Math.min(i + 2, SLIDES.length) : Math.max(i, 1));
+    if (Math.abs(dx) > 50) go(dx < 0 ? Math.min(i + 2, list.length) : Math.max(i, 1));
     x0 = null;
   });
 }
 document.addEventListener('keydown', (e) => {
-  const m = location.hash.match(/^#\/wordparts\/slides(?:\/(\d+))?$/);
+  const m = location.hash.match(/^#\/wordparts\/(slides|comic)(?:\/(\d+))?$/);
   if (!m || e.target.closest('input, select, textarea')) return;
-  const n = Number(m[1]) || 1;
-  if (e.key === 'ArrowRight' && n < SLIDES.length) location.hash = `#/wordparts/slides/${n + 1}`;
-  if (e.key === 'ArrowLeft' && n > 1) location.hash = `#/wordparts/slides/${n - 1}`;
+  const n = Number(m[2]) || 1;
+  const len = m[1] === 'comic' ? COMIC.length : SLIDES.length;
+  if (e.key === 'ArrowRight' && n < len) location.hash = `#/wordparts/${m[1]}/${n + 1}`;
+  if (e.key === 'ArrowLeft' && n > 1) location.hash = `#/wordparts/${m[1]}/${n - 1}`;
 });
 
 function viewLevels() {
