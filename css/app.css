@@ -306,3 +306,23 @@ details.card > summary { cursor: pointer; font-weight: 600; }
 .lab-fig.zoom { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .lab-fig.zoom .diagram { width: 200%; max-width: none; }
 .lab-fig.zoom .diagram svg { width: 100%; }
+
+/* ---- Word parts ---- */
+.wp-word { font-size: 1.8rem; font-weight: 800; text-align: center; margin: 8px 0; word-break: break-word; }
+.wp-meaning { font-size: 1.2rem; font-weight: 700; text-align: center; margin: 8px 0 14px; }
+.wp-ex { margin-top: 10px; }
+.wp-break { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 6px; }
+.wp-piece { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 10px; border-radius: 10px; background: var(--surface-2); min-width: 64px; }
+.wp-plus { font-weight: 700; color: var(--muted); }
+.wp-answer { min-height: 52px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; padding: 8px; border: 2px dashed var(--line); border-radius: 12px; margin-bottom: 12px; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
+.tile { font: inherit; font-weight: 700; font-size: 1.05rem; padding: 8px 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: inherit; cursor: pointer; min-height: 44px; }
+.tile.on { border-color: var(--brand); background: var(--surface-2); }
+.tile:disabled { cursor: default; opacity: .85; }
+.slide-title { font-size: 1.2rem; margin: 4px 0 10px; }
+.slide { margin: 0 0 12px; }
+.slide img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; touch-action: pan-y pinch-zoom; }
+.slide-nav { justify-content: space-between; align-items: center; }
+.slide-nav select { flex: 1; min-width: 0; max-width: 360px; font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: inherit; }
+.wp-episode { margin: 10px 0; }
+.wp-episode audio { display: block; width: 100%; margin-top: 6px; }

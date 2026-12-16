@@ -121,6 +121,42 @@ const teasCount = (t) => TEAS_EXTRA.filter((q) => q.topic === t).length;
 if (teasCount('bio') < 10 || teasCount('chem') < 9 || teasCount('sci') < 9) fail('teas: not enough questions for a mock exam');
 console.log(`Practice: ${Object.keys(PRACTICAL).length} lab diagrams (${pins} pins), ${CASES.length} cases, ${TEAS_EXTRA.length} TEAS extra questions.`);
 
+// ---- Word parts drill and slide deck ----
+const WP = await import('../content/wordparts.js');
+const { existsSync } = await import('node:fs');
+const wpIds = new Set();
+const wpForms = new Set();
+for (const p of WP.PARTS) {
+  if (wpIds.has(p.id)) fail(`wordparts: duplicate id ${p.id}`);
+  if (wpForms.has(p.form)) fail(`wordparts: duplicate form ${p.form}`);
+  wpIds.add(p.id); wpForms.add(p.form);
+  if (!WP.GROUPS[p.group]) fail(`wordparts ${p.form}: unknown group ${p.group}`);
+  if (p.kind === 'prefix' && p.group !== 'prefix') fail(`wordparts ${p.form}: prefix outside the prefix group`);
+  if (p.kind === 'suffix' && p.group !== 'suffix') fail(`wordparts ${p.form}: suffix outside the suffix group`);
+  if (p.kind === 'root' && !/^[a-z]+\/[a-z]+$/.test(p.form)) fail(`wordparts ${p.form}: root should look like cardi/o`);
+  checkText(`wordparts ${p.form}`, p.meaning);
+  if (!WP.wordsWith(p.form).length) fail(`wordparts ${p.form}: no example word`);
+}
+const wpWords = new Set();
+for (const w of WP.WORDS) {
+  if (wpWords.has(w.word)) fail(`wordparts: duplicate word ${w.word}`);
+  wpWords.add(w.word);
+  if (!/^[a-z]+$/.test(w.word)) fail(`wordparts ${w.word}: letters only`);
+  if (w.pieces.length !== w.forms.length) fail(`wordparts ${w.word}: ${w.pieces.length} pieces but ${w.forms.length} part refs`);
+  if (w.pieces.some((pc) => !pc)) fail(`wordparts ${w.word}: empty piece`);
+  w.forms.forEach((f) => f && !WP.partByForm[f] && fail(`wordparts ${w.word}: unknown part ${f}`));
+  checkText(`wordparts ${w.word}`, w.meaning);
+}
+if (WP.WORDS.filter((w) => w.forms.filter(Boolean).length >= 2).length < 40) fail('wordparts: not enough drill words');
+WP.SLIDES.forEach((sl) => {
+  checkText(`slide ${sl.n}`, sl.title);
+  if (!existsSync(new URL(`../${sl.src}`, import.meta.url))) fail(`slide ${sl.n}: missing ${sl.src}`);
+  if (!WP.SLIDE_LESSONS[sl.lesson]) fail(`slide ${sl.n}: unknown lesson ${sl.lesson}`);
+});
+WP.COMIC.forEach((sl) => existsSync(new URL(`../${sl.src}`, import.meta.url)) || fail(`comic ${sl.n}: missing ${sl.src}`));
+WP.EPISODES.forEach((e) => { checkText('episode title', e.title); existsSync(new URL(`../${e.src}`, import.meta.url)) || fail(`episode missing ${e.src}`); });
+console.log(`Word parts: ${WP.PARTS.length} parts, ${WP.WORDS.length} example words, ${WP.SLIDES.length} slides.`);
+
 console.log(`Checked ${units} unit(s), ${sections} sections x 5 levels, ${cards} flashcards, ${questions} questions, ${terms} glossary terms.`);
 if (errors) { console.error(`${errors} problem(s) found.`); process.exit(1); }
 console.log('✔ Content OK');
