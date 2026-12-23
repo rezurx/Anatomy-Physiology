@@ -157,6 +157,41 @@ WP.COMIC.forEach((sl) => existsSync(new URL(`../${sl.src}`, import.meta.url)) ||
 WP.EPISODES.forEach((e) => { checkText('episode title', e.title); existsSync(new URL(`../${e.src}`, import.meta.url)) || fail(`episode missing ${e.src}`); });
 console.log(`Word parts: ${WP.PARTS.length} parts, ${WP.WORDS.length} example words, ${WP.SLIDES.length} slides.`);
 
+// Word lessons and the Word Map
+const { WORD_LESSONS } = await import('../content/wordlessons.js');
+const { WORD_MAP, mapBranches } = await import('../content/wordmap.js');
+const onDisk = (where, src) => existsSync(new URL(`../${src}`, import.meta.url)) || fail(`${where}: missing ${src}`);
+const wlUnitIds = new Set(COURSES.flatMap((c) => c.units.map((u) => u.id)));
+const lessonKeys = new Set(COURSES.flatMap((c) => c.units.flatMap((u) => (u.data?.lessons || []).map((l) => `${u.id}/${l.id}`))));
+if (WORD_LESSONS.length !== 17) fail(`word lessons: expected 17, found ${WORD_LESSONS.length}`);
+for (const l of WORD_LESSONS) {
+  const at = `word lesson ${l.n}`;
+  [l.title, l.goal, ...l.points].forEach((t) => checkText(at, t));
+  l.units.forEach((u) => wlUnitIds.has(u) || fail(`${at}: unknown unit ${u}`));
+  l.comic.pages.forEach((p) => { checkText(`${at} comic`, p.title); if (p.fix) checkText(`${at} comic fix`, p.fix); onDisk(at, p.src); });
+  if (!l.audio) fail(`${at}: no podcast`);
+  else {
+    onDisk(at, l.audio.src);
+    if (l.audio.chapters.length < 2) fail(`${at}: needs podcast chapters`);
+    l.audio.chapters.forEach(([t, title], i) => { checkText(`${at} chapter`, title); if (i ? t <= l.audio.chapters[i - 1][0] : t !== 0) fail(`${at}: chapter times out of order`); if (t >= l.audio.minutes * 60) fail(`${at}: chapter past the end`); });
+    l.audio.fix.forEach((t) => checkText(`${at} podcast fix`, t));
+  }
+  if (l.video) { onDisk(at, l.video.src); onDisk(at, l.video.poster); l.video.fix.forEach((t) => checkText(`${at} video fix`, t)); if (!lessonKeys.has(l.video.lesson)) fail(`${at}: video points at unknown lesson ${l.video.lesson}`); }
+  if (l.check.length !== 5) fail(`${at}: needs 5 check questions`);
+  for (const [stem, answer, wrong, why] of l.check) {
+    [stem, answer, ...wrong, why].forEach((t) => checkText(`${at} check`, t));
+    if (wrong.length !== 3 || new Set([answer, ...wrong]).size !== 4) fail(`${at}: "${stem}" needs 4 different choices`);
+  }
+}
+const mapped = new Set();
+for (const g of mapBranches()) {
+  checkText('word map', g.title);
+  if (!WORD_LESSONS[g.lesson]) fail(`word map ${g.title}: unknown lesson ${g.lesson}`);
+  g.items.forEach(([forms, meaning]) => { checkText(`word map ${g.title}`, meaning); (forms || []).forEach((f) => (WP.partByForm[f] ? mapped.add(f) : fail(`word map ${g.title}: unknown part ${f}`))); });
+}
+WP.PARTS.forEach((p) => mapped.has(p.form) || fail(`word map: ${p.form} is not on the map`));
+console.log(`Word lessons: ${WORD_LESSONS.length} lessons, ${WORD_LESSONS.reduce((n, l) => n + l.comic.pages.length, 0)} comic pages; map "${WORD_MAP.title}" covers ${mapped.size} parts.`);
+
 console.log(`Checked ${units} unit(s), ${sections} sections x 5 levels, ${cards} flashcards, ${questions} questions, ${terms} glossary terms.`);
 if (errors) { console.error(`${errors} problem(s) found.`); process.exit(1); }
 console.log('✔ Content OK');

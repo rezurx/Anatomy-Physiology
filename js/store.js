@@ -13,6 +13,7 @@ const defaults = () => ({
   questions: {},  // questionId -> { right, wrong, last, lastCorrect }
   lessons: {},    // lessonId -> { opened, completed }
   quizzes: [],    // [{ at, scope, score, total }]
+  media: {},      // audio src -> seconds into it, so podcasts pick up where she stopped
 });
 
 let state = load();
@@ -45,6 +46,10 @@ export function markLesson(id, field) {
   if (!l[field]) { l[field] = Date.now(); save(); }
 }
 export const lessonState = (id) => state.lessons[id] || {};
+
+// ---- Podcast position ----
+export const mediaPos = (src) => state.media[src] || 0;
+export function setMediaPos(src, t) { if (mediaPos(src) !== t) { state.media[src] = t; save(); } }
 
 // ---- Flashcards ----
 export function cardState(id) { return state.cards[id]; }
