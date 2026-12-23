@@ -402,3 +402,7 @@ button.node:hover { border-color: var(--brand); }
 .map .leaf-more li::before, .map .leaf-more li::after { display: none; }
 .map.hide .leaf-btn[aria-expanded="false"] .leaf-mean { display: none; }
 @media (min-width: 900px) { .map .leaf { display: inline-block; vertical-align: top; } .map ul:has(> .leaf) { display: flex; flex-wrap: wrap; gap: 0 14px; } .map ul > .leaf { padding-left: 0; } .map ul > .leaf::before, .map ul > .leaf::after { display: none; } .map ul:has(> .leaf) { border-left: 2px solid var(--line); padding-left: 16px; } }
+
+/* Connect another device */
+.sync-qr { width: min(260px, 100%); margin: 12px 0; background: #fff; border-radius: 12px; }
+.sync-qr svg { display: block; width: 100%; height: auto; }

@@ -1,5 +1,6 @@
 import { LEVELS, COURSES, TEXTBOOKS, allUnits, findUnit, findLesson, readyUnits, unitCards, unitQuestions, everyCard, everyQuestion } from './catalog.js';
 import * as store from './store.js';
+import * as sync from './sync.js';
 import * as speech from './speech.js';
 import { FIGURES } from '../content/figures.js';
 import { PRACTICAL, practicalEntries } from '../content/practice/practical.js';
@@ -207,6 +208,7 @@ const routes = [
   [/^#\/exams$/, viewExams],
   [/^#\/exam\/run$/, viewExamRun],
   [/^#\/settings$/, viewSettings],
+  [/^#\/connect(?:\/([\w-]+))?$/, viewConnect],
   [/^#\/levels$/, viewLevels],
   [/^#\/wordparts$/, viewWordParts],
   [/^#\/wordparts\/(decode|build)(?:\/(\d+))?$/, viewWordDrill],
@@ -234,7 +236,7 @@ function highlightTab(hash) {
   const tab = hash.startsWith('#/review') || hash.startsWith('#/cards') ? 'review'
     : hash.startsWith('#/quiz') || hash.startsWith('#/practical') || hash.startsWith('#/case') || hash.startsWith('#/exam') ? 'quiz'
     : hash.startsWith('#/search') || hash.startsWith('#/glossary') ? 'search'
-    : hash.startsWith('#/settings') || hash.startsWith('#/levels') ? 'settings' : 'home';
+    : hash.startsWith('#/settings') || hash.startsWith('#/connect') || hash.startsWith('#/levels') ? 'settings' : 'home';
   $$('.tabbar a').forEach((a) => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
 }
 
@@ -1359,7 +1361,8 @@ function viewSettings() {
     ${roadHTML()}
     <div class="card"><h3>My progress</h3>
       ${units.map((u) => `<p><b>${esc(u.title)}</b>: ${pct(unitMastery(u))}% mastered<div class="meter"><i style="width:${pct(unitMastery(u))}%"></i></div></p>`).join('')}
-      <p class="small muted">Progress is saved on this device. Use Backup below to move it to another device.</p></div>
+      <p class="small muted">${sync.isOn() ? 'Progress is saved here and shared with your other devices.' : 'Progress is saved on this device only.'}</p></div>
+    ${syncHTML()}
     ${weakAreasHTML()}
     <div class="card"><h3>About me</h3>
       <div class="field"><label for="s-name">My name (for greetings)</label><input type="text" id="s-name" maxlength="30" value="${esc(s.name || '')}" autocomplete="given-name"></div>
@@ -1384,8 +1387,8 @@ function viewSettings() {
         <input type="range" id="s-rate" min="0.6" max="1.8" step="0.1" value="${s.rate}" style="width:100%"></div>
       <button class="btn" id="s-test">🔊 Test voice</button>` : '<p>Your browser does not support read-aloud. Try Chrome, Edge or Safari.</p>'}
     </div>
-    <div class="card"><h3>Backup and devices</h3>
-      <p class="small muted">Save a backup file, then open it on your phone, tablet or other computer to continue where you left off.</p>
+    <div class="card"><h3>Backup</h3>
+      <p class="small muted">Save a copy of your progress as a file, or load one you saved earlier.${sync.isOn() ? ' Your devices are connected, so a loaded backup or a reset reaches all of them.' : ''}</p>
       <div class="row"><button class="btn" id="s-export">⬇ Save backup</button>
       <label class="btn">⬆ Load backup<input type="file" id="s-import" accept="application/json,.json" hidden></label>
       <button class="btn" id="s-reset">Reset progress</button></div>
@@ -1404,6 +1407,7 @@ function viewSettings() {
     $('#s-rate').oninput = (e) => { store.setSetting('rate', Number(e.target.value)); $('#rate-val').textContent = e.target.value + 'x'; applySettings(); };
     $('#s-test').onclick = () => speech.speak([{ id: 't', label: 'Test', text: 'Osmosis is the diffusion of water across a selectively permeable membrane.' }]);
   }
+  wireSync();
   $('#s-export').onclick = () => {
     const blob = new Blob([store.exportData()], { type: 'application/json' });
     const a = document.createElement('a');
@@ -1421,8 +1425,121 @@ function viewSettings() {
   $('#s-reset').onclick = () => {
     const b = $('#s-reset');
     if (b.dataset.confirm) { store.resetAll(); toast('Progress reset.'); render(); }
-    else { b.dataset.confirm = '1'; b.textContent = 'Tap again to confirm reset'; }
+    else { b.dataset.confirm = '1'; b.textContent = 'Tap again to reset' + (sync.isOn() ? ' all devices' : ''); }
   };
+}
+
+// ---------- Progress on every device ----------
+function syncLine() {
+  const st = sync.getStatus();
+  if (st.state === 'syncing') return 'Syncing now…';
+  if (st.message) return `${st.state === 'auth' ? '⚠️ ' : ''}${esc(st.message)}`;
+  const min = Math.round((Date.now() - st.last) / 60000);
+  return `✓ Up to date. Last synced ${!st.last || min < 1 ? 'just now' : min < 60 ? `${min} minute${min > 1 ? 's' : ''} ago` : new Date(st.last).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.`;
+}
+
+function syncHTML() {
+  if (sync.isOn()) return `<div class="card" id="sync-card"><h3>🔄 My devices</h3>
+      <p id="sync-line" role="status">${syncLine()}</p>
+      <div class="row"><button class="btn primary" id="sync-add">Add another device</button>
+      <button class="btn" id="sync-now">Sync now</button>
+      <button class="btn" id="sync-off">Disconnect this device</button></div>
+      <div id="sync-share"></div></div>`;
+  return `<div class="card" id="sync-card"><h3>🔄 My devices</h3>
+      <p>Connect your phone, tablet and computers once, and your progress follows you.</p>
+      <div class="field"><label for="sync-code">Paste the link or code from a connected device</label>
+        <input type="text" id="sync-code" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <button class="btn primary" id="sync-join">Connect</button>
+      <details><summary>First-time setup</summary>
+        <p class="small muted">Only needed once, for the first device. It uses a private GitHub repository to hold the progress. <a href="https://github.com/rezurx/Anatomy-Physiology/blob/main/SYNC.md" target="_blank" rel="noopener">See the steps</a>.</p>
+        <div class="field"><label for="sync-repo">Private repository (owner/name)</label><input type="text" id="sync-repo" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="sync-token">Key (GitHub token)</label><input type="password" id="sync-token" autocomplete="off"></div>
+        <button class="btn" id="sync-setup">Set up</button></details>
+      <p id="sync-line" class="small" role="status"></p></div>`;
+}
+
+async function connectWith(details, button) {
+  button.disabled = true;
+  $('#sync-line').textContent = 'Connecting…';
+  try {
+    await sync.connect(details);
+    toast('Connected. Your progress is in step.');
+    location.hash === '#/settings' ? render() : (location.hash = '#/settings');
+  } catch (err) {
+    button.disabled = false;
+    if ($('#sync-line')) $('#sync-line').textContent = err.message;
+  }
+}
+
+function wireSync() {
+  if (!sync.isOn()) {
+    $('#sync-join').onclick = (e) => {
+      const details = sync.readCode($('#sync-code').value);
+      if (details) connectWith(details, e.target);
+      else $('#sync-line').textContent = 'That code does not look right. Copy the whole link and try again.';
+    };
+    $('#sync-setup').onclick = (e) => {
+      const repo = sync.cleanRepo($('#sync-repo').value), token = $('#sync-token').value.trim();
+      if (repo && token) connectWith({ repo, token }, e.target);
+      else $('#sync-line').textContent = 'Fill in the repository as owner/name, and the key.';
+    };
+    return;
+  }
+  $('#sync-now').onclick = () => sync.syncNow();
+  $('#sync-off').onclick = (e) => {
+    if (e.target.dataset.confirm) { sync.disconnect(); toast('Disconnected. Progress stays on this device.'); render(); }
+    else { e.target.dataset.confirm = '1'; e.target.textContent = 'Tap again to disconnect'; }
+  };
+  $('#sync-add').onclick = showSyncCode;
+}
+
+async function showSyncCode() {
+  const link = `${location.origin}${location.pathname}#/connect/${sync.makeCode()}`;
+  const box = $('#sync-share');
+  box.innerHTML = `<p>Scan this with the other device's camera, or send yourself the link and open it there.</p>
+    <div class="sync-qr"></div>
+    <div class="row"><button class="btn" id="sync-copy">Copy link</button>${navigator.share ? '<button class="btn" id="sync-send">Send link</button>' : ''}</div>
+    <p class="small muted">On iPhone or iPad, if you open the tutor from a home screen icon, copy the link and paste it in the app under Me instead. Only share this with yourself: anyone who has it can see and change your progress.</p>`;
+  $('#sync-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(link); toast('Link copied.'); } catch { toast('Could not copy. Scan the square instead.'); }
+  };
+  if (navigator.share) $('#sync-send').onclick = () => navigator.share({ title: 'Connect A&P Tutor', url: link }).catch(() => {});
+  try {
+    const { qrcode } = await import('./vendor/qrcode.js');
+    const qr = qrcode(0, 'L');
+    qr.addData(link);
+    qr.make();
+    const target = $('.sync-qr', box);
+    if (target) target.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true, alt: 'Code to connect another device' });
+  } catch { /* the link still works */ }
+}
+
+// Opened from a link or QR code. The key is taken out of the address bar and history right away.
+let pendingCode = null;
+function viewConnect(code) {
+  if (code) { pendingCode = sync.readCode(code); history.replaceState(null, '', '#/connect'); }
+  if (!pendingCode) {
+    main.innerHTML = `<h1>Connect this device</h1><div class="card"><p>This link is incomplete or was already used on this page. Open it again, or paste it under Me.</p><a class="btn primary" href="#/settings">Go to Me</a></div>`;
+    return;
+  }
+  main.innerHTML = `<h1>Connect this device</h1>
+    <div class="card"><p>Your progress here will be combined with your other devices. Nothing is lost on either side.</p>
+      <button class="btn primary" id="connect-go">Connect this device</button>
+      <p id="sync-line" class="small" role="status"></p></div>`;
+  $('#connect-go').onclick = (e) => connectWith(pendingCode, e.target);
+}
+
+// Screens that only show progress can redraw when another device's work arrives.
+// Lessons, cards and quizzes in use are left alone; they read fresh progress as she goes.
+const REDRAW = /^(#\/?|#\/(unit\/[\w-]+|review|cases|exams|wordparts|settings))?$/;
+let warned = false;
+function onSync(st) {
+  if (st.changed) { applySettings(); updateBadge(); }
+  const typing = document.activeElement?.matches('input, select, textarea');
+  const sharing = $('#sync-share')?.childElementCount;
+  if (st.changed && REDRAW.test(location.hash) && !typing && !sharing) render();
+  else if (sync.isOn() && $('#sync-line')) $('#sync-line').innerHTML = syncLine();
+  if (st.state === 'auth' && !warned) { warned = true; toast('Your devices stopped syncing. See Me.'); }
 }
 
 // Voices load asynchronously in some browsers.
@@ -1433,6 +1550,7 @@ if (speech.supported && 'onvoiceschanged' in speechSynthesis) {
 // ---------- Boot ----------
 applySettings();
 render();
+sync.start(onSync);
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => reg.update()).catch(() => {});
