@@ -1,10 +1,10 @@
 // Offline support: cache the app shell and content, serve cache first, refresh in the background.
-const VERSION = 'ap-tutor-v24';
+const VERSION = 'ap-tutor-v25';
 const ASSETS = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'img/megan/wave.webp', 'img/megan/coffee.webp', 'img/megan/face.webp', 'img/megan/portrait.webp',
-  'js/app.js', 'js/store.js', 'js/speech.js', 'js/catalog.js',
-  'content/figures.js', 'content/practice/practical.js', 'content/practice/cases.js', 'content/practice/teas.js', 'content/wordparts.js', 'content/cells.js',
+  'js/app.js', 'js/store.js', 'js/speech.js', 'js/catalog.js', 'js/words.js',
+  'content/figures.js', 'content/practice/practical.js', 'content/practice/cases.js', 'content/practice/teas.js', 'content/wordparts.js', 'content/wordlessons.js', 'content/wordmap.js', 'content/cells.js',
   'content/cells/membrane.js', 'content/cells/transport.js', 'content/cells/organelles.js', 'content/cells/nucleus.js',
   'content/cells/protein-synthesis.js', 'content/cells/cell-cycle.js', 'content/cells/questions.js',
   'content/cells/glossary.js', 'content/cells/spicy.js',
@@ -55,7 +55,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   const url = new URL(e.request.url);
-  if (url.pathname.includes('/audio/')) { e.respondWith(audio(e.request, url)); return; }
+  if (url.pathname.includes('/audio/') || url.pathname.includes('/video/')) { e.respondWith(audio(e.request, url)); return; }
   // Pictures rarely change: serve them from the cache first. Everything else (pages, code, lessons)
   // goes to the network first so updates show up on the next open, and falls back to the cache offline.
   const cacheFirst = url.pathname.includes('/img/') || url.pathname.includes('/icons/');
@@ -77,6 +77,7 @@ self.addEventListener('fetch', (e) => {
 // Pronunciation clips: cache whole files on first play (kept across app updates), and answer
 // Safari's byte-range requests with a 206 so audio plays offline on iPhone.
 const AUDIO_CACHE = 'ap-tutor-audio';
+const saving = new Set();
 async function audio(request, url) {
   if (url.pathname.endsWith('.json')) return fetch(request).catch(() => caches.match(request, { ignoreSearch: true }).then((r) => r || Response.error()));
   const cache = await caches.open(AUDIO_CACHE);
@@ -86,8 +87,14 @@ async function audio(request, url) {
   if (!res && range) {
     // Not cached yet (long episodes are 10+ MB): stream from the network right away and
     // save the whole file in the background so it plays offline next time.
-    fetch(key).then((full) => full.status === 200 && cache.put(key, full)).catch(() => {});
-    return fetch(request).catch(() => Response.error());
+    // One download per file, even though the player sends several range requests.
+    if (!saving.has(key)) {
+      saving.add(key);
+      fetch(key).then((full) => full.status === 200 && cache.put(key, full)).catch(() => {}).finally(() => saving.delete(key));
+    }
+    // Rebuild the response so it matches the ones served from the cache below. Chrome stops a
+    // player with an error if some ranges come straight from the network and later ones do not.
+    return fetch(request).then((r) => new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers })).catch(() => Response.error());
   }
   if (!res) {
     try {

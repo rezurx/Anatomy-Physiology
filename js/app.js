@@ -5,6 +5,8 @@ import { FIGURES } from '../content/figures.js';
 import { PRACTICAL, practicalEntries } from '../content/practice/practical.js';
 import { CASES } from '../content/practice/cases.js';
 import { TEAS_EXTRA } from '../content/practice/teas.js';
+import { WORD_LESSONS, lessonsForUnit } from '../content/wordlessons.js';
+import { createWordViews } from './words.js';
 import { GROUPS, PARTS, WORDS, SLIDES, SLIDE_LESSONS, COMIC, EPISODES, partByForm, wordsWith } from '../content/wordparts.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -152,7 +154,7 @@ let studySecs = Number(sessionStorage.getItem('ap-study-secs') || 0);
 setInterval(() => {
   if (document.hidden || !store.getSettings().breaks) return;
   const h = location.hash;
-  if (!(h.startsWith('#/lesson') || h.startsWith('#/cards') || h.startsWith('#/review/cards') || h.startsWith('#/quiz/run') || h.startsWith('#/practical/run') || h.startsWith('#/case/'))) return;
+  if (!(h.startsWith('#/lesson') || h.startsWith('#/wordparts/lesson') || h.startsWith('#/cards') || h.startsWith('#/review/cards') || h.startsWith('#/quiz/run') || h.startsWith('#/practical/run') || h.startsWith('#/case/'))) return;
   studySecs += 15;
   sessionStorage.setItem('ap-study-secs', studySecs);
   if (studySecs >= BREAK_MIN * 60 && !document.querySelector('.break-card')) { studySecs = 0; sessionStorage.setItem('ap-study-secs', 0); showBreak(); }
@@ -184,6 +186,8 @@ document.addEventListener('click', (e) => {
   if (say) { e.preventDefault(); e.stopPropagation(); sayTerm(say.dataset.say); }
 });
 
+const wordViews = createWordViews({ main, esc, sayBtn, shuffle, toast });
+
 // ---------- Router ----------
 const routes = [
   [/^#?\/?$/, viewHome],
@@ -205,7 +209,9 @@ const routes = [
   [/^#\/settings$/, viewSettings],
   [/^#\/levels$/, viewLevels],
   [/^#\/wordparts$/, viewWordParts],
-  [/^#\/wordparts\/(decode|build)$/, viewWordDrill],
+  [/^#\/wordparts\/(decode|build)(?:\/(\d+))?$/, viewWordDrill],
+  [/^#\/wordparts\/lesson\/(\d+)$/, wordViews.viewWordLesson],
+  [/^#\/wordparts\/map$/, wordViews.viewWordMap],
   [/^#\/wordparts\/slides(?:\/(\d+))?$/, (n) => viewSlides(n, 'slides')],
   [/^#\/wordparts\/comic(?:\/(\d+))?$/, (n) => viewSlides(n, 'comic')],
 ];
@@ -319,6 +325,8 @@ function viewUnit(id) {
       <a class="btn" href="#/quiz?unit=${u.id}" data-quiz-unit="${u.id}">✅ Unit quiz</a>
       <a class="btn" href="#/glossary/${u.id}">🔊 Terms &amp; pronunciation</a>
     </div>
+    ${lessonsForUnit(u.id).map((l) => `<a class="word-lesson" href="#/wordparts/lesson/${l.n}"><img src="${l.comic.pages[0].src}" alt="" loading="lazy" decoding="async" width="160" height="90">
+      <span><b>🧩 Start with the words</b><span class="small muted">${esc(l.title)}: a comic, a podcast and a quick check for this unit's vocabulary.</span></span><span class="wl-state">→</span></a>`).join('')}
     <h2>Lessons</h2>
     <ol class="lesson-list">
       ${u.data.lessons.map((l, i) => {
@@ -391,6 +399,7 @@ function viewLesson(unitId, lessonId) {
       <table><tr><th>Term</th><th>Say it</th><th></th></tr>
       ${terms.map((g) => `<tr><td><b>${esc(g.term)}</b><br><span class="small muted">${esc(g.def)}</span></td><td>${esc(g.say)}${g.parts ? `<br><span class="small muted">${esc(g.parts)}</span>` : ''}</td><td>${sayBtn(g.term)}</td></tr>`).join('')}
       </table></details>` : ''}
+    ${WORD_LESSONS.filter((l) => l.video?.lesson === `${unit.id}/${lesson.id}`).map((l) => `<a class="word-lesson" href="#/wordparts/lesson/${l.n}"><img src="${l.video.poster}" alt="" loading="lazy" decoding="async" width="160" height="90"><span><b>🎬 Watch: ${esc(l.video.title)}</b><span class="small muted">${esc(l.video.length)} video, in the word lesson "${esc(l.title)}".</span></span><span class="wl-state">→</span></a>`).join('')}
     <div id="sections">${lesson.sections.map((s) => sectionHTML(unit, lesson, s)).join('')}</div>
     <div class="card">
       <div class="row">
@@ -448,11 +457,11 @@ function viewCards(unitId, lessonId) {
   const key = `${unitId}/${lessonId || ''}`;
   if (!cardSession || cardSession.key !== key) cardSession = { key, ...buildCardDeck(unitId, lessonId) };
   const s = cardSession;
-  const title = unitId === 'all' ? 'Review: due cards' : unitId.startsWith('wp-') ? `Word parts: ${unitId === 'wp-all' ? 'all' : GROUPS[unitId.slice(3)]?.title}` : lessonId ? findLesson(unitId, lessonId).lesson.title : findUnit(unitId).title;
+  const title = unitId === 'all' ? 'Review: due cards' : unitId.startsWith('wp-') ? `Word parts: ${unitId === 'wp-all' ? 'all' : wpLesson(unitId.slice(3))?.title || GROUPS[unitId.slice(3)]?.title}` : lessonId ? findLesson(unitId, lessonId).lesson.title : findUnit(unitId).title;
   if (s.i >= s.deck.length) {
     main.innerHTML = `<h1>🃏 Done!</h1><div class="card"><p>You reviewed <b>${s.done}</b> card${s.done === 1 ? '' : 's'}.</p>
       <p class="muted">Cards you knew well will come back in a few days; cards you missed come back sooner. That spacing is what makes it stick.</p>
-      <div class="row"><button class="btn primary" id="again">Practice again</button>${unitId.startsWith('wp-') ? '<a class="btn" href="#/wordparts">Word Parts</a>' : ''}<a class="btn" href="#/">Home</a></div></div>`;
+      <div class="row"><button class="btn primary" id="again">Practice again</button>${unitId.startsWith('wp-') ? wpBackLink(wpLesson(unitId.slice(3))) : ''}<a class="btn" href="#/">Home</a></div></div>`;
     $('#again').onclick = () => { cardSession = null; render(); };
     return;
   }
@@ -682,7 +691,7 @@ function practiceLinksHTML() {
   return `<div class="grid practice-grid">
     <a class="card practice-card" href="#/practical"><span class="pc-icon">🔬</span><h3>Lab practical</h3><p class="small muted">Name the numbered structure on ${Object.keys(PRACTICAL).length} diagrams, like the real lab exam.</p></a>
     <a class="card practice-card" href="#/cases"><span class="pc-icon">🩺</span><h3>Case studies</h3><p class="small muted">Follow ${CASES.length} patients and connect the body systems.</p></a>
-    <a class="card practice-card" href="#/wordparts"><span class="pc-icon">🧩</span><h3>Word parts</h3><p class="small muted">Learn ${PARTS.length} prefixes, roots and suffixes, decode words, and flip through the slide deck.</p></a>
+    <a class="card practice-card" href="#/wordparts"><span class="pc-icon">🧩</span><h3>Word parts</h3><p class="small muted">${WORD_LESSONS.length} short lessons with comics and podcasts, a tappable map, and drills to decode any medical word.</p></a>
     <a class="card practice-card" href="#/exams"><span class="pc-icon">⏱️</span><h3>Mock exams</h3><p class="small muted">Timed unit tests, midterms, finals and TEAS science.</p></a>
   </div>`;
 }
@@ -1157,8 +1166,13 @@ function viewGlossary(unitId) {
 const allCardIds = () => [...everyCard().map((c) => c.id), ...PARTS.map((p) => p.id)];
 const KIND_NAME = { prefix: 'Prefix', suffix: 'Suffix', root: 'Root' };
 
+// Decks and drills can cover one word lesson: "lesson-7".
+const wpLesson = (key) => WORD_LESSONS[/^lesson-(\d+)$/.exec(key || '')?.[1]];
+const wpBackLink = (l) => (l ? `<a class="btn" href="#/wordparts/lesson/${l.n}">Back to the lesson</a>` : '<a class="btn" href="#/wordparts">Word Parts</a>');
+
 function wpCards(group) {
-  return PARTS.filter((p) => group === 'all' || p.group === group).map((p) => {
+  const list = wpLesson(group)?.parts || PARTS.filter((p) => group === 'all' || p.group === group);
+  return list.map((p) => {
     const ex = wordsWith(p.form).slice(0, 2).map((w) => `${w.pieces.join(' + ')} = ${w.word}: ${w.meaning}`);
     return { id: p.id, front: p.form, say: p.form.replace(/[-/]/g, ' '), back: `${KIND_NAME[p.kind]}: ${p.meaning}`, example: ex.length ? `Example: ${ex.join('; ')}` : '' };
   });
@@ -1185,14 +1199,15 @@ function viewWordParts() {
       <div class="row">
         <a class="btn primary" href="#/wordparts/decode">🔍 Decode It</a>
         <a class="btn primary" href="#/wordparts/build">🧱 Build It</a>
+        <a class="btn" href="#/wordparts/map">🗺️ Word Map</a>
         <a class="btn" href="#/wordparts/slides/1">🖼️ Slide deck (${SLIDES.length})</a>
-        <a class="btn" href="#/wordparts/comic/1">💬 Comic: decode in 4 steps</a>
       </div>
       <p class="small muted">Decode It shows a word and you pick its meaning. Build It gives a meaning and you put the word together from tiles.</p>
     </section>
-    <h2>🎧 Listen</h2>
+    ${wordViews.lessonListHTML()}
+    <h2>🎧 Two more episodes and a comic</h2>
     <div class="card">
-      <p class="small muted">Two-host podcast episodes on how medical words are built. Good for the car or the gym.</p>
+      <p class="small muted">Another take on how to decode words, if you want to hear it a different way. <a href="#/wordparts/comic/1">Read the extra comic</a>.</p>
       ${EPISODES.map((e) => `<div class="wp-episode"><b>${esc(e.title)}</b> <span class="small muted">about ${e.minutes} min</span>
         <audio controls preload="none" src="${e.src}"></audio></div>`).join('')}
     </div>
@@ -1230,21 +1245,22 @@ function buildTiles(w) {
   return shuffle([...w.pieces.map((t, i) => ({ t, k: `a${i}` })), ...extra.slice(0, 3).map((t, i) => ({ t, k: `x${i}` }))]);
 }
 
-function viewWordDrill(mode) {
-  if (!wpDrill || wpDrill.mode !== mode || wpDrill.i >= wpDrill.items.length && wpDrill.restart) {
-    wpDrill = { mode, items: shuffle(drillWords()).slice(0, 10), i: 0, score: 0, checked: false, picked: null, built: [], restart: false };
+function viewWordDrill(mode, lesson) {
+  const l = lesson === undefined ? null : WORD_LESSONS[lesson];
+  if (!wpDrill || wpDrill.mode !== mode || wpDrill.lesson !== l || wpDrill.i >= wpDrill.items.length && wpDrill.restart) {
+    wpDrill = { mode, lesson: l, items: shuffle(l?.words.length ? l.words : drillWords()).slice(0, 10).map((w) => ({ ...w })), i: 0, score: 0, checked: false, picked: null, built: [], restart: false };
   }
   const d = wpDrill;
   if (d.i >= d.items.length) {
     main.innerHTML = `<h1>${mode === 'decode' ? '🔍 Decode It' : '🧱 Build It'}: done!</h1>
       <div class="card"><p>You got <b>${d.score}</b> of ${d.items.length}.</p>
-      <p class="muted">${d.score >= 8 ? 'Excellent. Those word parts are sticking.' : 'Each word you take apart makes the next one easier. Try another round.'}</p>
-      <div class="row"><button class="btn primary" id="wp-again">Another round</button><a class="btn" href="#/wordparts">Word Parts</a></div></div>`;
-    $('#wp-again').onclick = () => { d.restart = true; viewWordDrill(mode); };
+      <p class="muted">${d.score >= d.items.length * 0.8 ? 'Excellent. Those word parts are sticking.' : 'Each word you take apart makes the next one easier. Try another round.'}</p>
+      <div class="row"><button class="btn primary" id="wp-again">Another round</button>${wpBackLink(l)}</div></div>`;
+    $('#wp-again').onclick = () => { d.restart = true; viewWordDrill(mode, lesson); };
     return;
   }
   const w = d.items[d.i];
-  const head = `<p class="crumbs"><a href="#/wordparts">Word Parts</a> · ${mode === 'decode' ? 'Decode It' : 'Build It'} · ${d.i + 1} of ${d.items.length} · score ${d.score}</p>`;
+  const head = `<p class="crumbs"><a href="#/wordparts">Word Parts</a> · ${l ? `<a href="#/wordparts/lesson/${l.n}">Lesson ${l.n}</a> · ` : ''}${mode === 'decode' ? 'Decode It' : 'Build It'} · ${d.i + 1} of ${d.items.length} · score ${d.score}</p>`;
   const next = `<button class="btn primary" id="wp-next" style="width:100%">${d.i + 1 < d.items.length ? 'Next word' : 'See results'}</button>`;
   if (mode === 'decode') {
     if (!w.choices) w.choices = decodeChoices(w);
@@ -1261,7 +1277,7 @@ function viewWordDrill(mode) {
     $$('[data-i]').forEach((b) => (b.onclick = () => {
       d.picked = Number(b.dataset.i); d.checked = true;
       if (w.choices[d.picked] === w.meaning) d.score++;
-      viewWordDrill(mode);
+      viewWordDrill(mode, lesson);
     }));
   } else {
     if (!w.tiles) w.tiles = buildTiles(w);
@@ -1279,12 +1295,12 @@ function viewWordDrill(mode) {
     $$('.tile').forEach((b) => (b.onclick = () => {
       const k = b.dataset.k;
       d.built = d.built.includes(k) ? d.built.filter((x) => x !== k) : [...d.built, k];
-      viewWordDrill(mode);
+      viewWordDrill(mode, lesson);
     }));
-    if ($('#wp-check')) $('#wp-check').onclick = () => { d.checked = true; if (ok) d.score++; viewWordDrill(mode); };
-    if ($('#wp-clear')) $('#wp-clear').onclick = () => { d.built = []; viewWordDrill(mode); };
+    if ($('#wp-check')) $('#wp-check').onclick = () => { d.checked = true; if (ok) d.score++; viewWordDrill(mode, lesson); };
+    if ($('#wp-clear')) $('#wp-clear').onclick = () => { d.built = []; viewWordDrill(mode, lesson); };
   }
-  if ($('#wp-next')) $('#wp-next').onclick = () => { d.i++; d.checked = false; d.picked = null; d.built = []; viewWordDrill(mode); };
+  if ($('#wp-next')) $('#wp-next').onclick = () => { d.i++; d.checked = false; d.picked = null; d.built = []; viewWordDrill(mode, lesson); };
 }
 
 function viewSlides(n, deck = 'slides') {
@@ -1293,7 +1309,7 @@ function viewSlides(n, deck = 'slides') {
   const sl = list[i];
   const go = (k) => { location.hash = `#/wordparts/${deck}/${k}`; };
   main.innerHTML = `
-    <p class="crumbs"><a href="#/wordparts">Word Parts</a> · ${deck === 'comic' ? 'Comic' : 'Slide'} ${sl.n} of ${list.length}${sl.lesson ? ` · Lesson ${sl.lesson}: ${esc(SLIDE_LESSONS[sl.lesson])}` : ''}</p>
+    <p class="crumbs"><a href="#/wordparts">Word Parts</a> · ${deck === 'comic' ? 'Comic' : 'Slide'} ${sl.n} of ${list.length}${sl.lesson ? ` · <a href="#/wordparts/lesson/${sl.lesson}">Lesson ${sl.lesson}: ${esc(SLIDE_LESSONS[sl.lesson])}</a>` : ''}</p>
     <h1 class="slide-title">${esc(sl.title)}</h1>
     <figure class="slide"><img id="slide-img" src="${sl.src}" alt="Slide ${sl.n}: ${esc(sl.title)}" width="1600" height="900" decoding="async"></figure>
     <p class="small" style="margin-top:-4px"><a href="${sl.src}" target="_blank" rel="noopener">Open full size</a> · or turn your phone sideways for a bigger view.</p>

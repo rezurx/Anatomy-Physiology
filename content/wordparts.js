@@ -49,6 +49,7 @@ const RAW = [
   ['para-', 'beside, near, abnormal', 'prefix'], ['retro-', 'behind, backward', 'prefix'],
   ['syn-', 'together', 'prefix'], ['meta-', 'after, beyond, change', 'prefix'],
   ['cyano-', 'blue', 'prefix'], ['xantho-', 'yellow', 'prefix'],
+  ['super-', 'above, beyond', 'prefix'], ['tetra-', 'four', 'prefix'], ['sym-', 'together (before b, m, p)', 'prefix'],
 
   // ---- Suffixes ----
   ['-itis', 'inflammation', 'suffix'], ['-osis', 'abnormal condition, increase', 'suffix'],
@@ -82,6 +83,7 @@ const RAW = [
   ['-spasm', 'sudden involuntary contraction', 'suffix'],
   ['-toxic', 'poisonous', 'suffix'], ['-ase', 'enzyme', 'suffix'], ['-emesis', 'vomiting', 'suffix'],
   ['-lith', 'stone', 'suffix'], ['-cele', 'hernia, bulging', 'suffix'], ['-edema', 'swelling', 'suffix'],
+  ['-rrhagia', 'bursting forth of blood', 'suffix'], ['-iatry', 'medical treatment', 'suffix'],
 
   // ---- General roots ----
   ['path/o', 'disease', 'general'], ['hydr/o', 'water', 'general'], ['lip/o', 'fat', 'general'],
@@ -89,6 +91,7 @@ const RAW = [
   ['py/o', 'pus', 'general'], ['therm/o', 'heat', 'general'], ['electr/o', 'electricity', 'general'],
   ['gen/o', 'producing, origin', 'general'], ['phil/o', 'loving, attraction', 'general'],
   ['ped/o', 'child', 'general'], ['psych/o', 'mind', 'general'],
+  ['chlor/o', 'green', 'general'], ['poli/o', 'gray', 'general'],
 
   // ---- Cells & tissues ----
   ['cyt/o', 'cell', 'cells'], ['hist/o', 'tissue', 'cells'], ['nucle/o', 'nucleus', 'cells'],
@@ -101,6 +104,7 @@ const RAW = [
   ['kerat/o', 'hard, horny tissue; also cornea', 'skin'], ['melan/o', 'black, dark', 'skin'],
   ['onych/o', 'nail', 'skin'], ['trich/o', 'hair', 'skin'], ['seb/o', 'oil, sebum', 'skin'],
   ['hidr/o', 'sweat', 'skin'], ['myc/o', 'fungus', 'skin'],
+  ['ungu/o', 'nail', 'skin'], ['pil/o', 'hair', 'skin'], ['sudor/i', 'sweat', 'skin'],
 
   // ---- Bones & joints ----
   ['oste/o', 'bone', 'skeletal'], ['arthr/o', 'joint', 'skeletal'], ['cost/o', 'rib', 'skeletal'],
@@ -109,6 +113,7 @@ const RAW = [
   ['tendin/o', 'tendon', 'skeletal'], ['kyph/o', 'hump', 'skeletal'], ['lord/o', 'bent backward, swayback', 'skeletal'],
   ['scoli/o', 'crooked, curved', 'skeletal'], ['myel/o', 'bone marrow; also spinal cord', 'skeletal'],
   ['stern/o', 'breastbone', 'skeletal'], ['clavicul/o', 'collarbone', 'skeletal'],
+  ['articul/o', 'joint', 'skeletal'], ['phalang/o', 'finger or toe bone', 'skeletal'],
 
   // ---- Muscles ----
   ['my/o', 'muscle', 'muscular'], ['muscul/o', 'muscle', 'muscular'], ['sarc/o', 'flesh', 'muscular'],
@@ -121,13 +126,14 @@ const RAW = [
   ['phas/o', 'speech', 'nervous'], ['ophthalm/o', 'eye', 'nervous'], ['ocul/o', 'eye', 'nervous'],
   ['opt/o', 'vision', 'nervous'], ['blephar/o', 'eyelid', 'nervous'], ['retin/o', 'retina', 'nervous'],
   ['ot/o', 'ear', 'nervous'], ['tympan/o', 'eardrum', 'nervous'], ['cephal/o', 'head', 'nervous'],
-  ['dendr/o', 'tree, branching', 'nervous'],
+  ['dendr/o', 'tree, branching', 'nervous'], ['aur/i', 'ear', 'nervous'], ['myring/o', 'eardrum', 'nervous'],
 
   // ---- Endocrine ----
   ['thyr/o', 'thyroid (shield)', 'endocrine'], ['adren/o', 'adrenal gland', 'endocrine'],
   ['pancreat/o', 'pancreas', 'endocrine'], ['gonad/o', 'sex glands', 'endocrine'],
   ['ren/o', 'kidney', 'endocrine'], ['gluc/o', 'sugar, glucose', 'endocrine'],
   ['acr/o', 'extremities, top', 'endocrine'], ['cortic/o', 'cortex, outer layer', 'endocrine'],
+  ['crin/o', 'secrete', 'endocrine'], ['hypophys/o', 'pituitary gland', 'endocrine'],
 
   // ---- Blood & immunity ----
   ['hem/o', 'blood', 'blood'], ['hemat/o', 'blood', 'blood'], ['erythr/o', 'red', 'blood'],
@@ -158,6 +164,7 @@ const RAW = [
   ['ile/o', 'ileum', 'digestive'], ['col/o', 'colon', 'digestive'], ['proct/o', 'rectum, anus', 'digestive'],
   ['hepat/o', 'liver', 'digestive'], ['chol/e', 'bile', 'digestive'], ['cyst/o', 'bladder, sac', 'digestive'],
   ['lith/o', 'stone', 'digestive'], ['lapar/o', 'abdomen', 'digestive'], ['pepsi/o', 'digestion', 'digestive'],
+  ['odont/o', 'tooth', 'digestive'], ['rect/o', 'rectum', 'digestive'], ['celi/o', 'abdomen', 'digestive'],
 
   // ---- Urinary & fluids ----
   ['nephr/o', 'kidney', 'urinary'], ['pyel/o', 'renal pelvis', 'urinary'], ['glomerul/o', 'glomerulus', 'urinary'],
@@ -508,7 +515,7 @@ const RAW_WORDS = [
   ['hist+amine', 'a chemical released from tissue cells in allergy', ['hist/o', '']],
   ['trans+urethr+al', 'through the urethra', ['trans-', 'urethr/o', '-al']],
   ['hydro+therapy', 'treatment with water', ['hydr/o', '']],
-  ['psych+iatry', 'medical treatment of the mind', ['psych/o', '']],
+  ['psych+iatry', 'medical treatment of the mind', ['psych/o', '-iatry']],
   ['gen+etic', 'pertaining to origin and heredity', ['gen/o', '']],
   ['di+saccharide', 'a sugar made of two simple sugars', ['di-', '']],
   ['angio+stenosis', 'narrowing of a blood vessel', ['angi/o', '-stenosis']],
@@ -521,6 +528,24 @@ const RAW_WORDS = [
   ['nephro+logist', 'a kidney specialist', ['nephr/o', '-logist']],
   ['cardi+ac', 'pertaining to the heart', ['cardi/o', '-ac']],
   ['lymph+edema', 'swelling from blocked lymph flow', ['lymph/o', '-edema']],
+  ['super+ficial', 'near the surface', ['super-', '']],
+  ['tetra+logy', 'a set of four, as in the four heart defects of tetralogy of Fallot', ['tetra-', '']],
+  ['sym+physis', 'a joint where two bones grow together', ['sym-', '']],
+  ['meno+rrhagia', 'very heavy menstrual bleeding', ['men/o', '-rrhagia']],
+  ['chloro+phyll', 'the green pigment in plants', ['chlor/o', '']],
+  ['polio+myel+itis', 'inflammation of the gray matter of the spinal cord', ['poli/o', 'myel/o', '-itis']],
+  ['sub+ungu+al', 'under a nail', ['sub-', 'ungu/o', '-al']],
+  ['pilo+erection', 'hairs standing on end, goose bumps', ['pil/o', '']],
+  ['sudori+fer+ous', 'carrying or making sweat', ['sudor/i', '', '-ous']],
+  ['articul+ar', 'pertaining to a joint', ['articul/o', '-ar']],
+  ['phalang+eal', 'pertaining to the finger or toe bones', ['phalang/o', '-eal']],
+  ['aur+al', 'pertaining to the ear', ['aur/i', '-al']],
+  ['myring+otomy', 'cutting into the eardrum to drain fluid', ['myring/o', '-otomy']],
+  ['endo+crino+logy', 'the study of hormones and their glands', ['endo-', 'crin/o', '-logy']],
+  ['hypophys+eal', 'pertaining to the pituitary gland', ['hypophys/o', '-eal']],
+  ['orth+odont+ist', 'a dentist who straightens teeth', ['orth/o', 'odont/o', '']],
+  ['rect+al', 'pertaining to the rectum', ['rect/o', '-al']],
+  ['celi+ac', 'pertaining to the abdomen', ['celi/o', '-ac']],
 ];
 
 // A piece with an empty part form is a connector or an extra ending the drill does not quiz.
