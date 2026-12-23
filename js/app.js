@@ -47,7 +47,7 @@ function glossaryLookup(term) {
   const t = term.toLowerCase().replace(/[^a-z ]/g, '').trim();
   return allGlossary().find((g) => g.term.toLowerCase() === t || g.term.toLowerCase().replace(/s$/, '') === t.replace(/s$/, ''));
 }
-// Recorded pronunciations (generated with ElevenLabs at deploy time). Missing file → device voice.
+// Recorded pronunciations (ElevenLabs clips in audio/terms, see audio/README.md). Missing file → device voice.
 let termAudio = {};
 fetch('audio/terms/manifest.json').then((r) => (r.ok ? r.json() : {})).then((m) => { termAudio = m.files || {}; }).catch(() => {});
 function speakTerm(term) {

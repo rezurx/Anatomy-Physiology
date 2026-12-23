@@ -35,7 +35,7 @@ export default [
   { term: 'Fibrocartilage', say: 'fy-broh-KAR-tih-lij', parts: 'fibro- (fiber) + cartilage', def: 'Tough, collagen-rich cartilage of discs and menisci.', lesson: 'connective' },
   { term: 'Perichondrium', say: 'pair-ih-KON-dree-um', parts: 'peri- (around) + chondros (cartilage)', def: 'Connective tissue layer surrounding cartilage.', lesson: 'connective' },
   { term: 'Lacuna', say: 'luh-KYOO-nuh', parts: 'lacuna (little lake, pit)', def: 'Small cavity housing a cartilage or bone cell. Plural: lacunae (luh-KYOO-nee).', lesson: 'connective' },
-  { term: 'Osteocyte', say: 'OS-tee-oh-syte', parts: 'osteo- (bone) + -cyte (cell)', def: 'Mature bone cell.', lesson: 'connective' },
+  { term: 'Osteocyte', say: 'OSS-tee-oh-syte', parts: 'osteo- (bone) + -cyte (cell)', def: 'Mature bone cell.', lesson: 'connective' },
   { term: 'Intercalated disc', say: 'in-TER-kuh-lay-ted', parts: 'inter- (between) + calare (to insert)', def: 'Junction between cardiac muscle cells.', lesson: 'muscle-nervous' },
   { term: 'Striated', say: 'STRY-ay-ted', parts: 'stria (stripe)', def: 'Striped (skeletal and cardiac muscle).', lesson: 'muscle-nervous' },
   { term: 'Neuroglia', say: 'noo-ROG-lee-uh', parts: 'neuro- (nerve) + glia (glue)', def: 'Supporting cells of nervous tissue.', lesson: 'muscle-nervous' },

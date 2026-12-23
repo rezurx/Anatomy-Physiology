@@ -12,7 +12,7 @@ export default [
   { term: 'Pituitary', say: 'pih-TOO-ih-tair-ee', parts: 'pituita (phlegm)', def: 'Master gland below the brain.', lesson: 'pituitary' },
   { term: 'Hypophysis', say: 'hy-POF-ih-sis', parts: 'hypo- (under) + physis (growth)', def: 'Another name for the pituitary.', lesson: 'pituitary' },
   { term: 'Adrenocorticotropic', say: 'uh-DREE-noh-kor-tih-koh-TROH-pik', parts: 'adreno- + cortex + tropic', def: 'ACTH; stimulates adrenal cortex.', lesson: 'pituitary' },
-  { term: 'Gonadotropin', say: 'goh-NAD-oh-troh-pin', parts: 'gonad + tropic', def: 'FSH or LH; act on gonads.', lesson: 'pituitary' },
+  { term: 'Gonadotropin', say: 'goh-nad-oh-TROH-pin', parts: 'gonad + tropic', def: 'FSH or LH; act on gonads.', lesson: 'pituitary' },
   { term: 'Prolactin', say: 'proh-LAK-tin', parts: 'pro- (for) + lact (milk)', def: 'Hormone for milk production.', lesson: 'pituitary' },
   { term: 'Vasopressin', say: 'vay-zoh-PRES-in', parts: 'vaso- (vessel) + pressin (press)', def: 'ADH; also constricts vessels.', lesson: 'pituitary' },
   { term: 'Oxytocin', say: 'ok-sih-TOH-sin', parts: 'oxys (swift) + tokos (birth)', def: 'Labor and milk let-down hormone.', lesson: 'pituitary' },

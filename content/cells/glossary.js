@@ -17,7 +17,7 @@ export default [
   { term: 'Isotonic', say: 'eye-soh-TON-ik', parts: 'iso- (equal) + tonos (tension)', def: 'A solution with the same effective solute as the cell.', lesson: 'transport' },
   { term: 'Crenation', say: 'kree-NAY-shun', parts: 'crena (notch)', def: 'Shrinking and scalloping of a cell in a hypertonic solution.', lesson: 'transport' },
   { term: 'Hemolysis', say: 'hee-MOL-ih-sis', parts: 'hemo- (blood) + -lysis (breaking apart)', def: 'Rupture of red blood cells.', lesson: 'transport' },
-  { term: 'Aquaporin', say: 'AK-wuh-por-in', parts: 'aqua (water) + porus (passage)', def: 'A membrane channel protein for water.', lesson: 'transport' },
+  { term: 'Aquaporin', say: 'ak-wuh-POR-in', parts: 'aqua (water) + porus (passage)', def: 'A membrane channel protein for water.', lesson: 'transport' },
   { term: 'Endocytosis', say: 'en-doh-sy-TOH-sis', parts: 'endo- (within) + cyto- (cell) + -osis (process)', def: 'Taking material into the cell in vesicles.', lesson: 'transport' },
   { term: 'Exocytosis', say: 'ek-soh-sy-TOH-sis', parts: 'exo- (outside) + cyto- (cell) + -osis', def: 'Releasing material from the cell by vesicle fusion.', lesson: 'transport' },
   { term: 'Phagocytosis', say: 'fag-oh-sy-TOH-sis', parts: 'phago- (to eat) + cyto- (cell) + -osis', def: '"Cell eating": engulfing large particles.', lesson: 'transport' },
