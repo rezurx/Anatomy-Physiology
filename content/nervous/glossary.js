@@ -6,7 +6,7 @@ export default [
   { term: 'Dendrite', say: 'DEN-dryte', parts: 'dendron (tree)', def: 'Branch receiving signals.', lesson: 'nervous-tissue' },
   { term: 'Axon', say: 'AK-son', parts: 'axon (axis)', def: 'Fiber carrying signals away.', lesson: 'nervous-tissue' },
   { term: 'Ganglion', say: 'GANG-lee-on', parts: 'ganglion (knot)', def: 'Cluster of cell bodies in the PNS.', lesson: 'nervous-tissue' },
-  { term: 'Neuroglia', say: 'noor-OG-lee-uh', parts: 'neuro- + glia (glue)', def: 'Support cells of nervous tissue.', lesson: 'nervous-tissue' },
+  { term: 'Neuroglia', say: 'noo-ROG-lee-uh', parts: 'neuro- + glia (glue)', def: 'Support cells of nervous tissue.', lesson: 'nervous-tissue' },
   { term: 'Astrocyte', say: 'AS-troh-syte', parts: 'astro- (star) + -cyte', def: 'Star-shaped CNS glial cell.', lesson: 'nervous-tissue' },
   { term: 'Oligodendrocyte', say: 'ol-ih-goh-DEN-droh-syte', parts: 'oligo- (few) + dendro- (branch) + -cyte', def: 'CNS myelin-forming cell.', lesson: 'nervous-tissue' },
   { term: 'Microglia', say: 'my-KROG-lee-uh', parts: 'micro- (small) + glia', def: 'CNS immune cells.', lesson: 'nervous-tissue' },
