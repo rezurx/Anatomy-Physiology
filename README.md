@@ -26,7 +26,8 @@ Every lesson is written at **five depth levels**, and you can switch between the
 - **Timed mock exams**: unit exams, BIOL 2010/2020 midterms and cumulative finals, and a TEAS science mock (50 questions, 60 minutes, A&P plus extra biology, chemistry and scientific reasoning items in `content/practice/teas.js`). Flag, jump between questions, section breakdown at the end.
 - **Megan as guide**: greeting, memory tricks, quiz cheers, coffee-break reminders and the Road to RN milestones.
 - **Works on phone, tablet, laptop and desktop**, installs as an app, and works offline.
-- **Backup / restore** to move progress between devices (no account or server needed).
+- **Progress on every device**: connect each device once and progress merges automatically, through one file in a private GitHub repository. Works offline and catches up later. Setup in [SYNC.md](SYNC.md).
+- **Backup / restore** to a file.
 - Dark mode and adjustable text size.
 
 ## Content status
@@ -71,7 +72,7 @@ This repo includes a GitHub Pages workflow (`.github/workflows/pages.yml`). Afte
 2. The site deploys to `https://rezurx.github.io/Anatomy-Physiology/` (check the Pages settings for the exact URL).
 3. On her phone or tablet, open the URL and add it to the home screen (Safari: Share > Add to Home Screen; Chrome: menu > Install app).
 
-Note: GitHub Pages sites are public. The content has nothing personal in it, and her progress stays on her device.
+Note: GitHub Pages sites are public. The content has nothing personal in it, and her progress stays on her devices and, if sync is set up, in a private repository.
 
 ## Project layout
 
@@ -79,6 +80,7 @@ Note: GitHub Pages sites are public. The content has nothing personal in it, and
 index.html, css/app.css     App shell and styles (mobile first)
 js/app.js                   Views: home, unit, lesson, flashcards, review, quiz, search, settings
 js/store.js                 Progress, spaced repetition, backup (localStorage)
+js/sync.js                  Keeps devices in step through a private GitHub repository
 js/speech.js                Read-aloud (Web Speech API)
 js/catalog.js               Courses, units, depth levels, textbook mapping
 content/cells.js            The Cell unit (lessons in content/cells/)
