@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - run: node tools/audio-manifest.mjs
@@ -39,5 +39,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+          # A new name per attempt: deploy-pages refuses a run that holds two artifacts with one name.
+          name: github-pages-${{ github.run_attempt }}
+      # GitHub sometimes answers "Deployment failed, try again later", so wait and try once more.
       - id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
